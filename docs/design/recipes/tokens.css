@@ -1,0 +1,75 @@
+/* design-standard/recipes/tokens.css
+   Drop-in tokens. Tailwind v4: import this file, then map in @theme inline (see DESIGN-STANDARD.md §2). */
+:root {
+  /* ---------- type ---------- */
+  --font-sans: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist", "Inter Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --text-2xs: 0.6875rem; /* 11 label caps / mono meta */
+  --text-xs: 0.75rem;    /* 12 */
+  --text-sm: 0.8125rem;  /* 13 dense UI */
+  --text-base: 0.9375rem;/* 15 app body */
+  --text-md: 1.0625rem;  /* 17 marketing body */
+  --text-lg: 1.25rem;    /* 20 */
+  --text-xl: 1.5rem;     /* 24 card titles */
+  --text-2xl: 2rem;      /* 32 page titles (app) */
+  --text-3xl: 2.75rem;   /* 44 section titles */
+  --text-hero: clamp(2.75rem, 1.2rem + 6.2vw, 5.75rem); /* 44 → 92 */
+  --track-hero: -0.045em; --track-title: -0.03em; --track-ui: -0.011em; --track-caps: 0.08em;
+  --lh-hero: 0.98; --lh-title: 1.08; --lh-body: 1.55;
+
+  /* ---------- space (4pt) ---------- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
+  --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px; --s-24: 96px; --s-32: 128px;
+  --section-y: clamp(64px, 10vw, 144px);
+  --gutter: clamp(16px, 4vw, 32px);
+  --maxw: 1200px;
+
+  /* ---------- radius (nested rule: inner = outer - padding) ---------- */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-2xl: 36px; --r-pill: 999px;
+
+  /* ---------- motion ---------- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);       /* default for UI enter / feedback */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);   /* on-screen movement */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);    /* sheets / drawers (iOS-like) */
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.089 24.3%, 1.077 27.4%, 1.019 34.6%, 0.995 39.4%, 0.996 49.7%, 1); /* CSS spring-ish, slight overshoot */
+  --d-press: 140ms; --d-fast: 180ms; --d-base: 240ms; --d-slow: 360ms; --d-sheet: 480ms;
+}
+
+/* ---------- DARK (default). Neutral near-black, NOT navy. ---------- */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #08080a;            /* page */
+  --bg-2: #0e0e11;          /* section band */
+  --surface: #131316;       /* card */
+  --surface-2: #1a1a1e;     /* raised / input */
+  --surface-3: #222227;     /* hover */
+  --line: rgb(255 255 255 / 0.07);
+  --line-2: rgb(255 255 255 / 0.12);
+  --fg: #f4f4f5; --fg-2: #c9c9cf; --fg-3: #8b8b94; --fg-4: #5d5d66; /* fg-3 ≥ 4.5:1 on --surface */
+  --accent: #a3b3ff; --accent-strong: #7c8cff; --on-accent: #08080a;
+  --yes: #34d399; --no: #fb7185; --warn: #fbbf24;
+  --yes-soft: rgb(52 211 153 / 0.12); --no-soft: rgb(251 113 133 / 0.12); --warn-soft: rgb(251 191 36 / 0.12);
+  /* light as a material: inner top highlight + hairline + deep soft drop */
+  --shadow-1: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px var(--line), 0 8px 24px -6px rgb(0 0 0 / 0.6);
+  --shadow-3: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--line-2), 0 24px 64px -12px rgb(0 0 0 / 0.75);
+}
+
+/* ---------- LIGHT. Warm off-white, not blue-grey. ---------- */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f4f2; --bg-2: #ecece9; --surface: #ffffff; --surface-2: #f7f7f5; --surface-3: #efefec;
+  --line: rgb(10 10 12 / 0.07); --line-2: rgb(10 10 12 / 0.12);
+  --fg: #0b0b0d; --fg-2: #2f2f35; --fg-3: #5f5f68; --fg-4: #8e8e97;
+  --accent: #3b4ef5; --accent-strong: #2a3bd9; --on-accent: #ffffff;
+  --yes: #047857; --no: #e11d48; --warn: #b45309;
+  --yes-soft: rgb(4 120 87 / 0.09); --no-soft: rgb(225 29 72 / 0.08); --warn-soft: rgb(180 83 9 / 0.1);
+  --shadow-1: 0 0 0 1px var(--line), 0 1px 2px rgb(10 10 12 / 0.04);
+  --shadow-2: 0 0 0 1px var(--line), 0 1px 2px rgb(10 10 12 / 0.04), 0 8px 24px -8px rgb(10 10 12 / 0.10);
+  --shadow-3: 0 0 0 1px var(--line), 0 2px 4px rgb(10 10 12 / 0.04), 0 24px 56px -16px rgb(10 10 12 / 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-press: 0ms; --d-fast: 0ms; --d-base: 0ms; --d-slow: 0ms; --d-sheet: 0ms; }
+}

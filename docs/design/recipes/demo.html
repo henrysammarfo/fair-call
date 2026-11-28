@@ -1,0 +1,27 @@
+<!doctype html><html data-theme="dark"><head><meta charset="utf-8">
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="effects.css">
+<style>
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-sans);padding:40px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1300px}
+.cell{padding:24px;min-height:220px}
+h1{font:600 var(--text-hero)/var(--lh-hero) var(--font-display);letter-spacing:var(--track-hero);margin:0 0 32px}
+.card-face{background:linear-gradient(160deg,#1f1f24,#121215);box-shadow:var(--shadow-2);display:grid;place-items:center;color:var(--fg-3);font-size:12px}
+</style></head><body class="grain">
+<h1>Every verdict,<br>with proof.</h1>
+<div class="grid">
+ <div class="surface cell ring-gradient"><div class="eyebrow">Surface + gradient hairline</div><p style="color:var(--fg-2)">Card</p></div>
+ <div class="surface cell node-active"><div class="eyebrow">Glow node (active)</div></div>
+ <div class="surface cell beam"><div class="eyebrow">Conic beam</div></div>
+ <div class="surface cell prism" style="background:#000"><div class="eyebrow">Prismatic light</div></div>
+ <div class="surface cell"><div class="scan" style="background:#fff;color:#000;height:160px;border-radius:12px;padding:12px">SCAN REVEAL receipt</div></div>
+ <div class="surface cell" style="display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start">
+   <button class="btn btn-primary">Primary</button><button class="btn btn-secondary">Secondary</button><button class="btn btn-ghost">Ghost</button>
+   <button class="btn btn-yes">Yes 64¢</button><button class="btn btn-no">No 36¢</button><button class="btn btn-primary" disabled>Disabled</button>
+   <button class="btn btn-secondary" data-loading><span class="spinner"></span>Placing…</button><button class="btn btn-primary btn-sm">Small</button>
+   <div class="skeleton" style="width:100%;height:14px"></div><div class="skeleton" style="width:60%;height:14px"></div>
+ </div>
+</div>
+<div class="ring-stage"><div class="ring" style="--n:10">
+ <div class="card-face" style="--i:0">1</div><div class="card-face" style="--i:1">2</div><div class="card-face" style="--i:2">3</div><div class="card-face" style="--i:3">4</div><div class="card-face" style="--i:4">5</div><div class="card-face" style="--i:5">6</div><div class="card-face" style="--i:6">7</div><div class="card-face" style="--i:7">8</div><div class="card-face" style="--i:8">9</div><div class="card-face" style="--i:9">10</div>
+</div></div>
+</body></html>
