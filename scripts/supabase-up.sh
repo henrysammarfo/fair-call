@@ -12,11 +12,11 @@ OLD=$(python3 -c "import json;print(json.load(open('$S/prod.json'))['DATABASE_UR
 # proxy times out), so the schema is applied by the deployed server through /api/admin/migrate (step 5).
 # The old database held no live data after the move to our own program, so nothing is copied.
 echo "== 3. Vercel production env"
-setenv() { npx vercel env rm "$1" production --yes >/dev/null 2>&1 || true; printf '%s' "$2" | npx vercel env add "$1" production >/dev/null; echo "set $1"; }
+setenv() { printf "%s" "$2" | npx vercel env add "$1" --environment production ${3:+--type $3} --force --yes >/tmp/vercel-env.log 2>&1 || { tail -n 5 /tmp/vercel-env.log; return 1; }; echo "set $1"; }
 setenv DATABASE_URL "$(get SUPABASE_DB_URL)"
 setenv SUPABASE_URL "$(get SUPABASE_URL)"
 setenv NEXT_PUBLIC_SUPABASE_URL "$(get SUPABASE_URL)"
-setenv NEXT_PUBLIC_SUPABASE_ANON_KEY "$(get SUPABASE_ANON_KEY)"
+setenv NEXT_PUBLIC_SUPABASE_ANON_KEY "$(get SUPABASE_ANON_KEY)" config  # public by design: every table has RLS on with no policies
 setenv SUPABASE_SERVICE_ROLE_KEY "$(get SUPABASE_SERVICE_ROLE_KEY)"
 setenv FC_ADMIN_TOKEN "$(cat $S/admin.token)"
 setenv FAIRCALL_PROGRAM_ID "$(solana-keygen pubkey $S/program-keypair.json)"
