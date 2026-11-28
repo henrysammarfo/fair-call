@@ -1,5 +1,4 @@
 import 'server-only';
-import { PublicKey } from '@solana/web3.js';
 import { q, one } from './db';
 import { sha256 } from './crypto';
 import * as chain from './chain';

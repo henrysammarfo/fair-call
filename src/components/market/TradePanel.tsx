@@ -17,7 +17,7 @@ export function TradePanel({ m, pos, onDone, initialSide = 'yes' }: { m: Market;
   const { me, reload } = useSession();
   const toast = useToast();
   const [side, setSide] = useState<'yes' | 'no'>(initialSide);
-  const [mode, setMode] = useState<'buy' | 'sell'>('buy');
+  const mode = 'buy' as 'buy' | 'sell';
   const [amount, setAmount] = useState('25');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
@@ -30,7 +30,6 @@ export function TradePanel({ m, pos, onDone, initialSide = 'yes' }: { m: Market;
   const payout = py + pn > 0 ? n * (py + pn + n) / (mine + n) : n / price;
   const bal = me ? Number(me.balance) / 1e6 : 0;
   const held = pos ? Number(side === 'yes' ? pos.yes : pos.no) : 0;
-  const canSell = pos ? Number(pos.yes) > 0 || Number(pos.no) > 0 : false;
 
   async function run() {
     setBusy(true);
