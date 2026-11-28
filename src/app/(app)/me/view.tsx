@@ -32,6 +32,7 @@ export function MeView() {
   const [sheet, setSheet] = useState<'' | 'in' | 'out'>('');
   const [amt, setAmt] = useState('10');
   const [busy, setBusy] = useState('');
+  const [rampNote, setRampNote] = useState('');
 
   async function signOut() {
     setBusy('out');
@@ -44,8 +45,19 @@ export function MeView() {
     try { await api('/api/money/cashout', { method: 'POST', json: { amount: Number(amt) } }); toast(`Sent $${amt} to your Pollar wallet`); setSheet(''); await reload(); }
     catch (e) { toast((e as Error).message, 'bad'); } finally { setBusy(''); }
   }
+  // Pollar lists the cash routes our app has turned on. If none fits, say so in plain words instead of opening an empty window.
+  async function seeQuote() {
+    setBusy('quote'); setRampNote('');
+    try {
+      const client = pollar.getClient() as unknown as { getRampRoutes?: (d: 'ONRAMP' | 'OFFRAMP') => Promise<{ routes?: unknown[] }> };
+      const routes = client.getRampRoutes ? await client.getRampRoutes('ONRAMP').then((r) => r?.routes ?? []).catch(() => null) : null;
+      if (routes && routes.length === 0) { setRampNote('No cash route fits your account yet. Pollar test mode only has a few routes turned on. Nothing was charged.'); return; }
+      pollar.openRampModal();
+    } catch { setRampNote('Pollar quotes are not available right now. Nothing was charged. Try again later.'); } finally { setBusy(''); }
+  }
   async function addFromPollar() {
     if (!me) return;
+    if (!me.user.pollarWallet) { toast('Your Pollar wallet is not ready for this yet. Your Fair Call balance still works for every bet.', 'bad'); return; }
     setBusy('add');
     try {
       if (!pollar.isAuthenticated) throw new Error('Your Pollar session ended. Sign out and in again to use your Pollar wallet.');
@@ -83,12 +95,13 @@ export function MeView() {
                   <button onClick={() => copy(me.user.pollarWallet!)} className="press mt-1 inline-flex h-9 items-center gap-1.5 rounded-full text-[14px] text-muted hover:text-ink"><span className="font-mono">{shortAddr(me.user.pollarWallet)}</span><Copy className="size-3.5" aria-hidden /><span className="sr-only">Copy address</span></button>
                   <p className="mt-2 text-[14px] leading-relaxed text-muted">Your own Solana wallet, made by Pollar when you signed in. Move practice dollars between it and Fair Call any time.</p>
                 </>
-              ) : <p className="text-[15px] leading-relaxed text-muted">Pollar is still setting up your Solana wallet. Sign in again later to connect it.</p>}
+              ) : <p className="text-[15px] leading-relaxed text-muted">Your Pollar wallet on Solana is not switched on yet. Bets use your Fair Call balance, so everything else works.</p>}
             </Card>
             <Card className="p-5 sm:p-6">
               <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-2 text-[17px] font-semibold"><Landmark className="size-5 text-accent" aria-hidden />Cash in or out</h2><PollarMark /></div>
-              <p className="text-[14px] leading-relaxed text-muted">See what it would cost to move between a bank or mobile money and digital dollars, with Pollar in test mode. Nothing is charged.</p>
-              <Button variant="ghost" className="mt-4" onClick={() => { try { pollar.openRampModal(); } catch { toast('Pollar quotes are not available right now.', 'bad'); } }}>See a quote</Button>
+              <p className="text-[14px] leading-relaxed text-muted">See what it would cost to buy digital dollars with cash, through Pollar in test mode. Nothing is charged.</p>
+              <Button variant="ghost" className="mt-4" onClick={seeQuote} disabled={busy === 'quote'}>{busy === 'quote' ? 'Checking routes…' : 'See a quote'}</Button>
+              {rampNote ? <p className="mt-3 text-[13.5px] leading-relaxed text-muted" role="status">{rampNote}</p> : null}
             </Card>
           </div>
 

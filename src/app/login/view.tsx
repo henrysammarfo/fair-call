@@ -1,5 +1,5 @@
 'use client';
-import { HeroVisual } from '../landing';
+import { HeroCircuit } from '@/components/circuit/HeroCircuit';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -68,13 +68,10 @@ export function LoginView() {
         <p className="text-center text-[12px] text-muted">Play money on the Solana test network.</p>
       </div>
       <div className="relative hidden overflow-hidden lg:block">
-        <div className="absolute inset-4 overflow-hidden rounded-[32px] bg-card hairline">
-          <div className="absolute -left-20 top-24 h-72 w-96 rounded-full bg-raised blur-3xl" aria-hidden />
-          <div className="absolute bottom-10 right-0 h-64 w-80 rounded-full bg-accent/25 blur-3xl" aria-hidden />
-          
-          <div className="relative flex h-full flex-col items-center justify-center gap-6 p-10">
-            <p className="display max-w-md text-center text-[34px] font-semibold leading-[1.05] tracking-[-0.03em]">Every verdict comes <span className="text-muted">with proof.</span></p>
-            <HeroVisual />
+        <div className="absolute inset-4 overflow-hidden rounded-[32px] bg-well">
+          <div className="relative flex h-full flex-col justify-center gap-8 p-10">
+            <p className="display max-w-md text-[40px] font-semibold tracking-[-0.04em]">Every verdict comes <span className="text-muted">with proof.</span></p>
+            <HeroCircuit />
           </div>
         </div>
       </div>
