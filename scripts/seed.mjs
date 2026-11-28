@@ -15,14 +15,19 @@ async function login(who, name) {
 }
 
 const SHORT = [
-  { question: 'Will Bitcoin trade above 50,000 US dollars on CoinGecko at the deadline?', category: 'Money', ms: 10.5 * M,
+  { question: 'Will Bitcoin trade above 50,000 US dollars on CoinGecko at the deadline?', category: 'Money', ms: 6 * M,
     yes_means: 'The CoinGecko Bitcoin page shows a price above 50,000 US dollars when the referee checks after the deadline.',
     no_means: 'The CoinGecko Bitcoin page shows a price of 50,000 US dollars or less.',
     sources: [{ name: 'CoinGecko Bitcoin', url: 'https://www.coingecko.com/en/coins/bitcoin' }], bets: [['ama', 'yes', 40], ['kofi', 'yes', 25], ['esi', 'no', 10]] },
-  { question: 'Will Solana trade above 1,000 US dollars on CoinGecko at the deadline?', category: 'Money', ms: 10.5 * M,
+  { question: 'Will Solana trade above 1,000 US dollars on CoinGecko at the deadline?', category: 'Money', ms: 6 * M,
     yes_means: 'The CoinGecko Solana page shows a price above 1,000 US dollars when the referee checks after the deadline.',
     no_means: 'The CoinGecko Solana page shows a price of 1,000 US dollars or less.',
     sources: [{ name: 'CoinGecko Solana', url: 'https://www.coingecko.com/en/coins/solana' }], bets: [['kofi', 'no', 30], ['esi', 'yes', 8], ['ama', 'no', 15]] },
+  // A question the sources cannot answer, to show the refund path: nobody wins, everyone gets their stake back.
+  { question: 'Will the Accra Metropolitan Assembly announce free bus rides for Christmas Day by the deadline?', category: 'World', ms: 6 * M,
+    yes_means: 'An official Accra Metropolitan Assembly page announces free bus rides on Christmas Day before the deadline.',
+    no_means: 'An official page says there will be no free bus rides on Christmas Day.',
+    sources: [{ name: 'Example page', url: 'https://example.com' }], bets: [['esi', 'yes', 12], ['kofi', 'no', 9]] },
 ];
 const LONG = [
   { question: 'Will Bitcoin close above 100,000 US dollars on 4 December 2026?', category: 'Money', ms: 6 * D,

@@ -1,19 +1,18 @@
 import 'server-only';
 import {
-  Connection, Keypair, PublicKey, Transaction, TransactionInstruction, ComputeBudgetProgram, SystemProgram,
+  Connection, Keypair, PublicKey, Transaction, TransactionInstruction, SystemProgram,
   LAMPORTS_PER_SOL, SendTransactionError,
 } from '@solana/web3.js';
 import {
   createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync, createMintToInstruction,
-  createTransferCheckedInstruction, getAccount,
+  createTransferCheckedInstruction, getAccount, TOKEN_PROGRAM_ID,
 } from '@solana/spl-token';
-import { AnchorProvider, Wallet } from '@anchor-lang/core';
-import { PmAmmClient, PROTOCOL_DAO, randomU48, mapAnchorError, type SwapDirection } from '@pm-amm/sdk';
-import { i80f48ToNumber, priceFromReserves } from '@pm-amm/sdk/math';
+import { createHash } from 'node:crypto';
 import bs58 from 'bs58';
 import { env } from './env';
 
-export const PROGRAM_ID = new PublicKey('GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y');
+/** Our own Rust program (program/src/lib.rs): markets, the pUSD vault, and verdict receipts. */
+export const PROGRAM_ID = new PublicKey(process.env.FAIRCALL_PROGRAM_ID || '9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo');
 export const MEMO_PROGRAM = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
 export const DECIMALS = 6;
 export const MICRO = 1_000_000;
@@ -31,10 +30,6 @@ export const referee = () => (_r ??= kpFrom(env.refereeSecret));
 export const mint = () => new PublicKey(env.mint);
 export const ata = (owner: PublicKey, m: PublicKey = mint()) => getAssociatedTokenAddressSync(m, owner, true);
 
-export function client(kp: Keypair) {
-  const provider = new AnchorProvider(conn(), new Wallet(kp), { commitment: 'confirmed' });
-  return PmAmmClient.fromProvider(provider, PROGRAM_ID, mint());
-}
 
 export class ChainError extends Error {
   constructor(public friendly: string, public detail: string) { super(friendly); }
@@ -43,7 +38,7 @@ export class ChainError extends Error {
 /** Plain words for the errors people can actually hit. Everything else is "network busy". */
 function friendly(detail: string): string {
   if (/InsufficientFunds|insufficient funds|0x1\b/.test(detail)) return 'You do not have enough practice money for that.';
-  if (/MarketExpired|ended|Expired/i.test(detail)) return 'This question has closed. No more trades.';
+  if (/DeadlinePassed|NotOpen|0x1771|0x1770/i.test(detail)) return 'This question has closed. No more trades.';
   if (/Slippage|MinOutput|slippage/i.test(detail)) return 'The price moved while you were deciding. Try again.';
   if (/blockhash|Blockhash|timed out|429|fetch failed|ECONN/i.test(detail)) return 'The network is busy. Try again in a moment.';
   return 'That did not go through. Nothing was taken. Try again.';
@@ -70,8 +65,6 @@ export async function send(ixs: TransactionInstruction[], signers: Keypair[], fe
         const logs = await e.getLogs(c).catch(() => [] as string[]);
         detail += ' | ' + (logs || []).slice(-6).join(' | ');
       }
-      const mapped = mapAnchorError(e);
-      if (mapped) detail = mapped.name + ': ' + detail;
       const retryable = /blockhash|Blockhash|block height exceeded|429|fetch failed|ECONNRESET|timed out/i.test(detail);
       if (!retryable || attempt === 2) throw new ChainError(friendly(detail), detail.slice(0, 1500));
       await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
@@ -80,7 +73,6 @@ export async function send(ixs: TransactionInstruction[], signers: Keypair[], fe
   throw lastErr;
 }
 
-const cu = (units: number) => ComputeBudgetProgram.setComputeUnitLimit({ units });
 const ensureAta = (owner: PublicKey, m: PublicKey = mint()) =>
   createAssociatedTokenAccountIdempotentInstruction(treasury().publicKey, ata(owner, m), owner, m);
 
@@ -101,58 +93,98 @@ export async function memo(text: string): Promise<string> {
   return send([ix], [referee()]);
 }
 
-/** Keeps the referee topped up with SOL, since the market program makes the market authority pay account rent. */
+/** Keeps the referee topped up with a little SOL. The treasury pays all fees and rent, so this is only a safety margin. */
 export async function topUpReferee(minSol = 0.3, toSol = 1) {
   const bal = await conn().getBalance(referee().publicKey);
   if (bal >= minSol * LAMPORTS_PER_SOL) return null;
   return send([SystemProgram.transfer({ fromPubkey: treasury().publicKey, toPubkey: referee().publicKey, lamports: Math.round(toSol * LAMPORTS_PER_SOL - bal) })], []);
 }
 
-export async function createMarketOnChain(opts: { name: string; endTs: number; liquidityUsd: number; priceBps?: number }) {
-  await topUpReferee();
-  const ref = referee();
-  const c = client(ref);
-  const marketId = randomU48();
-  const market = c.marketPda(marketId);
-  const amount = BigInt(Math.round(opts.liquidityUsd * MICRO));
-  const ixs = [
-    cu(1_400_000),
-    await c.ix.initializeMarket({ authority: ref.publicKey, marketId, endTs: opts.endTs, name: opts.name.slice(0, 60), initialPriceBps: opts.priceBps ?? 5000, collateralMint: mint() }),
-    ensureAta(ref.publicKey),
-    ensureAta(PROTOCOL_DAO),
-    createMintToInstruction(mint(), ata(ref.publicKey), treasury().publicKey, amount),
-    await c.ix.depositLiquidity({ signer: ref.publicKey, market, amount, collateralMint: mint() }),
-  ];
+const disc = (name: string) => createHash('sha256').update(name).digest().subarray(0, 8);
+const u64 = (n: bigint | number) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b; };
+const i64 = (n: number) => { const b = Buffer.alloc(8); b.writeBigInt64LE(BigInt(n)); return b; };
+const hex32 = (h: string) => { const b = Buffer.from(h.replace(/^0x/, '').slice(0, 64).padEnd(64, '0'), 'hex'); return b; };
+const SIDE = { yes: 1, no: 2 } as const;
+const TOKEN = TOKEN_PROGRAM_ID;
+export const marketPda = (id: bigint) => PublicKey.findProgramAddressSync([Buffer.from('market'), u64(id)], PROGRAM_ID)[0];
+export const vaultPda = (market: PublicKey) => PublicKey.findProgramAddressSync([Buffer.from('vault'), market.toBuffer()], PROGRAM_ID)[0];
+export const positionPda = (market: PublicKey, owner: PublicKey) => PublicKey.findProgramAddressSync([Buffer.from('pos'), market.toBuffer(), owner.toBuffer()], PROGRAM_ID)[0];
+const acct = (pubkey: PublicKey, isSigner = false, isWritable = false) => ({ pubkey, isSigner, isWritable });
+
+function betIx(owner: PublicKey, market: PublicKey, side: 'yes' | 'no', amount: bigint) {
+  return new TransactionInstruction({
+    programId: PROGRAM_ID,
+    keys: [acct(owner, true), acct(treasury().publicKey, true, true), acct(market, false, true), acct(vaultPda(market), false, true), acct(ata(owner), false, true),
+      acct(positionPda(market, owner), false, true), acct(SystemProgram.programId), acct(TOKEN)],
+    data: Buffer.concat([disc('global:bet'), Buffer.from([SIDE[side]]), u64(amount)]),
+  });
+}
+
+/** Opens a market in our own Fair Call program: rules fingerprint locked, vault created, and the house seeds both sides equally so the odds start at 50/50. */
+export async function createMarketOnChain(opts: { endTs: number; ruleHash: string; seedUsd: number }) {
+  const ref = referee(), t = treasury();
+  const id = BigInt(Math.floor(Math.random() * 2 ** 48));
+  const market = marketPda(id);
+  const seed = BigInt(Math.round(opts.seedUsd * MICRO));
+  const create = new TransactionInstruction({
+    programId: PROGRAM_ID,
+    keys: [acct(ref.publicKey, true), acct(t.publicKey, true, true), acct(mint()), acct(market, false, true), acct(vaultPda(market), false, true), acct(SystemProgram.programId), acct(TOKEN)],
+    data: Buffer.concat([disc('global:create_market'), u64(id), hex32(opts.ruleHash), i64(opts.endTs)]),
+  });
+  const ixs = [create];
+  if (seed > 0n) ixs.push(ensureAta(t.publicKey), createMintToInstruction(mint(), ata(t.publicKey), t.publicKey, seed * 2n), betIx(t.publicKey, market, 'yes', seed), betIx(t.publicKey, market, 'no', seed));
   const sig = await send(ixs, [ref]);
-  return { marketId, marketPda: market.toBase58(), sig };
+  return { marketId: id.toString(), marketPda: market.toBase58(), sig };
 }
 
-export type Dir = 'usdcToYes' | 'usdcToNo' | 'yesToUsdc' | 'noToUsdc';
-export async function swap(seat: Keypair, marketPda: string, dir: Dir, amountIn: bigint, minOut: bigint = 0n) {
-  const c = client(seat);
-  const market = new PublicKey(marketPda);
-  const ixs = [
-    cu(1_400_000),
-    ensureAta(seat.publicKey), ensureAta(seat.publicKey, c.yesMint(market)), ensureAta(seat.publicKey, c.noMint(market)),
-    await c.ix.swap({ signer: seat.publicKey, market, direction: dir as SwapDirection, amountIn, minOutput: minOut, creatorAuthority: referee().publicKey, collateralMint: mint() }),
-  ];
-  return send(ixs, [seat]);
+export async function bet(seat: Keypair, marketAddr: string, side: 'yes' | 'no', amount: bigint) {
+  return send([ensureAta(seat.publicKey), betIx(seat.publicKey, new PublicKey(marketAddr), side, amount)], [seat]);
 }
 
-export async function claim(seat: Keypair, marketPda: string) {
-  const c = client(seat);
-  const market = new PublicKey(marketPda);
-  const ixs = [
-    cu(1_400_000),
-    ensureAta(seat.publicKey), ensureAta(seat.publicKey, c.yesMint(market)), ensureAta(seat.publicKey, c.noMint(market)),
-    await c.ix.claimWinnings({ signer: seat.publicKey, market, collateralMint: mint() }),
-  ];
-  return send(ixs, [seat]);
+/** Writes the verdict into the program: outcome, how many referees agreed, and hashes of the evidence and of every referee answer. */
+export async function settleOnChain(marketAddr: string, outcome: 'yes' | 'no' | 'refund', agree: number, evidenceHash: string, votesHash: string) {
+  const code = outcome === 'yes' ? 1 : outcome === 'no' ? 2 : 3;
+  const ix = new TransactionInstruction({
+    programId: PROGRAM_ID,
+    keys: [acct(referee().publicKey, true), acct(new PublicKey(marketAddr), false, true)],
+    data: Buffer.concat([disc('global:settle'), Buffer.from([code, agree]), hex32(evidenceHash), hex32(votesHash)]),
+  });
+  return send([ix], [referee()]);
 }
 
-export async function resolveOnChain(marketPda: string, side: 'yes' | 'no') {
-  const c = client(referee());
-  return send([cu(400_000), await c.ix.resolveMarket({ signer: referee().publicKey, market: new PublicKey(marketPda), side })], [referee()]);
+export async function claim(seat: Keypair, marketAddr: string) {
+  const market = new PublicKey(marketAddr);
+  const ix = new TransactionInstruction({
+    programId: PROGRAM_ID,
+    keys: [acct(seat.publicKey, true), acct(market), acct(vaultPda(market), false, true), acct(ata(seat.publicKey), false, true), acct(positionPda(market, seat.publicKey), false, true), acct(TOKEN)],
+    data: disc('global:claim'),
+  });
+  return send([ensureAta(seat.publicKey), ix], [seat]);
+}
+
+export type OnChainMarket = { id: bigint; authority: string; ruleHash: string; endTs: number; yesPool: bigint; noPool: bigint; status: number; agree: number; evidenceHash: string; votesHash: string; price: number };
+export async function marketState(marketAddr: string): Promise<OnChainMarket | null> {
+  const info = await conn().getAccountInfo(new PublicKey(marketAddr), 'confirmed');
+  if (!info || !info.owner.equals(PROGRAM_ID)) return null;
+  const d = info.data; let o = 8;
+  const id = d.readBigUInt64LE(o); o += 8;
+  const authority = new PublicKey(d.subarray(o, o + 32)).toBase58(); o += 32 * 3;
+  const ruleHash = d.subarray(o, o + 32).toString('hex'); o += 32;
+  const endTs = Number(d.readBigInt64LE(o)); o += 16;
+  const yesPool = d.readBigUInt64LE(o); o += 8;
+  const noPool = d.readBigUInt64LE(o); o += 8;
+  const status = d[o]; const agree = d[o + 1]; o += 2;
+  const evidenceHash = d.subarray(o, o + 32).toString('hex'); o += 32;
+  const votesHash = d.subarray(o, o + 32).toString('hex');
+  const total = yesPool + noPool;
+  return { id, authority, ruleHash, endTs, yesPool, noPool, status, agree, evidenceHash, votesHash, price: total > 0n ? Number(yesPool) / Number(total) : 0.5 };
+}
+
+export async function position(owner: PublicKey, marketAddr: string) {
+  const info = await conn().getAccountInfo(positionPda(new PublicKey(marketAddr), owner), 'confirmed');
+  if (!info) return { yes: 0n, no: 0n, claimed: false };
+  const d = info.data; const o = 8 + 64;
+  return { yes: d.readBigUInt64LE(o), no: d.readBigUInt64LE(o + 8), claimed: d[o + 16] === 1 };
 }
 
 export async function cashOut(seat: Keypair, to: PublicKey, micro: bigint) {
@@ -161,21 +193,6 @@ export async function cashOut(seat: Keypair, to: PublicKey, micro: bigint) {
 
 export async function tokenBalance(owner: PublicKey, m: PublicKey = mint()): Promise<bigint> {
   try { return (await getAccount(conn(), ata(owner, m))).amount; } catch { return 0n; }
-}
-
-export async function marketState(marketPda: string) {
-  const c = client(referee());
-  const m = await c.fetchMarket(new PublicKey(marketPda));
-  if (!m) return null;
-  const now = Math.floor(Date.now() / 1000);
-  const end = m.endTs.toNumber();
-  const lZero = i80f48ToNumber(m.lZero);
-  const lEff = lZero * Math.sqrt(Math.max(end - now, 1));
-  const lLast = lZero * Math.sqrt(Math.max(end - m.lastAccrualTs.toNumber(), 1));
-  const x = i80f48ToNumber(m.reserveYes) * (lEff / lLast);
-  const y = i80f48ToNumber(m.reserveNo) * (lEff / lLast);
-  const price = priceFromReserves(x, y, lEff);
-  return { price: Number.isFinite(price) ? price : 0.5, endTs: end, resolved: !!m.resolved, x, y, lEff, yesMint: c.yesMint(new PublicKey(marketPda)), noMint: c.noMint(new PublicKey(marketPda)) };
 }
 
 export const explorer = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=${env.cluster === 'localnet' ? 'custom&customUrl=http%3A%2F%2F127.0.0.1%3A8899' : 'devnet'}`;

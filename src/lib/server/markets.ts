@@ -20,7 +20,7 @@ export const ruleHash = (r: { question: string; yes_means: string; no_means: str
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').slice(0, 7).join('-') + '-' + Math.random().toString(36).slice(2, 6);
 
-export const MIN_SECONDS = 600;     // 10 minutes; the market program needs at least 300 s and clocks drift (see BUGS.md K4)
+export const MIN_SECONDS = 300;     // 5 minutes, so a question can be asked and settled inside a demo
 export const MAX_SECONDS = 90 * 86400;
 
 export async function createMarket(userId: string | null, r: {
@@ -28,21 +28,18 @@ export async function createMarket(userId: string | null, r: {
 }) {
   const now = await chain.chainNow();
   const endTs = Math.floor(r.deadline.getTime() / 1000);
-  if (endTs - now < MIN_SECONDS - 30) throw new Error('The deadline must be at least 10 minutes away.');
+  if (endTs - now < MIN_SECONDS - 30) throw new Error('The deadline must be at least 5 minutes away.');
   if (endTs - now > MAX_SECONDS) throw new Error('The deadline must be within 90 days.');
   const deadlineIso = new Date(endTs * 1000).toISOString();
   const rules = { ...r, deadline: deadlineIso };
   const hash = ruleHash(rules);
   const slug = slugify(r.question);
-  // 1. Lock the rules on chain first, so the record shows the rules existed before any trade.
-  const lockSig = await chain.memo(`faircall:v1 lock ${slug} rules=${hash}`);
+  // Opening the market in our program locks the rules fingerprint on chain before any bet can exist.
+  const made = await chain.createMarketOnChain({ endTs, ruleHash: hash, seedUsd: (r.liquidityUsd ?? 200) / 2 });
   const row = await one<{ id: string }>(
-    `insert into markets (slug, question, category, yes_means, no_means, sources, unclear_rule, deadline, rule_hash, lock_sig, creator_user_id, status, is_example)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'open',$12) returning id`,
-    [slug, r.question, r.category, r.yes_means, r.no_means, JSON.stringify(r.sources), r.unclear_rule, deadlineIso, hash, lockSig, userId, !!r.isExample]);
-  // 2. Then open the market.
-  const made = await chain.createMarketOnChain({ name: r.question, endTs, liquidityUsd: r.liquidityUsd ?? 200 });
-  await q('update markets set market_pda = $2, market_id = $3, create_sig = $4 where id = $1', [row!.id, made.marketPda, made.marketId, made.sig]);
+    `insert into markets (slug, question, category, yes_means, no_means, sources, unclear_rule, deadline, rule_hash, lock_sig, creator_user_id, status, is_example, market_pda, market_id, create_sig)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'open',$12,$13,$14,$10) returning id`,
+    [slug, r.question, r.category, r.yes_means, r.no_means, JSON.stringify(r.sources), r.unclear_rule, deadlineIso, hash, made.sig, userId, !!r.isExample, made.marketPda, made.marketId]);
   return { id: row!.id, slug };
 }
 
@@ -80,21 +77,13 @@ async function refreshPrice(m: Market) {
 export async function trade(userId: string, slug: string, side: 'yes' | 'no', action: 'buy' | 'sell', amountMicro: bigint) {
   const m = await getMarket(slug);
   if (!m || !m.market_pda) throw new Error('That question does not exist.');
-  if (m.status !== 'open' || new Date(m.deadline).getTime() <= Date.now()) throw new Error('This question has closed. No more trades.');
+  if (action === 'sell') throw new Error('Bets stay in until the verdict.');
+  if (m.status !== 'open' || new Date(m.deadline).getTime() <= Date.now()) throw new Error('This question has closed. No more bets.');
+  if (amountMicro <= 0n) throw new Error('Pick an amount first.');
   const seat = await seatOf(userId);
-  const st = await chain.marketState(m.market_pda);
-  const tokenMint = side === 'yes' ? st!.yesMint : st!.noMint;
-  let amountIn = amountMicro;
-  if (action === 'sell') {
-    const held = await chain.tokenBalance(seat.publicKey, tokenMint);
-    if (held <= 0n) throw new Error(`You do not hold any ${side === 'yes' ? 'Yes' : 'No'} yet.`);
-    amountIn = amountMicro > held || amountMicro <= 0n ? held : amountMicro;
-  }
-  const outMint = action === 'buy' ? tokenMint : chain.mint();
-  const before = await chain.tokenBalance(seat.publicKey, outMint);
-  const dir: chain.Dir = action === 'buy' ? (side === 'yes' ? 'usdcToYes' : 'usdcToNo') : (side === 'yes' ? 'yesToUsdc' : 'noToUsdc');
-  const sig = await chain.swap(seat, m.market_pda, dir, amountIn);
-  const after = await chain.tokenBalance(seat.publicKey, outMint);
+  const amountIn = amountMicro;
+  const sig = await chain.bet(seat, m.market_pda, side, amountIn);
+  const after = amountIn, before = 0n;
   const bps = await refreshPrice(m);
   const firstTime = !(await one('select 1 from trades where market_id = $1 and user_id = $2', [m.id, userId]));
   await q('insert into trades (market_id, user_id, side, action, amount_in, amount_out, price_after_bps, sig) values ($1,$2,$3,$4,$5,$6,$7,$8)',
@@ -113,9 +102,7 @@ export async function positions(userId: string) {
        from markets m join trades t on t.market_id = m.id where t.user_id = $1 group by m.id order by max(t.created_at) desc limit 50`, [userId]);
   const claimed = await q<{ market_id: string; amount: string; sig: string }>('select market_id, amount::text, sig from claims where user_id = $1', [userId]);
   return Promise.all(ms.map(async (m) => {
-    const c = chain.client(seat);
-    const pda = new PublicKey(m.market_pda!);
-    const [yes, no] = await Promise.all([chain.tokenBalance(seat.publicKey, c.yesMint(pda)), chain.tokenBalance(seat.publicKey, c.noMint(pda))]);
+    const { yes, no } = await chain.position(seat.publicKey, m.market_pda!);
     const cl = claimed.find((x) => x.market_id === m.id);
     return { market: m, yes: yes.toString(), no: no.toString(), paid: m.paid, gotBack: m.got_back, claimed: cl ? { amount: cl.amount, sig: cl.sig } : null };
   }));
@@ -127,9 +114,8 @@ export async function collect(userId: string, slug: string) {
   const done = await one('select 1 from claims where market_id = $1 and user_id = $2', [m.id, userId]);
   if (done) throw new Error('You already collected this one.');
   const seat = await seatOf(userId);
-  const c = chain.client(seat);
-  const pda = new PublicKey(m.market_pda!);
-  const winning = await chain.tokenBalance(seat.publicKey, m.outcome === 'yes' ? c.yesMint(pda) : c.noMint(pda));
+  const pos = await chain.position(seat.publicKey, m.market_pda!);
+  const winning = m.outcome === 'yes' ? pos.yes : pos.no;
   if (winning <= 0n) throw new Error('You have nothing to collect on this one.');
   const before = await chain.tokenBalance(seat.publicKey);
   const sig = await chain.claim(seat, m.market_pda!);
@@ -165,9 +151,9 @@ export async function decide(slug: string) {
     const t = tally(votes);
     if (!t.outcome && votes.filter((x) => (x as { error?: string }).error).length >= 2) throw new Error('The referees are busy right now. Try again in a minute.');
     const evHash = (await import('./crypto')).sha256(evidence.map((e) => e.hash).join(','));
-    const memoSig = await chain.memo(`faircall:v1 verdict ${m.slug} ${t.outcome ?? 'review'} agree=${t.agree}/3 rules=${m.rule_hash} evidence=${evHash}`);
-    let resolveSig: string | null = null;
-    if (t.outcome && !st?.resolved) resolveSig = await chain.resolveOnChain(m.market_pda, t.outcome);
+    const memoSig = await chain.memo(`faircall:v1 verdict ${m.slug} ${t.outcome ?? 'refund'} agree=${t.agree}/3 rules=${m.rule_hash} evidence=${evHash}`);
+    const votesHash = (await import('./crypto')).sha256(JSON.stringify(votes));
+    const resolveSig = st && st.status === 0 ? await chain.settleOnChain(m.market_pda, t.outcome ?? 'refund', t.agree, evHash, votesHash) : null;
     const summary = t.outcome ? `${t.agree} of 3 referees answered ${t.outcome === 'yes' ? 'Yes' : 'No'}, each with a quote checked against the page.` : 'The referees did not agree with checked quotes, so nobody wins and everyone gets back what they put in.';
     const stored = evidence.map(({ text: _text, ...e }) => e);
     await q(`update verdicts set status = $2, outcome = $3, evidence = $4, votes = $5, summary = $6, memo_sig = $7, resolve_sig = $8, finished_at = now() where id = $1`,
@@ -183,18 +169,21 @@ export async function decide(slug: string) {
   }
 }
 
-/** When the referees cannot agree, nobody wins: every trader gets back what they put in, minus what they already took out. Paid by the treasury, recorded on chain. */
+/** When the referees cannot agree, nobody wins: the program returns every stake from the market vault. */
 export async function refundAll(marketId: string) {
-  const owed = await q<{ user_id: string; seat_pubkey: string; net: string }>(
-    `select t.user_id, u.seat_pubkey, (sum(case when t.action='buy' then t.amount_in else 0 end) - sum(case when t.action='sell' then t.amount_out else 0 end))::text net
-       from trades t join users u on u.id = t.user_id where t.market_id = $1
-        and not exists (select 1 from claims c where c.market_id = t.market_id and c.user_id = t.user_id)
-      group by t.user_id, u.seat_pubkey`, [marketId]);
-  for (const o of owed) {
-    const net = BigInt(o.net);
-    if (net <= 0n) continue;
-    const sig = await chain.mintPractice(new PublicKey(o.seat_pubkey), net);
-    await q('insert into claims (market_id, user_id, amount, sig) values ($1,$2,$3,$4) on conflict do nothing', [marketId, o.user_id, net.toString(), sig]);
-    await q('insert into money_moves(user_id, kind, amount, sig) values ($1,$2,$3,$4)', [o.user_id, 'refund', net.toString(), sig]);
+  const m = await one<Market>('select * from markets where id = $1', [marketId]);
+  if (!m?.market_pda) return;
+  const holders = await q<{ user_id: string }>(
+    `select distinct t.user_id from trades t where t.market_id = $1
+        and not exists (select 1 from claims c where c.market_id = t.market_id and c.user_id = t.user_id)`, [marketId]);
+  for (const h of holders) {
+    const seat = await seatOf(h.user_id);
+    const pos = await chain.position(seat.publicKey, m.market_pda);
+    const back = pos.yes + pos.no;
+    if (back <= 0n || pos.claimed) continue;
+    // The program itself pays the refund out of the market vault.
+    const sig = await chain.claim(seat, m.market_pda);
+    await q('insert into claims (market_id, user_id, amount, sig) values ($1,$2,$3,$4) on conflict do nothing', [marketId, h.user_id, back.toString(), sig]);
+    await q('insert into money_moves(user_id, kind, amount, sig) values ($1,$2,$3,$4)', [h.user_id, 'refund', back.toString(), sig]);
   }
 }

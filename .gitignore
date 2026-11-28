@@ -46,3 +46,4 @@ next-env.d.ts
 .fc-secrets/
 id.json
 *keypair*.json
+program/target/

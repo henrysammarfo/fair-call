@@ -2,7 +2,7 @@ export type Market = {
   id: string; slug: string; question: string; category: string; yes_means: string; no_means: string;
   sources: { name: string; url: string }[]; unclear_rule: string; deadline: string; rule_hash: string;
   lock_sig: string | null; market_pda: string | null; create_sig: string | null;
-  status: 'open' | 'deciding' | 'settled' | 'review'; outcome: 'yes' | 'no' | null; price_yes_bps: number;
+  status: 'open' | 'deciding' | 'settled' | 'review'; outcome: 'yes' | 'no' | null; price_yes_bps: number; pool_yes?: string | null; pool_no?: string | null;
   volume_micro: string; traders: number; is_example: boolean; created_at: string;
 };
 export type Evidence = { n: number; url: string; title: string; hash: string; fetched_at: string; excerpt: string; flagged: boolean };

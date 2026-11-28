@@ -24,7 +24,10 @@ export function TradePanel({ m, pos, onDone, initialSide = 'yes' }: { m: Market;
   const yesPct = pct(m.price_yes_bps);
   const price = Math.min(0.99, Math.max(0.01, side === 'yes' ? m.price_yes_bps / 10000 : 1 - m.price_yes_bps / 10000));
   const n = Number(amount) || 0;
-  const payout = n / price;
+  // Winners share the whole pot in proportion to their stake (the program's claim rule).
+  const py = Number(m.pool_yes ?? 0) / 1e6, pn = Number(m.pool_no ?? 0) / 1e6;
+  const mine = side === 'yes' ? py : pn;
+  const payout = py + pn > 0 ? n * (py + pn + n) / (mine + n) : n / price;
   const bal = me ? Number(me.balance) / 1e6 : 0;
   const held = pos ? Number(side === 'yes' ? pos.yes : pos.no) : 0;
   const canSell = pos ? Number(pos.yes) > 0 || Number(pos.no) > 0 : false;
@@ -52,12 +55,7 @@ export function TradePanel({ m, pos, onDone, initialSide = 'yes' }: { m: Market;
   return (
     <div className="relative">
       <div className="mb-4 flex items-center justify-between">
-        <div role="tablist" aria-label="Buy or sell" className="flex gap-1">
-          {(['buy', 'sell'] as const).map((k) => (
-            <button key={k} role="tab" aria-selected={mode === k} disabled={k === 'sell' && !canSell} onClick={() => setMode(k)}
-              className={clsx('press h-9 rounded-full px-4 text-[14px] font-semibold disabled:opacity-30', mode === k ? 'bg-raised text-ink hairline' : 'text-muted hover:text-ink')}>{k === 'buy' ? 'Buy' : 'Sell'}</button>
-          ))}
-        </div>
+        <p className="text-[14px] font-semibold">Place a bet</p>
         <span className="inline-flex items-center gap-1 text-[12px] font-medium text-muted"><Zap className="size-3.5 text-yes" aria-hidden />No fees</span>
       </div>
 
@@ -94,7 +92,7 @@ export function TradePanel({ m, pos, onDone, initialSide = 'yes' }: { m: Market;
           <div className="rounded-2xl bg-well/60 p-4 hairline">
             <p className="text-[13px] text-muted">If {side === 'yes' ? 'Yes' : 'No'} is right, you get about</p>
             <p className={clsx('num display mt-1 text-[30px] font-semibold', side === 'yes' ? 'text-yes' : 'text-no')}>${payout.toFixed(2)}</p>
-            <p className="num text-[12.5px] text-muted">{payout > 0 ? `${(payout - n >= 0 ? '+' : '')}${(payout - n).toFixed(2)} profit · ${Math.round(price * 100)}% average price` : 'Enter an amount'}</p>
+            <p className="num text-[12.5px] text-muted">{payout > 0 ? `${(payout - n >= 0 ? '+' : '')}${(payout - n).toFixed(2)} profit if nobody else bets. Winners share the pot.` : 'Enter an amount'}</p>
           </div>
         </>
       ) : (
@@ -109,7 +107,7 @@ export function TradePanel({ m, pos, onDone, initialSide = 'yes' }: { m: Market;
         disabled={busy || (mode === 'buy' ? n < 1 || n > bal || n > 1000 : held <= 0)} onClick={run}>
         {mode === 'sell' ? `Sell my ${side === 'yes' ? 'Yes' : 'No'}` : n > bal ? 'Not enough practice money' : `Bet $${n || 0} on ${side === 'yes' ? 'Yes' : 'No'}`}
       </Button>
-      <p className="mt-3 text-center text-[12px] text-muted">Practice dollars on the Solana test network. Settles on chain.</p>
+      <p className="mt-3 text-center text-[12px] text-muted">Practice dollars on Solana devnet. Bets stay in until the verdict.</p>
 
       <AnimatePresence>
         {done ? (
