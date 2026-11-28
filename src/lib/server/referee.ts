@@ -28,10 +28,12 @@ function quoteOnPage(quote: string, page: string) {
 }
 
 /** Keeps the parts of a page that talk about the question, so the referees get a short, relevant read (free AI tiers have small limits). */
-function focus(md: string, question: string, budget = 2200) {
+export function focus(md: string, question: string, budget = 2200) {
+  const ALIAS: Record<string, string> = { bitcoin: 'btc', solana: 'sol', ethereum: 'eth', cedi: 'ghs', dollars: 'usd' };
   const words = new Set(question.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !['will', 'the', 'and', 'for', 'than', 'with', 'above', 'below', 'before', 'after', 'dollars', 'deadline'].includes(w)));
+  for (const w of [...words]) if (ALIAS[w]) words.add(ALIAS[w]);
   const chunks = md.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\(https?:[^)]+\)/g, '').split(/\n+/).map((c) => c.trim()).filter((c) => c.length > 3);
-  const scored = chunks.map((c, i) => { const lc = c.toLowerCase(); let sc = 0; for (const w of words) if (lc.includes(w)) sc += 2; if (/\d/.test(c)) sc += 1; if (/[$€£]\s?[\d,]+|\d+(\.\d+)?\s?%/.test(c)) sc += 2; if (i < 25) sc += 1; return { c: c.slice(0, 400), i, sc }; });
+  const scored = chunks.map((c, i) => { const lc = c.toLowerCase(); let sc = 0; for (const w of words) if (lc.includes(w)) sc += 2; if (/\d/.test(c)) sc += 1; if (/[$€£]\s?[\d,]+|\d+(\.\d+)?\s?%/.test(c)) sc += 2; if (i < 40) sc += 2; if (c.length < 40 && /^[A-Za-z ]{0,12}[$€£]\s?[\d,]+(\.\d+)?[KMB]?$/.test(c)) sc += 6; return { c: c.slice(0, 400), i, sc }; });
   const top = scored.filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc);
   const keep: typeof scored = []; let used = 0;
   for (const x of top) { if (used + x.c.length > budget) continue; keep.push(x); used += x.c.length; }
