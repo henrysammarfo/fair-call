@@ -7,7 +7,7 @@ const iso = (ms) => new Date(Date.now() + ms).toISOString();
 const D = 86400e3, M = 60e3;
 
 async function login(who, name) {
-  const r = await fetch(BASE + '/api/dev/login', { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ who, name }) });
+  const r = await fetch(BASE + '/api/dev/login', { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, ...(process.env.ADMIN_TOKEN ? { 'x-admin-token': process.env.ADMIN_TOKEN } : {}) }, body: JSON.stringify({ who, name }) });
   if (!r.ok) throw new Error('login ' + r.status + ' ' + (await r.text()));
   const c = r.headers.getSetCookie().map((x) => x.split(';')[0]).join('; ');
   return (path, body) => fetch(BASE + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', origin: BASE, cookie: c }, body: body ? JSON.stringify(body) : undefined })

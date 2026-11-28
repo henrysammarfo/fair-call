@@ -5,7 +5,7 @@ const BASE = process.env.BASE || 'http://localhost:3000';
 let fails = 0;
 const ok = (cond, what) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${what}`); if (!cond) fails++; };
 async function login(who, name) {
-  const r = await fetch(BASE + '/api/dev/login', { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ who, name }) });
+  const r = await fetch(BASE + '/api/dev/login', { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, ...(process.env.ADMIN_TOKEN ? { 'x-admin-token': process.env.ADMIN_TOKEN } : {}) }, body: JSON.stringify({ who, name }) });
   const c = r.headers.getSetCookie().map((x) => x.split(';')[0]).join('; ');
   return async (path, body) => {
     const x = await fetch(BASE + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', origin: BASE, cookie: c }, body: body ? JSON.stringify(body) : undefined });
