@@ -31,7 +31,7 @@ export function RefereeCircuit({ data, mode = 'once', stage: forced, className, 
   const [stage, setStage] = useState(mode === 'static' ? 5 : 0);
   const [run, setRun] = useState(0);
   const [w, setW] = useState(0);
-  const vertical = w > 0 && w < 760;
+  const vertical = w > 0 && w < 900;
   const compact = w > 0 && w < 520;
 
   useEffect(() => {
@@ -159,7 +159,7 @@ export function RefereeCircuit({ data, mode = 'once', stage: forced, className, 
   return (
     <figure className={clsx('relative', className)} aria-label={label}>
       <figcaption className="sr-only">{`${label}: ${data.sources.length} source pages read, ${data.referees.filter((r) => r.found).length} of 3 referee quotes found on the page, verdict ${WORD[data.outcome]} with ${data.agree} of 3 agreeing${sig ? ', saved in our Solana program' : ''}.`}</figcaption>
-      <div ref={box} className={clsx('relative', vertical ? 'flex flex-col gap-7' : 'grid grid-cols-[1fr_1.25fr_.8fr_.85fr] items-center gap-10')}>
+      <div ref={box} className={clsx('relative', vertical ? 'flex flex-col gap-7' : 'grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,.8fr)_minmax(0,.85fr)] items-center gap-10')}>
         {svg}
         <div className={clsx('relative', vertical && 'mx-auto w-full max-w-[420px]')}>{sourceNode}</div>
         <div className={clsx('relative', vertical ? 'grid grid-cols-3 gap-2' : 'flex flex-col gap-3')}>{refs}</div>

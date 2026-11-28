@@ -3,7 +3,9 @@ import { useLive } from '@/lib/client/live';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, Sparkles, Trophy, Check, Loader2, Share2 } from 'lucide-react';
+import { ArrowLeft, Trophy, Check, Share2 } from 'lucide-react';
+import { RefereeCircuit, type CircuitData } from '@/components/circuit/RefereeCircuit';
+import { RollingNumber } from '@/components/motion';
 import { StatusPill } from '@/components/MarketCard';
 import { RuleCardView } from '@/components/market/RuleCardView';
 import { TradePanel } from '@/components/market/TradePanel';
@@ -18,26 +20,24 @@ import { useSession } from '@/lib/client/session';
 import type { MarketDetail, Position } from '@/lib/client/types';
 import { SearchX } from 'lucide-react';
 
-const STEPS = ['Reading the source pages', 'Three referees answer on their own', 'Checking every quote against the pages', 'Writing the verdict to Solana'];
+const NARRATION = ['Reading the source pages…', 'Three referees are answering on their own…', 'Checking every quote against the pages…', 'Writing the verdict to our Solana program…'];
 
-function Deciding() {
+/** While the referees work: the circuit in working mode, with a plain narration line. */
+function Deciding({ sources }: { sources: { name: string; url: string }[] }) {
   const [i, setI] = useState(0);
-  useEffect(() => { const t = setInterval(() => setI((x) => Math.min(x + 1, STEPS.length - 1)), 6000); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => setI((x) => Math.min(x + 1, NARRATION.length - 1)), 7000); return () => clearInterval(t); }, []);
+  const data: CircuitData = {
+    sources: sources.map((x) => ({ title: x.name })),
+    referees: ['A', 'B', 'C'].map((l) => ({ name: `Referee ${l}`, vote: 'unclear' as const, found: false })),
+    outcome: 'refund', agree: 0, receipt: null,
+  };
   return (
-    <div className="card p-5 sm:p-6" role="status" aria-live="polite">
-      <div className="mb-4 flex items-center gap-3"><Sparkles className="size-6 text-accent" aria-hidden /><h2 className="text-[18px] font-semibold">The referee is working</h2></div>
-      <ol className="space-y-3">
-        {STEPS.map((s, j) => (
-          <li key={s} className="flex items-center gap-3 text-[15px]">
-            <span className={`grid size-7 place-items-center rounded-full ${j < i ? 'bg-yes text-on-accent' : j === i ? 'bg-accent-soft text-accent' : 'bg-sky-50 text-faint'}`}>
-              {j < i ? <Check className="size-4" /> : j === i ? <Loader2 className="size-4 animate-spin" /> : <span className="num text-[12px]">{j + 1}</span>}
-            </span>
-            <span className={j <= i ? 'text-ink' : 'text-muted'}>{s}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-4 text-[13px] text-muted">This usually takes under a minute.</p>
-    </div>
+    <section className="card p-5 sm:p-6" role="status" aria-live="polite">
+      <p className="eyebrow">Referee at work</p>
+      <h2 className="mt-2 text-[20px] font-semibold tracking-[-0.02em]">{NARRATION[i]}</h2>
+      <p className="mt-1 text-[13.5px] text-muted">This usually takes under a minute. You can leave this page; the result will be here.</p>
+      <div className="mt-6"><RefereeCircuit data={data} mode="live" stage={[1, 2, 2, 2][i]} label="The referees are working" /></div>
+    </section>
   );
 }
 
@@ -67,6 +67,9 @@ export function MarketView({ slug }: { slug: string }) {
   const myPos = pos.data?.positions.find((p) => p.market.id === m.id);
   const winShares = myPos && m.outcome ? Number(m.outcome === 'yes' ? myPos.yes : myPos.no) : 0;
   const running = deciding || m.status === 'deciding' || v?.status === 'running';
+  const final = m.status === 'settled' || m.status === 'review';
+  const dayAgo = history.filter((h) => new Date(h.t).getTime() <= Date.now() - 86400e3).pop() ?? history[0];
+  const delta = dayAgo ? pct(m.price_yes_bps) - Math.round(dayAgo.p / 100) : null;
 
   async function askReferee() {
     setDeciding(true);
@@ -97,7 +100,7 @@ export function MarketView({ slug }: { slug: string }) {
               ) : myPos?.claimed ? (
                 <div className="text-center"><Check className="mx-auto mb-2 size-9 text-yes" aria-hidden /><h2 className="text-[18px] font-semibold">Collected <span className="num">${money(myPos.claimed.amount)}</span></h2><p className="mt-1 text-[15px] text-muted">It is in your balance.</p></div>
               ) : (
-                <div className="text-center"><h2 className="text-[18px] font-semibold">This question is settled</h2><p className="mb-4 mt-1 text-[15px] text-muted">Betting is closed. Find another one to call.</p><LinkButton href="/markets" variant="soft">See open questions</LinkButton></div>
+                <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-[16px] font-semibold">This question is settled</h2><p className="mt-0.5 text-[14px] text-muted">Betting is closed. Find another one to call.</p></div><LinkButton href="/markets" variant="soft">See open questions</LinkButton></div>
               )
             ) : closed ? (
               <div className="text-center">
@@ -117,25 +120,32 @@ export function MarketView({ slug }: { slug: string }) {
         <Link href="/markets" className="press -ml-2 inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-[15px] font-medium text-muted hover:text-ink"><ArrowLeft className="size-5" aria-hidden />Markets</Link>
         <button onClick={share} className="press grid size-11 place-items-center rounded-full text-muted hover:bg-raised" aria-label="Share this question"><Share2 className="size-5" /></button>
       </div>
-      <div className="mb-6 flex items-start gap-4">
-        <CatTile category={m.category} size={64} className="hidden sm:block" />
+      <div className="mb-8 flex items-start gap-4">
+        <CatTile category={m.category} size={64} className="squircle hidden sm:block" />
         <div className="min-w-0">
-          <div className="mb-2 flex flex-wrap items-center gap-2"><CatTile category={m.category} size={28} className="sm:hidden" /><span className="text-[13px] font-semibold text-muted">{m.category}</span>{m.is_example ? <Pill tone="accent">Example</Pill> : null}<StatusPill m={m} now={now} /></div>
-          <h1 className="display break-anywhere max-w-3xl text-[26px] font-semibold leading-[1.12] sm:text-[36px]">{m.question}</h1>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <CatTile category={m.category} size={28} className="squircle sm:hidden" />
+            <span className="eyebrow">{m.category} · {closed ? 'Ended' : 'Ends'} {new Date(m.deadline).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} GMT</span>
+            {m.is_example ? <Pill tone="accent">Example</Pill> : null}<StatusPill m={m} now={now} />
+          </div>
+          <h1 className="display break-anywhere max-w-3xl text-[28px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[40px]">{m.question}</h1>
         </div>
       </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className={final ? 'grid gap-5' : 'grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]'}>
         <div className="min-w-0 space-y-5">
           {m.status !== 'settled' ? (
             <section className="card p-5 sm:p-6" aria-label="Chance">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="flex items-center gap-2 text-[13px] font-medium text-muted"><span className="live-dot" aria-hidden />Live chance of Yes</p>
-                  <p className="display mt-1 text-[48px] font-semibold leading-none text-yes"><Roll value={`${pct(m.price_yes_bps)}%`} /></p>
+                  <p className="eyebrow flex items-center gap-2"><span className="live-dot" aria-hidden />Chance of Yes</p>
+                  <div className="mt-2 flex items-center gap-3">
+                    <p className="display text-[56px] font-semibold leading-none tracking-[-0.04em]"><RollingNumber value={pct(m.price_yes_bps)} />%</p>
+                    {delta !== null && delta !== 0 ? <span className={`num rounded-full px-2 py-1 font-mono text-[12px] ${delta > 0 ? 'bg-yes-soft text-yes' : 'bg-no-soft text-no'}`}>{delta > 0 ? '▲' : '▼'} {Math.abs(delta)} pts 24h</span> : null}
+                  </div>
                 </div>
-                <dl className="num grid grid-cols-2 gap-x-6 gap-y-1 text-right text-[13px]">
-                  <dt className="text-muted">Volume</dt><dd className="font-semibold">${money(m.volume_micro)}</dd>
-                  <dt className="text-muted">People</dt><dd className="font-semibold">{m.traders}</dd>
+                <dl className="num grid grid-cols-2 gap-x-6 gap-y-1.5 text-right">
+                  <dt className="eyebrow self-center">Volume</dt><dd className="text-[15px] font-semibold">${money(m.volume_micro)}</dd>
+                  <dt className="eyebrow self-center">People</dt><dd className="text-[15px] font-semibold">{m.traders}</dd>
                 </dl>
               </div>
               <PriceChart history={history} createdAt={m.created_at} current={m.price_yes_bps} />
@@ -143,7 +153,7 @@ export function MarketView({ slug }: { slug: string }) {
           ) : null}
 
           <AnimatePresence mode="wait">
-            {running ? <motion.div key="run" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><Deciding /></motion.div>
+            {running ? <motion.div key="run" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><Deciding sources={m.sources} /></motion.div>
               : v && (v.status === 'decided' || v.status === 'review') ? <motion.div key="v" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><VerdictView v={v} links={links} /></motion.div>
               : null}
           </AnimatePresence>
@@ -151,8 +161,8 @@ export function MarketView({ slug }: { slug: string }) {
           <RuleCardView r={m} lockLink={links.lock} />
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24">
-          <div className="card card-glow hidden p-5 lg:block">{panel('yes')}</div>
+        <aside className={final ? 'order-first' : 'space-y-4 lg:sticky lg:top-24'}>
+          <div className={final ? 'card p-5' : 'squircle card card-glow hidden p-5 lg:block [--r-lg:24px]'}>{panel('yes')}</div>
           {myPos && (Number(myPos.yes) > 0 || Number(myPos.no) > 0) && m.status !== 'settled' ? (
             <div className="card p-5 text-[15px]">
               <h2 className="mb-2 font-semibold">Your position</h2>
@@ -164,11 +174,11 @@ export function MarketView({ slug }: { slug: string }) {
         </aside>
       </div>
       {/* Phone action bar: the main action stays one tap away */}
-      <div className="glass-solid fixed inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),10px)+59px)] z-40 border-t border-line/70 px-4 pb-1 pt-2.5 lg:hidden">
+      <div className="glass squircle fixed inset-x-3 bottom-[calc(max(env(safe-area-inset-bottom),10px)+59px+8px)] z-40 p-2 shadow-[var(--shadow-lift)] [--r-lg:22px] lg:hidden">
         {m.status === 'open' && !closed ? (
           <div className="mx-auto grid max-w-lg grid-cols-2 gap-2">
-            <button onClick={() => setSheet('yes')} className="press h-12 rounded-2xl bg-yes text-[16px] font-semibold text-on-accent">Bet Yes <span className="num opacity-80">{pct(m.price_yes_bps)}%</span></button>
-            <button onClick={() => setSheet('no')} className="press h-12 rounded-2xl bg-no text-[16px] font-semibold text-on-accent">Bet No <span className="num opacity-80">{100 - pct(m.price_yes_bps)}%</span></button>
+            <button onClick={() => setSheet('yes')} className="press h-12 rounded-[16px] bg-yes text-[16px] font-semibold text-on-accent">Yes <span className="num opacity-75">{pct(m.price_yes_bps)}%</span></button>
+            <button onClick={() => setSheet('no')} className="press h-12 rounded-[16px] bg-no text-[16px] font-semibold text-on-accent">No <span className="num opacity-75">{100 - pct(m.price_yes_bps)}%</span></button>
           </div>
         ) : (m.status !== 'settled' && m.status !== 'review') || (winShares > 0 && !myPos?.claimed) ? (
           <div className="mx-auto max-w-lg">
@@ -177,7 +187,7 @@ export function MarketView({ slug }: { slug: string }) {
         ) : null}
       </div>
       <Sheet open={!!sheet} onClose={() => setSheet('')} title={m.question}>{sheet ? panel(sheet) : null}</Sheet>
-      <div className="h-20 lg:hidden" aria-hidden />
+      <div className="h-28 lg:hidden" aria-hidden />
     </div>
   );
 }
