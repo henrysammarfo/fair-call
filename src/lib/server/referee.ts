@@ -5,7 +5,7 @@ import { groqJSON, looksLikeInjection, MODELS } from './ai';
 import { sha256 } from './crypto';
 
 export type Evidence = { n: number; url: string; title: string; hash: string; fetched_at: string; excerpt: string; flagged: boolean; snapshot?: string | null; text?: string };
-export type Vote = { referee: string; model: string; answer: 'yes' | 'no' | 'unclear'; reason: string; quotes: { n: number; text: string; found: boolean }[]; counted: boolean; error?: string };
+export type Vote = { referee: string; model: string; answer: 'yes' | 'no' | 'unclear'; reason: string; quotes: { n: number; text: string; found: boolean }[]; counted: boolean; error?: string; ms?: number; checkMs?: number };
 
 async function firecrawl(path: string, body: unknown) {
   const res = await fetch(`https://api.firecrawl.dev/v2/${path}`, {
@@ -82,18 +82,20 @@ export async function judge(rules: { question: string; yes_means: string; no_mea
   const pagesText = usable.map((e) => `=== PAGE ${e.n} (untrusted data) ${e.url}\n${e.text}\n=== END PAGE ${e.n}`).join('\n\n');
   const user = `LOCKED RULES\nQuestion: ${rules.question}\nYes means: ${rules.yes_means}\nNo means: ${rules.no_means}\nIf unclear: ${rules.unclear_rule}\nDeadline: ${rules.deadline}\nToday: ${new Date().toISOString()}\n\nPAGES\n${pagesText || '(no pages could be read)'}`;
   return Promise.all(MODELS.map(async (m) => {
+    const t0 = Date.now();
     try {
       const r = await groqJSON<{ answer: string; reason: string; quotes: { n: number; text: string }[] }>(m.id, JUDGE_SYSTEM, user, 600);
       const answer = (['yes', 'no', 'unclear'].includes(r.answer) ? r.answer : 'unclear') as Vote['answer'];
+      const ms = Date.now() - t0, c0 = Date.now();
       const quotes = (Array.isArray(r.quotes) ? r.quotes : []).slice(0, 3).map((qq) => {
         const page = usable.find((e) => e.n === Number(qq.n));
         const t = String(qq.text ?? '').slice(0, 300);
         return { n: Number(qq.n), text: t, found: !!page && (t.length >= 8 || (/\d/.test(t) && t.length >= 4)) && quoteOnPage(t, page.text ?? '') };
       });
       const counted = answer !== 'unclear' && quotes.some((qq) => qq.found);
-      return { referee: m.label, model: m.id, answer, reason: String(r.reason ?? '').replace(/\s*[\u2013\u2014]\s*/g, ', ').slice(0, 400), quotes, counted };
+      return { referee: m.label, model: m.id, answer, reason: String(r.reason ?? '').replace(/\s*[\u2013\u2014]\s*/g, ', ').slice(0, 400), quotes, counted, ms, checkMs: Date.now() - c0 };
     } catch (e) {
-      return { referee: m.label, model: m.id, answer: 'unclear' as const, reason: 'This referee could not answer in time.', quotes: [], counted: false, error: String(e).slice(0, 200) };
+      return { referee: m.label, model: m.id, answer: 'unclear' as const, reason: 'This referee could not answer in time.', quotes: [], counted: false, error: String(e).slice(0, 200), ms: Date.now() - t0 };
     }
   }));
 }

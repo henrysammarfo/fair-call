@@ -125,7 +125,7 @@ export async function collect(userId: string, slug: string) {
 }
 
 export async function latestVerdict(marketId: string) {
-  return one<{ id: string; status: string; outcome: string | null; evidence: unknown; votes: unknown; summary: string | null; memo_sig: string | null; resolve_sig: string | null; started_at: string; finished_at: string | null }>(
+  return one<{ id: string; status: string; outcome: string | null; evidence: unknown; votes: unknown; summary: string | null; memo_sig: string | null; resolve_sig: string | null; trace?: unknown; started_at: string; finished_at: string | null }>(
     'select * from verdicts where market_id = $1 order by started_at desc limit 1', [marketId]);
 }
 
@@ -145,8 +145,11 @@ export async function decide(slug: string) {
   await q(`update markets set status = 'deciding' where id = $1`, [m.id]);
   broadcast(m.slug, { kind: 'deciding' }).catch(() => {});
   try {
+    const T0 = Date.now();
     const evidence = await gatherEvidence(m.question, m.sources, m.slug);
+    const readMs = Date.now() - T0;
     const votes = await judge({ ...m, deadline: m.deadline }, evidence);
+    const judgedAt = Date.now() - T0;
     const t = tally(votes);
     if (!t.outcome && votes.filter((x) => (x as { error?: string }).error).length >= 2) throw new Error('The referees are busy right now. Try again in a minute.');
     const evHash = (await import('./crypto')).sha256(evidence.map((e) => e.hash).join(','));
@@ -154,9 +157,17 @@ export async function decide(slug: string) {
     const votesHash = (await import('./crypto')).sha256(JSON.stringify(votes));
     const resolveSig = st && st.status === 0 ? await chain.settleOnChain(m.market_pda, t.outcome ?? 'refund', t.agree, evHash, votesHash) : null;
     const summary = t.outcome ? `${t.agree} of 3 referees answered ${t.outcome === 'yes' ? 'Yes' : 'No'}, each with a quote checked against the page.` : 'The referees did not agree with checked quotes, so nobody wins and everyone gets back what they put in.';
+    const writeMs = Date.now() - T0 - judgedAt;
+    // Real timings for the trace on the market page: one bar per step, offsets in ms from the start of the run.
+    const trace = [
+      { step: 'read', label: `Read ${evidence.length} source page${evidence.length === 1 ? '' : 's'}`, start: 0, ms: readMs, ok: evidence.some((e) => !e.flagged) },
+      ...votes.map((x) => ({ step: 'referee', label: `Referee ${x.referee}`, start: readMs, ms: x.ms ?? 0, ok: !x.error && x.answer !== 'unclear' })),
+      ...votes.filter((x) => !x.error).map((x) => ({ step: 'check', label: `Quote check ${x.referee}`, start: readMs + (x.ms ?? 0), ms: Math.max(1, x.checkMs ?? 0), ok: x.quotes.some((qq) => qq.found), note: x.quotes.some((qq) => qq.found) ? undefined : 'quote not on page' })),
+      { step: 'solana', label: 'Saved in our program', start: judgedAt, ms: writeMs, ok: !!resolveSig },
+    ];
     const stored = evidence.map(({ text: _text, ...e }) => e);
-    await q(`update verdicts set status = $2, outcome = $3, evidence = $4::text::jsonb, votes = $5::text::jsonb, summary = $6, memo_sig = $7, resolve_sig = $8, finished_at = now() where id = $1`,
-      [v!.id, t.outcome ? 'decided' : 'review', t.outcome, JSON.stringify(stored), JSON.stringify(votes), summary, memoSig, resolveSig]);
+    await q(`update verdicts set status = $2, outcome = $3, evidence = $4::text::jsonb, votes = $5::text::jsonb, summary = $6, memo_sig = $7, resolve_sig = $8, trace = $9::text::jsonb, finished_at = now() where id = $1`,
+      [v!.id, t.outcome ? 'decided' : 'review', t.outcome, JSON.stringify(stored), JSON.stringify(votes), summary, memoSig, resolveSig, JSON.stringify(trace)]);
     await q(`update markets set status = $2, outcome = $3 where id = $1`, [m.id, t.outcome ? 'settled' : 'review', t.outcome]);
     if (!t.outcome) await refundAll(m.id).catch((e) => console.error('refund', e));
     broadcast(m.slug, { kind: 'verdict', outcome: t.outcome }).catch(() => {});
