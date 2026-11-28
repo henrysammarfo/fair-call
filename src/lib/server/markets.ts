@@ -37,7 +37,7 @@ export async function createMarket(userId: string | null, r: {
   const made = await chain.createMarketOnChain({ endTs, ruleHash: hash, seedUsd: (r.liquidityUsd ?? 200) / 2 });
   const row = await one<{ id: string }>(
     `insert into markets (slug, question, category, yes_means, no_means, sources, unclear_rule, deadline, rule_hash, lock_sig, creator_user_id, status, is_example, market_pda, market_id, create_sig)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'open',$12,$13,$14,$10) returning id`,
+     values ($1,$2,$3,$4,$5,$6::text::jsonb,$7,$8,$9,$10,$11,'open',$12,$13,$14,$10) returning id`,
     [slug, r.question, r.category, r.yes_means, r.no_means, JSON.stringify(r.sources), r.unclear_rule, deadlineIso, hash, made.sig, userId, !!r.isExample, made.marketPda, made.marketId]);
   return { id: row!.id, slug };
 }
@@ -155,7 +155,7 @@ export async function decide(slug: string) {
     const resolveSig = st && st.status === 0 ? await chain.settleOnChain(m.market_pda, t.outcome ?? 'refund', t.agree, evHash, votesHash) : null;
     const summary = t.outcome ? `${t.agree} of 3 referees answered ${t.outcome === 'yes' ? 'Yes' : 'No'}, each with a quote checked against the page.` : 'The referees did not agree with checked quotes, so nobody wins and everyone gets back what they put in.';
     const stored = evidence.map(({ text: _text, ...e }) => e);
-    await q(`update verdicts set status = $2, outcome = $3, evidence = $4, votes = $5, summary = $6, memo_sig = $7, resolve_sig = $8, finished_at = now() where id = $1`,
+    await q(`update verdicts set status = $2, outcome = $3, evidence = $4::text::jsonb, votes = $5::text::jsonb, summary = $6, memo_sig = $7, resolve_sig = $8, finished_at = now() where id = $1`,
       [v!.id, t.outcome ? 'decided' : 'review', t.outcome, JSON.stringify(stored), JSON.stringify(votes), summary, memoSig, resolveSig]);
     await q(`update markets set status = $2, outcome = $3 where id = $1`, [m.id, t.outcome ? 'settled' : 'review', t.outcome]);
     if (!t.outcome) await refundAll(m.id).catch((e) => console.error('refund', e));
