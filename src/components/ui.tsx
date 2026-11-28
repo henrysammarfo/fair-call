@@ -80,10 +80,10 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 }
 
 export function FadeIn({ children, delay = 0, className, y = 12 }: { children: ReactNode; delay?: number; className?: string; y?: number }) {
-  const reduce = useReducedMotion();
+  // Same first render on server and client; MotionConfig reducedMotion="user" drops the movement for people who ask for less motion.
   return (
-    <motion.div className={className} initial={{ opacity: 0, y: reduce ? 0 : y }} animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduce ? 0.15 : 0.32, delay: reduce ? 0 : delay, ease: [0.23, 1, 0.32, 1] }}>{children}</motion.div>
+    <motion.div className={className} initial={{ opacity: 0, y }} animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.32, delay, ease: [0.23, 1, 0.32, 1] }}>{children}</motion.div>
   );
 }
 

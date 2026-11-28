@@ -69,7 +69,7 @@ export default function Me() {
             <p className="relative mt-2 text-[14px] text-muted">Play money on the Solana test network. It has no cash value.</p>
             <div className="relative mt-6 grid grid-cols-2 gap-2.5">
               <Button variant="soft" onClick={() => setSheet('in')}><ArrowDownLeft className="size-5" aria-hidden />Add money</Button>
-              <Button variant="ghost" onClick={() => setSheet('out')} disabled={!me.user.pollarWallet}><ArrowUpRight className="size-5" aria-hidden />Send to Pollar</Button>
+              <Button variant="ghost" onClick={() => setSheet('out')} disabled={!me.user.pollarWallet}><ArrowUpRight className="size-5" aria-hidden />Send money</Button>
             </div>
           </Card>
 
