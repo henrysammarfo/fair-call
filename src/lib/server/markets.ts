@@ -161,8 +161,8 @@ export async function decide(slug: string) {
     // Real timings for the trace on the market page: one bar per step, offsets in ms from the start of the run.
     const trace = [
       { step: 'read', label: `Read ${evidence.length} source page${evidence.length === 1 ? '' : 's'}`, start: 0, ms: readMs, ok: evidence.some((e) => !e.flagged) },
-      ...votes.map((x) => ({ step: 'referee', label: `Referee ${x.referee}`, start: readMs, ms: x.ms ?? 0, ok: !x.error && x.answer !== 'unclear' })),
-      ...votes.filter((x) => !x.error).map((x) => ({ step: 'check', label: `Quote check ${x.referee}`, start: readMs + (x.ms ?? 0), ms: Math.max(1, x.checkMs ?? 0), ok: x.quotes.some((qq) => qq.found), note: x.quotes.some((qq) => qq.found) ? undefined : 'quote not on page' })),
+      ...votes.map((x) => ({ step: 'referee', label: x.referee, start: readMs, ms: x.ms ?? 0, ok: !x.error && x.answer !== 'unclear' })),
+      ...votes.filter((x) => !x.error).map((x) => ({ step: 'check', label: `Quote check ${x.referee.replace(/^Referee /, "")}`, start: readMs + (x.ms ?? 0), ms: Math.max(1, x.checkMs ?? 0), ok: x.quotes.some((qq) => qq.found), note: x.quotes.some((qq) => qq.found) ? undefined : 'quote not on page' })),
       { step: 'solana', label: 'Saved in our program', start: judgedAt, ms: writeMs, ok: !!resolveSig },
     ];
     const stored = evidence.map(({ text: _text, ...e }) => e);
