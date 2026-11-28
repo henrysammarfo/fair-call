@@ -180,23 +180,23 @@ export function ProofBoard() {
         <span className="inline-flex h-7 items-center rounded-full bg-white px-3 text-[12px] text-[#3f3f46] shadow-[0_0_0_1px_rgb(0_0_0/.08)]">Every verdict is public</span>
         <h2 id="bd-h" className="mt-6 text-[clamp(40px,6.4vw,80px)] font-medium leading-[1.04] tracking-[-0.035em]">Proof you can open<br />for every <span className="underline decoration-[#c4c4cc] decoration-dotted decoration-[3px] underline-offset-[10px]">verdict</span></h2>
         <p className="mx-auto mt-6 max-w-[560px] text-[17px] leading-[1.55] text-[#52525b]">Each settled market keeps the pages the referees read, the quotes they gave, how long every step took, and a receipt on Solana.</p>
-        <div className="mt-8 flex justify-center gap-2"><Link href="/proof" className="inline-flex h-10 items-center rounded-[10px] bg-[#2f6bff] px-4 text-[14px] font-medium text-white">See the proof</Link><Link href="/how-it-works" className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-white px-4 text-[14px] font-medium shadow-[0_0_0_1px_rgb(0_0_0/.1)]"><I.Scale className="size-4" />How it is checked</Link></div>
-        <p className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-[#52525b]">{[['Solana', 'devnet'], ['Firecrawl', 'page reads'], ['3 referees', '2 must agree'], ['sha256', 'rule lock']].map(([a, b]) => <span key={a} className="inline-flex items-center gap-1.5"><b className="font-medium text-[#27272a]">{a}</b><span className="text-[#a1a1aa]">{b}</span></span>)}</p>
+        <div className="mt-8 flex justify-center gap-2"><Link href="/proof" className="inline-flex h-10 items-center rounded-[10px] bg-[#2557e0] px-4 text-[14px] font-medium text-white">See the proof</Link><Link href="/how-it-works" className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-white px-4 text-[14px] font-medium shadow-[0_0_0_1px_rgb(0_0_0/.1)]"><I.Scale className="size-4" />How it is checked</Link></div>
+        <p className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-[#52525b]">{[['Solana', 'devnet'], ['Firecrawl', 'page reads'], ['3 referees', '2 must agree'], ['sha256', 'rule lock']].map(([a, b]) => <span key={a} className="inline-flex items-center gap-1.5"><b className="font-medium text-[#27272a]">{a}</b><span className="text-[#6b6b73]">{b}</span></span>)}</p>
       </div>
       <div className="relative mx-auto mt-12 flex max-w-[1320px] gap-4 overflow-x-auto px-5 pb-4 text-left lg:grid lg:grid-cols-4 lg:overflow-visible">
         <div className="bd-w w-[300px] shrink-0 lg:w-auto">
           <p className="text-[13px] text-[#52525b]">Last verdict</p>
           {traced ? <><p className="mt-1 line-clamp-2 text-[17px] font-semibold leading-snug">{traced.question}</p>
-            <div className="mt-3 space-y-2">{[['Outcome', word(traced.outcome)], ['Status', traced.status], ['Steps traced', String(steps.length)], ['Finished', traced.finished_at ? new Date(traced.finished_at).toLocaleDateString() : '·']].map(([a, b]) => <div key={a} className="bd-in flex items-center justify-between px-3 py-2.5 text-[13.5px]"><span className="text-[#71717a]">{a}</span><b className="font-semibold">{b}</b></div>)}</div></> : <div className="skeleton mt-3 h-40" />}
+            <div className="mt-3 space-y-2">{[['Outcome', word(traced.outcome)], ['Status', traced.status], ['Steps traced', String(steps.length)], ['Finished', traced.finished_at ? new Date(traced.finished_at).toLocaleDateString() : '·']].map(([a, b]) => <div key={a} className="bd-in flex items-center justify-between px-3 py-2.5 text-[13.5px]"><span className="text-[#5c5c64]">{a}</span><b className="font-semibold">{b}</b></div>)}</div></> : <div className="skeleton mt-3 h-40" />}
         </div>
         <div className="bd-w w-[300px] shrink-0 lg:w-auto">
           <div className="flex items-center justify-between"><p className="text-[13px] text-[#52525b]">Timing</p><span className="rounded-full bg-white px-2.5 py-1 text-[12px] shadow-[0_0_0_1px_rgb(0_0_0/.08)]">‹ this verdict ›</span></div>
-          <p className="mt-1 text-[26px] font-semibold tracking-[-0.02em]">{total ? (total / 1000).toFixed(1) : '·'}<span className="ml-1 text-[13px] font-normal text-[#71717a]">seconds total</span></p>
+          <p className="mt-1 text-[26px] font-semibold tracking-[-0.02em]">{total ? (total / 1000).toFixed(1) : '·'}<span className="ml-1 text-[13px] font-normal text-[#5c5c64]">seconds total</span></p>
           <div className="bd-in mt-3 flex h-[170px] items-end gap-1.5 p-3">{(steps.length ? steps : Array.from({ length: 6 }, () => null)).slice(0, 7).map((s, i) => (
             <div key={i} className="relative flex h-full flex-1 items-end rounded-[6px] bg-[#ececef]" title={s ? `${s.label}: ${s.ms} ms` : ''}>
               <motion.div initial={{ height: 0 }} whileInView={{ height: s ? `${Math.max(8, (s.ms / max) * 100)}%` : `${[30, 72, 64, 58, 22, 40][i]}%` }} viewport={{ once: true }} transition={{ duration: .8, delay: i * .06, ease }} className="w-full rounded-[6px]" style={{ background: !s ? '#d4d4d8' : !s.ok ? '#fb7185' : '#00d1b2' }} />
             </div>))}</div>
-          <p className="mt-2 text-[12px] text-[#71717a]">{steps.length ? 'read · referees · quote check · Solana write' : 'Step timings show on newly settled markets'}</p>
+          <p className="mt-2 text-[12px] text-[#5c5c64]">{steps.length ? 'read · referees · quote check · Solana write' : 'Step timings show on newly settled markets'}</p>
         </div>
         <div className="bd-w w-[300px] shrink-0 lg:w-auto">
           <p className="text-[13px] text-[#52525b]">Agreement</p><p className="mt-1 text-[22px] font-semibold">{score >= 60 ? 'Strong' : rows.length ? 'Careful' : '·'}</p>
@@ -207,9 +207,9 @@ export function ProofBoard() {
           <div className="mt-3 space-y-1.5 text-[13px]"><p className="bd-in flex justify-between px-3 py-2"><span className="flex items-center gap-2"><i className="size-2.5 rounded-sm bg-[#6aa0ff]" />Decided</span><b>{decided}/{rows.length}</b></p><p className="bd-in flex justify-between px-3 py-2"><span className="flex items-center gap-2"><i className="size-2.5 rounded-sm bg-[#f472b6]" />Refunded</span><b>{rows.length - decided}/{rows.length}</b></p></div>
         </div>
         <div className="bd-w w-[300px] shrink-0 lg:w-auto">
-          <p className="text-[13px] text-[#52525b]">Receipts</p><p className="mt-1 text-[26px] font-semibold tracking-[-0.02em]">{data?.stats.locks ?? '·'}<span className="ml-1 text-[13px] font-normal text-[#71717a]">rule locks on Solana</span></p>
+          <p className="text-[13px] text-[#52525b]">Receipts</p><p className="mt-1 text-[26px] font-semibold tracking-[-0.02em]">{data?.stats.locks ?? '·'}<span className="ml-1 text-[13px] font-normal text-[#5c5c64]">rule locks on Solana</span></p>
           <div className="bd-in mt-3 grid grid-cols-6 gap-2 p-3">{Array.from({ length: 24 }, (_, i) => { const r = rows[i]; const col = !r ? '#ececef' : r.outcome === 'yes' ? '#22c55e' : r.outcome === 'no' ? '#f43f5e' : '#f59e0b'; return <span key={i} className="mx-auto size-6 rounded-full" style={{ boxShadow: `inset 0 0 0 3px ${col}`, opacity: r ? 1 : .6 }} title={r?.question} />; })}</div>
-          <p className="mt-2 flex gap-3 text-[12px] text-[#71717a]"><span>● Yes</span><span>● No</span><span>● Refund</span></p>
+          <p className="mt-2 flex gap-3 text-[12px] text-[#5c5c64]"><span>● Yes</span><span>● No</span><span>● Refund</span></p>
         </div>
       </div>
     </section>
@@ -303,7 +303,7 @@ export function BuiltLibraries({ start }: { start: string }) {
           <span className="inline-flex h-7 items-center rounded-full bg-[#1c1c1f] px-3 font-mono text-[12px] text-[#a1a1aa] ring-1 ring-white/10">5 tools · all real, all in use</span>
           <h2 id="lib-h" className="mt-4 text-[clamp(32px,4.2vw,46px)] font-semibold leading-[1.1] tracking-[-0.025em]">Built on tools<br />you can check</h2>
           <p className="mt-3 text-[16px] text-[#a1a1aa]">Money and receipts on Solana. Sign in by Pollar. Pages read by Firecrawl.</p>
-          <div className="mt-6 flex justify-center gap-2"><a href={SITE.github} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#2a2a2e] px-4 text-[14px] font-medium"><GithubMark className="size-4" />Read the code</a><Link href={start} className="inline-flex h-10 items-center rounded-full bg-[#1a73ff] px-4 text-[14px] font-medium">Open the app</Link></div>
+          <div className="mt-6 flex justify-center gap-2"><a href={SITE.github} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#2a2a2e] px-4 text-[14px] font-medium"><GithubMark className="size-4" />Read the code</a><Link href={start} className="inline-flex h-10 items-center rounded-full bg-[#1660d6] px-4 text-[14px] font-medium">Open the app</Link></div>
         </div>
       </div>
       <p className="mt-14 text-center text-[13px] text-[#71717a] lg:mt-0">Running every market today</p>

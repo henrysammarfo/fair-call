@@ -3,16 +3,17 @@
 [data-theme=light] .ref-dark { color-scheme: light;
   --c-page: #f4efe7; --c-card: rgb(255 255 255 / .7); --c-raised: rgb(255 255 255 / .82); --c-well: rgb(255 250 244 / .6); --c-surface-3: rgb(60 40 20 / .08); --c-solid: #fbf8f3;
   --c-ink: #17120d; --c-ink-2: #3a3129; --c-muted: #6e6357; --c-faint: #7c7064; --c-line: rgb(60 40 20 / .1); --c-line-2: rgb(60 40 20 / .16);
-  --c-yes: #047857; --c-yes-soft: rgb(4 120 87 / .1); --c-no: #e11d48; --c-no-soft: rgb(225 29 72 / .09); --c-warn: #b45309; --c-warn-soft: rgb(180 83 9 / .1); --c-on-accent: #fff;
+  --c-yes: #05644a; --c-yes-soft: rgb(4 120 87 / .1); --c-no: #be123c; --c-no-soft: rgb(225 29 72 / .09); --c-warn: #b45309; --c-warn-soft: rgb(180 83 9 / .1); --c-on-accent: #fff;
   --lit: #16a34a; --sh-soft: inset 0 1px 0 #fff, 0 0 0 1px rgb(60 40 20 / .07), 0 18px 40px -26px rgb(80 50 20 / .35); --sh-lift: inset 0 1px 0 #fff, 0 0 0 1px rgb(60 40 20 / .08), 0 30px 70px -30px rgb(80 50 20 / .45); }
 [data-theme=light] .r-jiro { --c-page: #f6f2ec; --c-accent: #6d28d9; --c-accent-ink: #5b21b6; }
 [data-theme=light] .r-beui { --c-page: #f5f0e9; }
 [data-theme=light] .r-film { --c-page: #f6f1ea; --c-accent: #c2410c; --c-accent-ink: #9a3412; --c-accent-soft: rgb(194 65 12 / .1); --c-on-accent: #fff; }
 [data-theme=light] .r-anuar { --c-page: #f3efe8; --c-accent: #15803d; --c-accent-ink: #166534; --c-accent-soft: rgb(21 128 61 / .1); }
-[data-theme=light] .r-kin { --kin: #e56a00; }
-[data-theme=light] .r-wm { --wm: #4d8f0c; }
+[data-theme=light] .r-kin { --kin: #a14a07; }
+[data-theme=light] .r-kin .bg-\[var\(--kin\)\] { color: #fff; }
+[data-theme=light] .r-motion.ref-dark .bg-black, [data-theme=light] .r-motion .ref-dark .bg-black { background-color: #0b0b0c !important; }
+[data-theme=light] .r-wm { --wm: #3d6f08; }
 [data-theme=light] .r-viktor { --c-accent: #db2777; }
-[data-theme=light] .r-motion { --mo-g: #15803d; }
 
 /* glass primitives */
 [data-theme=light] .ref-dark .gp:not(.on-art .gp) { background: linear-gradient(160deg, rgb(255 255 255 / .85), rgb(255 255 255 / .6)); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(60 40 20 / .08), 0 24px 60px -30px rgb(80 50 20 / .4); }
@@ -47,3 +48,7 @@
   --c-ink: #f5f5f7; --c-ink-2: #e4e4e7; --c-muted: rgb(255 255 255 / .78); --c-faint: rgb(255 255 255 / .6); --c-line: rgb(255 255 255 / .12); --c-line-2: rgb(255 255 255 / .2);
   --c-yes: #4ade80; --c-yes-soft: rgb(74 222 128 / .16); --c-no: #fb7185; --c-no-soft: rgb(251 113 133 / .16); --c-warn: #fbbf24; --c-warn-soft: rgb(251 191 36 / .16); --c-on-accent: #0b0b0c; --lit: #4ade80; }
 [data-theme=light] .ref-dark .ap-pedestal { background: radial-gradient(closest-side, #ffffff, #e9e1d6); box-shadow: inset 0 2px 0 #fff, 0 14px 30px -10px rgb(80 50 20 / .45); }
+/* Icon tiles sitting on painted art keep the dark glass, so their white icons stay visible. */
+[data-theme=light] .on-art .fci-tile:not(.fci-tile-solid) { color: #f5f5f7; background: linear-gradient(180deg, rgb(255 255 255 / .18), rgb(255 255 255 / .05)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 0 1px rgb(255 255 255 / .14), 0 10px 24px -12px rgb(0 0 0 / .6); }
+[data-theme=light] .on-art .fci-glow .fci-a { filter: drop-shadow(0 0 3px rgb(74 222 128 / .7)); }
+[data-theme=light] .r-wm .bg-\[var\(--wm\)\] { color: #fff; }

@@ -78,7 +78,7 @@ export function LoginView() {
             </div>
           ) : null}
           {err ? <div className="mt-4 w-full max-w-[420px] text-left"><ErrorBox message={err} onRetry={start} /></div> : null}
-          <p className="mt-6 flex items-center gap-2 text-[13px] text-[#71717a]"><ShieldCheck className="size-4" />Secure sign in by Pollar · play money on Solana devnet</p>
+          <p className="mt-6 flex items-center gap-2 text-[13px] text-[#5c5c64]"><ShieldCheck className="size-4" />Secure sign in by Pollar · play money on Solana devnet</p>
           <ul className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-[#52525b]">
             <li className="flex items-center gap-2"><Gift className="size-4" />$100 when you join</li>
             <li className="flex items-center gap-2"><Smartphone className="size-4" />Same account on every device</li>

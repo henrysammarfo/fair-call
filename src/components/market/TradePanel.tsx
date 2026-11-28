@@ -66,7 +66,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
             <button key={s} role="radio" aria-checked={on} onClick={() => setSide(s)}
               className={clsx('relative h-[52px] rounded-[14px] text-[16px] font-semibold transition-colors duration-150', on ? 'text-on-accent' : s === 'yes' ? 'text-yes hover:bg-yes-soft' : 'text-no hover:bg-no-soft')}>
               {on && <motion.span layoutId={`side-${m.slug}`} transition={springSnappy} className={clsx('absolute inset-0 rounded-[14px]', s === 'yes' ? 'bg-yes' : 'bg-no')} />}
-              <span className="relative">{s === 'yes' ? 'Yes' : 'No'} <span className="num opacity-75">{s === 'yes' ? yesPct : 100 - yesPct}%</span></span>
+              <span className="relative">{s === 'yes' ? 'Yes' : 'No'} <span className="num opacity-90">{s === 'yes' ? yesPct : 100 - yesPct}%</span></span>
             </button>
           );
         })}

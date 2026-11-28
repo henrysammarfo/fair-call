@@ -181,8 +181,8 @@ export function MarketView({ slug }: { slug: string }) {
       <div className="glass squircle fixed inset-x-3 bottom-[calc(max(env(safe-area-inset-bottom),10px)+59px+8px)] z-40 p-2 shadow-[var(--shadow-lift)] [--r-lg:22px] lg:hidden">
         {m.status === 'open' && !closed ? (
           <div className="mx-auto grid max-w-lg grid-cols-2 gap-2">
-            <button onClick={() => setSheet('yes')} className="press h-12 rounded-[16px] bg-yes text-[16px] font-semibold text-on-accent">Yes <span className="num opacity-75">{pct(m.price_yes_bps)}%</span></button>
-            <button onClick={() => setSheet('no')} className="press h-12 rounded-[16px] bg-no text-[16px] font-semibold text-on-accent">No <span className="num opacity-75">{100 - pct(m.price_yes_bps)}%</span></button>
+            <button onClick={() => setSheet('yes')} className="press h-12 rounded-[16px] bg-yes text-[16px] font-semibold text-on-accent">Yes <span className="num opacity-90">{pct(m.price_yes_bps)}%</span></button>
+            <button onClick={() => setSheet('no')} className="press h-12 rounded-[16px] bg-no text-[16px] font-semibold text-on-accent">No <span className="num opacity-90">{100 - pct(m.price_yes_bps)}%</span></button>
           </div>
         ) : (
           <div className="mx-auto max-w-lg"><Button full busy={running} onClick={askReferee}>{running ? 'Deciding' : 'Ask the referee'}</Button></div>

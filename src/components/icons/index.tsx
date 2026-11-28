@@ -34,6 +34,8 @@ export const ChevronRight = make('ChevronRight', () => <path d="m9.5 6 6 6-6 6" 
 export const ChevronLeft = make('ChevronLeft', () => <path d="m14.5 6-6 6 6 6" />);
 export const ChevronDown = make('ChevronDown', () => <path d="m6 9.5 6 6 6-6" />);
 export const ExternalLink = make('ExternalLink', () => <><path d="M19 13.5V17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h3.5" /><L><path d="M14 4h6v6M20 4l-8 8" /></L></>);
+export const ArrowUp = make('ArrowUp', () => <><path d="M12 19.5V5" /><L><path d="M6 11l6-6 6 6" /></L></>);
+export const Pencil = make('Pencil', () => <><path d="M4.5 19.5l1-4.2L15.8 5a2.2 2.2 0 0 1 3.2 3.1L8.7 18.5z" /><L><path d="M13.6 7.2l3.2 3.2" /></L></>);
 export const Undo2 = make('Undo2', () => <><path d="M5 9h9.5a4.5 4.5 0 0 1 0 9H9" /><L><path d="M9 5 5 9l4 4" /></L></>);
 export const RotateCcw = make('RotateCcw', () => <><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4" /><L><path d="M4.5 4v4.5H9" /></L></>);
 export const RotateCw = make('RotateCw', () => <><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4" /><L><path d="M19.5 4v4.5H15" /></L></>);

@@ -30,7 +30,7 @@ function Row({ p, now, onCollect, busy }: { p: Position; now: number; onCollect:
   const cw = couldWin(p) / 1e6;
   return (
     <div className="rounded-[16px] bg-white p-4 ring-1 ring-black/[.06] sm:p-5">
-      <p className="-mt-1 mb-3 flex items-center justify-between font-mono text-[11.5px] text-[#8a8a94]"><span className="num">#{m.slug.slice(-4).toUpperCase()}</span><span className="font-sans text-[12.5px] font-medium text-[#27272a]">{m.category}</span></p>
+      <p className="-mt-1 mb-3 flex items-center justify-between font-mono text-[11.5px] text-[#6b6b73]"><span className="num">#{m.slug.slice(-4).toUpperCase()}</span><span className="font-sans text-[12.5px] font-medium text-[#27272a]">{m.category}</span></p>
       <Link href={`/markets/${m.slug}`} className="group flex items-start gap-3">
         <CatTile category={m.category} size={40} />
         <div className="min-w-0 flex-1">
@@ -105,13 +105,13 @@ export default function Bets() {
         <p className="fps-giant select-none text-center text-[clamp(84px,21vw,300px)]" aria-hidden>MYBETS</p>
         <h1 className="sr-only">My bets</h1>
         <div className="flex items-center justify-between border-b border-black/[.08] pb-3 pt-1">
-          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[.12em] text-[#71717a]"><span className="grid size-6 place-items-center rounded-[7px] bg-black font-[family-name:var(--font-archivo)] text-[10px] font-extrabold text-white">FC</span>Practice · devnet</span>
+          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[.12em] text-[#5c5c64]"><span className="grid size-6 place-items-center rounded-[7px] bg-black font-[family-name:var(--font-archivo)] text-[10px] font-extrabold text-white">FC</span>Practice · devnet</span>
           <span className="flex items-center gap-1.5">{[['/markets', 'Markets'], ['/proof', 'Proof']].map(([h, l]) => <Link key={h} href={h} className="inline-flex h-8 items-center gap-1 rounded-full bg-white px-3 text-[13px] font-medium text-[#18181b] ring-1 ring-black/[.08] hover:ring-black/25">{l}<ArrowUpRight className="size-3.5" glow={false} /></Link>)}</span>
         </div>
         <dl className="mt-3 grid grid-cols-3 gap-2">
           {([['In play', data ? `$${money(inPlay)}` : '·', 'text-[#18181b]'], ['Could win', data ? `$${money(Math.round(potential))}` : '·', 'text-[#15803d]'], ['Paid back', data ? `$${money(back)}` : '·', 'text-[#18181b]']] as const).map(([l, v, c]) => (
             <div key={l} className="min-w-0 rounded-[16px] bg-white px-3 py-3 ring-1 ring-black/[.07] shadow-[0_6px_16px_-12px_rgb(0_0_0/.35)]">
-              <dt className="font-mono text-[10px] uppercase tracking-[.1em] text-[#71717a]">{l}</dt>
+              <dt className="font-mono text-[10px] uppercase tracking-[.1em] text-[#5c5c64]">{l}</dt>
               <dd className={clsx('num mt-1.5 truncate text-[clamp(18px,5.6vw,26px)] font-semibold leading-none tracking-[-0.02em] [font-variant-numeric:tabular-nums]', c)}>{v}</dd>
             </div>
           ))}
@@ -121,7 +121,7 @@ export default function Bets() {
           {([['active', 'Active', all.filter((p) => !done(p)).length, Ticket, 'linear-gradient(160deg,#111,#2b2b33)'], ['done', 'Settled', all.filter(done).length, Trophy, 'linear-gradient(160deg,#0b3d2a,#14532d)']] as const).map(([v, l, n, Ic, bg]) => (
             <button key={v} onClick={() => setTab(v)} aria-pressed={tab === v} className={clsx('min-w-0 rounded-[14px] bg-white sm:w-[120px] sm:shrink-0 p-1 text-center ring-1 transition-shadow', tab === v ? 'ring-black/60 shadow-[0_8px_20px_-10px_rgb(0_0_0/.4)]' : 'ring-black/[.07]')}>
               <span className="relative grid h-[64px] place-items-center rounded-[10px] text-white" style={{ background: bg }}><Ic className="size-7" /><sup className="absolute right-1.5 top-2 font-mono text-[10px] text-white/70">{n}</sup></span>
-              <span className="mt-1.5 block pb-1 text-[13px] font-medium">{l}{v === 'done' && toCollect ? <span className="num ml-1 rounded-full bg-[#16a34a] px-1.5 text-[10.5px] text-white">{toCollect}</span> : null}</span>
+              <span className="mt-1.5 block pb-1 text-[13px] font-medium">{l}{v === 'done' && toCollect ? <span className="num ml-1 rounded-full bg-[#15803d] px-1.5 text-[10.5px] text-white">{toCollect}</span> : null}</span>
             </button>
           ))}
           <Link href="/markets" className="min-w-0 rounded-[14px] bg-[#f4f4f5] sm:w-[120px] sm:shrink-0 p-1 text-center ring-1 ring-black/[.05]"><span className="grid h-[64px] place-items-center text-[12.5px] text-[#52525b]">Find a<br />market →</span><span className="mt-1.5 block pb-1 text-[13px] font-medium">New bet</span></Link>

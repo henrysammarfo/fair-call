@@ -94,7 +94,7 @@ export function MeView() {
                 <div className="absolute inset-x-5 bottom-5">
                   <p className="truncate text-[24px] font-medium text-white">{me.user.name || 'You'}</p>
                   <p className="mt-0.5 truncate text-[13px] text-[#8a8a94]">{me.user.email ?? 'Signed in'}</p>
-                  <p className="mt-3 inline-flex items-center gap-2 rounded-[10px] bg-[#1f1f22] px-3 py-1.5 text-[13px] text-[#4ade80] ring-1 ring-white/[.06]"><i className="size-1.5 rounded-full bg-[#4ade80]" />#{me.user.provider === 'google' ? 'Google' : me.user.provider === 'email' ? 'Email' : 'Pollar'}SignIn</p>
+                  <p className="mt-3 inline-flex items-center gap-2 on-art rounded-[10px] bg-[#1f1f22] px-3 py-1.5 text-[13px] text-[#4ade80] ring-1 ring-white/[.06]"><i className="size-1.5 rounded-full bg-[#4ade80]" />#{me.user.provider === 'google' ? 'Google' : me.user.provider === 'email' ? 'Email' : 'Pollar'}SignIn</p>
                 </div>
               </div>
               <div className="an-tile p-6">
