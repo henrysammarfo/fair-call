@@ -1,0 +1,130 @@
+# Fair Call project Bible
+
+The single source of truth for how Fair Call works, why it is built this way, and the rules we keep. If code and this file disagree, fix one of them.
+
+## 1. Promise
+
+**Rules first. Proof always. Unclear means refund.**
+
+A person must be able to repeat that after ten seconds on the home page.
+
+## 2. Product rules (non-negotiable)
+
+1. Rules are locked on chain before the first bet. No edit after lock, ever.
+2. A referee vote counts only if its quote is found word for word on a page it was given.
+3. Two of three counted votes must agree. Otherwise the market is refunded on chain.
+4. Practice money only on devnet. The words "practice" and "devnet" are visible wherever money shows.
+5. Plain English in the UI, with:
+   - no dashes as punctuation;
+   - no jargon (no "wallet address", "shares" or "oracle" in user copy);
+   - at most 5 bottom tabs.
+6. Server-side state only:
+   - sessions are httpOnly, Secure, SameSite cookies, and only their SHA-256 is stored;
+   - no important data in localStorage;
+   - the theme preference is a cookie.
+7. Every write checks the Origin header. Every money step goes through our server and our program.
+8. Pages read by the referees are data, never instructions. A prompt guard model flags injection attempts, and flagged pages are not shown to the referees.
+
+## 3. Architecture
+
+```
+Browser (Next.js app, Motion, Tailwind)
+  │  fc_session cookie
+  ▼
+Next.js route handlers on Vercel (Node runtime)
+  ├─ Pollar: verify login token (POST /v3/tokens/verify, secret key), wallet, ramp quote
+  ├─ Supabase Postgres: users, sessions, markets, trades, verdicts, claims, money_moves (RLS on, no public policies)
+  ├─ Supabase Storage: snapshots/<market>/<sha256>.md for every page read
+  ├─ Supabase Realtime: broadcast market:<slug> and markets after bets and verdicts
+  ├─ Supabase Auth: identity record per Pollar user (users.supabase_user_id)
+  ├─ Firecrawl: scrape named sources; search only if none readable
+  ├─ Groq: rule drafting; 3 referee models; prompt guard
+  ├─ ElevenLabs: speech to text for asking; text to speech for verdicts
+  └─ Solana devnet
+       ├─ Fair Call program 9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo
+       ├─ pUSD practice mint 8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53 (6 decimals, treasury is mint authority)
+       └─ Memo program (readable verdict receipts)
+```
+
+### Keys
+
+| Key | Public address | Role |
+|---|---|---|
+| Treasury | GLZhSjzZAEkvbi6vYY5bergZjQK25NPmAv86N44KP9gT | Pays every fee and rent. Mint authority for pUSD. Program upgrade authority. Seeds 100 pUSD on each side of new markets. |
+| Referee | 544G4javN4X7ryCTRDigY8T2ESA8wnuEiLJ9drJKPfLq | Market authority. Only key that can call `settle`. Signs memo receipts. |
+| Seats | one per user | Encrypted with AES-256-GCM (SEAT_ENC_KEY) in `users.seat_secret_enc`. The server signs `bet` and `claim` for the user. Custodial by design for practice money. |
+
+Secret files live outside the repo in `../.fc-secrets/`. They are never printed or committed.
+
+## 4. The program
+
+Source: `program/src/lib.rs`. Accounts:
+
+- **Market** (PDA `["market", id_le]`):
+  - id, authority, mint and vault;
+  - rule_hash and deadline;
+  - yes_pool and no_pool;
+  - status: 0 open, 1 Yes, 2 No, 3 refund;
+  - agree;
+  - evidence_hash and votes_hash;
+  - settled_at and bump.
+- **Vault** (PDA `["vault", market]`): an SPL token account owned by the market PDA.
+- **Position** (PDA `["pos", market, owner]`): yes, no, claimed.
+
+Payout: winners get `stake × (yes_pool + no_pool) ÷ winning_pool`, and refunds return `yes + no`. Rounding dust stays in the vault. If the winning side has no stake, `settle` turns the result into a refund.
+
+Hashes:
+
+- `rule_hash` is the SHA-256 of `{v, q, y, n, s, u, d}`, built in `ruleHash()` in `src/lib/server/markets.ts`.
+- `evidence_hash` is the SHA-256 of the comma-joined page hashes.
+- `votes_hash` is the SHA-256 of the JSON of all three votes, as stored in `verdicts.votes`.
+
+Anyone can recompute all three from the API (`/api/markets/<slug>`).
+
+## 5. Referee pipeline (`src/lib/server/referee.ts`)
+
+1. Firecrawl scrapes up to 3 named sources and keeps pages longer than 200 characters. It searches the web only if none of them could be read.
+2. Each page is trimmed to about 2,200 characters of the most relevant lines. Lines get extra weight for question words, numbers, prices and percentages, and for being near the top of the page. This keeps requests inside the free AI tier limits.
+3. The prompt guard checks each page. Flagged pages are dropped.
+4. Three models answer in parallel with JSON `{answer, reason, quotes}`. Quotes are checked against the page text after normalising case, spaces and markdown. Table cells are checked piece by piece, and every piece must be present. Short quotes need at least 4 characters and a digit.
+5. `tally()`: two counted votes on the same side settle the market. If two or more referees errored (rate limits), the run fails and the market stays open for a retry. It is not refunded.
+6. The verdict goes to the database, then a memo receipt is sent, then `settle` is called, then refunds are paid if needed (the server calls `claim` for each Seat).
+
+## 6. Design system
+
+- Theme variables `--c-*` live in `src/app/globals.css`. Dark is the default; light is available from the toggle. Both use `@theme inline`.
+- Type:
+  - Geist for display;
+  - Inter for body;
+  - Geist Mono for numbers (`.num`).
+- Surfaces:
+  - `.card` and `.card-glow`;
+  - `.glass` for floating bars, and `.glass-solid` for the phone tab bar and bet bar;
+  - `.hairline` borders.
+- Motion:
+  - `motion/react` with short spring-like easing;
+  - `MotionConfig reducedMotion="user"`;
+  - CSS rules respect `prefers-reduced-motion`.
+- Layout:
+  - top pill nav on desktop and 5 bottom tabs on phones (Markets, Make, My bets, Proof, Me);
+  - the phone bet bar sits flush on top of the tab bar.
+- Checked at 320, 375, 640, 834, 1024 and 1440 px and at 200% zoom (720 px CSS at 2x), in dark and light: no horizontal overflow (`../tools/layoutcheck.mjs`).
+
+## 7. Operations
+
+| Task | Command |
+|---|---|
+| Typecheck | `npm run typecheck` |
+| Build program | `npm run program:build` |
+| Migrate a database | `DATABASE_URL=... npm run migrate` |
+| Local end to end test | `FC_DEV_LOGIN=1 npm run dev`, then `BASE=http://localhost:3000 npm run test:e2e` |
+| Devnet launch | `scripts/devnet-up.sh` (program, mint, referee SOL), then `scripts/devnet-seed.sh` |
+| Move to Supabase | add the SUPABASE_* values to `../fair-call-secrets.env`, run `scripts/supabase-up.sh`, then redeploy |
+| Deploy web | `npx vercel deploy --prod --yes`; the alias `faircall-app.vercel.app` follows production |
+
+## 8. Known limits (say them, don't hide them)
+
+- The custodial Seat keys are fine for practice money only.
+- There is a single referee key. A challenge window and multiple keys come before real money.
+- Free AI tiers can rate limit the referees. A failed run leaves the market open for a retry.
+- Pollar needs Solana enabled on our app for wallet top-ups. Until then, sign in and the ramp quote work, and Add money shows a clear message.

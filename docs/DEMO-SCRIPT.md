@@ -1,0 +1,28 @@
+# Fair Call demo script (target 2:45, hard stop before 3:00)
+
+Record on the live site, https://faircall-app.vercel.app. Use one laptop browser and one phone-sized window (Chrome device mode, 390 px wide). Turn system sound on for the spoken verdict. Before you record:
+
+- one settled market and one refunded market already exist (seeded on devnet);
+- one open market has a few bets.
+
+| Time | Screen | Say (plain, your own words are fine) |
+|---|---|---|
+| 0:00 to 0:15 | Home page, laptop | "Prediction markets have a trust problem. This year Polymarket traders sued, saying rules changed after they bet. Fair Call fixes who decides. I'm Henry, a student in Accra." |
+| 0:15 to 0:35 | Scroll to **Open right now**, click a market. Point at the ticker and odds. | "Anyone can bet on anything, with practice money on Solana devnet. No wallet, no seed words: you sign in with Google through Pollar and get 100 practice dollars." |
+| 0:35 to 1:05 | **Make** tab: type or speak "Will Bitcoin trade above 50,000 dollars on CoinGecko in 5 minutes?" with the mic button (ElevenLabs). Press **Write fair rules**, show Yes means, No means, sources, and the unclear rule. Press **Lock**. | "The AI writes rules first. What counts as Yes, what counts as No, which page decides it, and if it's unclear, everyone gets refunded. When I lock them, their fingerprint goes into our own Solana program before anyone can bet." |
+| 1:05 to 1:25 | Phone window: open the market, **Bet Yes**, the ticket slides up, press **Bet $10 on Yes**, success animation. | "Betting is one tap. Every bet is a real devnet transaction into the market's vault. We pay the fees." |
+| 1:25 to 2:05 | Laptop: open the **settled** market. Show the three referee cards with their quotes and **Found on page**. Press **Listen**. | "After the deadline, Firecrawl reads the named page. Three different AI referees answer on their own, and a vote only counts if its quote really is on the page. Two must agree." (Let the voice play: answer, reason, the quote.) |
+| 2:05 to 2:25 | Press **Verdict saved in our program**. Explorer shows the market account. | "The verdict lives in our program on Solana: the outcome, how many referees agreed, and fingerprints of the pages and of every AI answer. Anyone can check them." |
+| 2:25 to 2:45 | Open the **refunded** market. Show "No clear answer, so everyone got their money back" and **My bets** showing the refund. | "And when the sources don't settle it, nobody wins. The program sends every stake back. That's the promise: rules first, proof always, and unclear means refund. Fair Call." |
+| 2:45 | Stop. | |
+
+## Backup if something is slow
+
+- If the referees take more than 15 seconds live, cut to the already-settled market. Don't wait on camera.
+- If Pollar sign-in is slow, start the recording already signed in.
+
+## Checks before uploading
+
+- Length under 3:00.
+- "practice money" and "devnet" are said out loud once and visible on screen.
+- No keys, emails or tokens visible in the address bar or dev tools.

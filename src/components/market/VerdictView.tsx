@@ -13,7 +13,13 @@ export function VerdictView({ v, links }: { v: Verdict; links: { memo: string | 
   const headline = v.outcome ? `The answer is ${yes ? 'Yes' : 'No'}` : 'No clear answer, so everyone got their money back';
 
   async function listen() {
-    const text = `${headline}. ${v.summary ?? ''}`;
+    // The spoken verdict carries the proof, not just the result: which page, and the exact words it rests on.
+    const counted = (v.votes ?? []).find((x) => x.counted && x.quotes?.some((qq) => qq.found));
+    const qt = counted?.quotes.find((qq) => qq.found);
+    const src = qt ? (v.evidence ?? []).find((e) => e.n === qt.n) : null;
+    const proof = qt ? ` ${counted!.referee} quoted ${src?.title ? src.title.split(/[|:]/)[0].trim() : 'the source page'}: ${qt.text.replace(/[#*_`>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}.` : '';
+    const tail = v.outcome ? ' If you called it, your winnings are ready to collect.' : ' Every stake has been returned.';
+    const text = `${headline}. ${v.summary ?? ''}${proof}${tail}`;
     setSpeaking(true);
     try {
       const r = await fetch('/api/voice/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });

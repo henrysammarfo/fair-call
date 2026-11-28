@@ -47,3 +47,4 @@ next-env.d.ts
 id.json
 *keypair*.json
 program/target/
+!.env.example

@@ -13,7 +13,7 @@ import { api } from '@/lib/client/api';
 import type { RuleCard } from '@/lib/client/types';
 
 const WHEN = [
-  { id: '10m', label: '10 minutes', ms: 10.5 * 60e3 }, { id: '1h', label: '1 hour', ms: 3600e3 },
+  { id: '10m', label: '5 minutes', ms: 6.5 * 60e3 }, { id: '1h', label: '1 hour', ms: 3600e3 },
   { id: '1d', label: '1 day', ms: 86400e3 }, { id: '1w', label: '1 week', ms: 7 * 86400e3 }, { id: 'pick', label: 'Pick a date', ms: 0 },
 ];
 const IDEAS = ['Will it rain in Accra tomorrow?', 'Will Bitcoin close above 100,000 dollars on Friday?', 'Will Arsenal beat Chelsea this weekend?'];
@@ -77,7 +77,7 @@ export function MakeView() {
                       className={clsx('press h-12 rounded-2xl border text-[15px] font-medium', when === w.id ? 'border-accent/40 bg-accent-soft text-accent-ink' : 'border-line bg-raised text-ink-2 hover:bg-sky-50', w.id === 'pick' && 'col-span-2 sm:col-span-1')}>{w.label}</button>
                   ))}
                 </div>
-                {when === 'pick' ? <input type="datetime-local" value={picked} min={toLocalInput(new Date(Date.now() + 11 * 60e3))} onChange={(e) => setPicked(e.target.value)} className={clsx(inputCls, 'mt-3 h-12')} aria-label="Deadline date and time" /> : null}
+                {when === 'pick' ? <input type="datetime-local" value={picked} min={toLocalInput(new Date(Date.now() + 6 * 60e3))} onChange={(e) => setPicked(e.target.value)} className={clsx(inputCls, 'mt-3 h-12')} aria-label="Deadline date and time" /> : null}
                 <Button size="lg" full className="mt-6" busy={busy === 'draft'} disabled={text.trim().length < 8} onClick={draft}><Wand2 className="size-5" aria-hidden />{busy === 'draft' ? 'Writing fair rules' : 'Write fair rules'}</Button>
               </div>
             </motion.div>
