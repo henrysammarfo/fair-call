@@ -125,10 +125,15 @@ export async function collect(userId: string, slug: string) {
   const done = await one('select 1 from claims where market_id = $1 and user_id = $2', [m.id, userId]);
   if (done) throw new Error('You already collected this one.');
   const seat = await seatOf(userId);
+  const c = chain.client(seat);
+  const pda = new PublicKey(m.market_pda!);
+  const winning = await chain.tokenBalance(seat.publicKey, m.outcome === 'yes' ? c.yesMint(pda) : c.noMint(pda));
+  if (winning <= 0n) throw new Error('You have nothing to collect on this one.');
   const before = await chain.tokenBalance(seat.publicKey);
   const sig = await chain.claim(seat, m.market_pda!);
   const after = await chain.tokenBalance(seat.publicKey);
   await q('insert into claims (market_id, user_id, amount, sig) values ($1,$2,$3,$4) on conflict do nothing', [m.id, userId, (after - before).toString(), sig]);
+  await q('insert into money_moves(user_id, kind, amount, sig) values ($1,$2,$3,$4)', [userId, 'win', (after - before).toString(), sig]);
   return { sig, amount: (after - before).toString() };
 }
 

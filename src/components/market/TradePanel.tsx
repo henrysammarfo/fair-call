@@ -11,10 +11,10 @@ import type { Market, Position } from '@/lib/client/types';
 
 const QUICK = [5, 25, 100];
 
-export function TradePanel({ m, pos, onDone }: { m: Market; pos: Position | undefined; onDone: () => void }) {
+export function TradePanel({ m, pos, onDone, initialSide = 'yes' }: { m: Market; pos: Position | undefined; onDone: () => void; initialSide?: 'yes' | 'no' }) {
   const { me, reload } = useSession();
   const toast = useToast();
-  const [side, setSide] = useState<'yes' | 'no'>('yes');
+  const [side, setSide] = useState<'yes' | 'no'>(initialSide);
   const [amount, setAmount] = useState('25');
   const [busy, setBusy] = useState<'' | 'buy' | 'sell'>('');
   const priceYes = m.price_yes_bps / 10000;
@@ -47,7 +47,7 @@ export function TradePanel({ m, pos, onDone }: { m: Market; pos: Position | unde
           <button key={s} role="radio" aria-checked={side === s} onClick={() => setSide(s)}
             className={clsx('press relative h-14 rounded-2xl text-[17px] font-semibold', side === s ? (s === 'yes' ? 'text-yes' : 'text-no') : 'text-muted')}>
             {side === s ? <motion.span layoutId="side" className={clsx('absolute inset-0 rounded-2xl shadow-[var(--shadow-soft)]', s === 'yes' ? 'bg-yes-soft' : 'bg-no-soft')} transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }} /> : null}
-            <span className="relative">{s === 'yes' ? 'Yes' : 'No'} <span className="num ml-1 text-[15px] font-medium opacity-80">{s === 'yes' ? pct(m.price_yes_bps) : 100 - pct(m.price_yes_bps)}¢</span></span>
+            <span className="relative">{s === 'yes' ? 'Yes' : 'No'} <span className="num ml-1 text-[15px] font-medium opacity-80">{s === 'yes' ? pct(m.price_yes_bps) : 100 - pct(m.price_yes_bps)}%</span></span>
           </button>
         ))}
       </div>

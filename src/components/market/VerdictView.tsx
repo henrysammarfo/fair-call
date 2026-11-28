@@ -62,10 +62,12 @@ export function VerdictView({ v, links }: { v: Verdict; links: { memo: string | 
             </div>
             <p className="text-[15px] leading-relaxed text-ink-2">{vote.reason}</p>
             {vote.quotes.map((q, j) => (
-              <figure key={j} className="mt-3 flex gap-2.5 rounded-xl bg-sky-50 p-3">
-                <Quote className="mt-0.5 size-4 shrink-0 text-faint" aria-hidden />
-                <blockquote className="min-w-0 flex-1 break-anywhere text-[14px] italic leading-relaxed text-ink-2">{q.text}</blockquote>
-                <figcaption className={clsx('inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-[12px] font-semibold', q.found ? 'bg-yes-soft text-yes' : 'bg-no-soft text-no')}>
+              <figure key={j} className="mt-3 rounded-xl bg-sky-50 p-3">
+                <div className="flex gap-2.5">
+                  <Quote className="mt-0.5 size-4 shrink-0 text-faint" aria-hidden />
+                  <blockquote className="min-w-0 flex-1 break-anywhere text-[14px] italic leading-relaxed text-ink-2">{q.text.replace(/[#*_`>]+/g, ' ').replace(/\s+/g, ' ').trim()}</blockquote>
+                </div>
+                <figcaption className={clsx('ml-6.5 mt-2 inline-flex h-6 items-center gap-1 rounded-full px-2 text-[12px] font-semibold', q.found ? 'bg-yes-soft text-yes' : 'bg-no-soft text-no')}>
                   {q.found ? <Check className="size-3.5" aria-hidden /> : <X className="size-3.5" aria-hidden />}{q.found ? `Found on page ${q.n}` : 'Not on the page'}
                 </figcaption>
               </figure>

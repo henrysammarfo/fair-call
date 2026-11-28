@@ -24,7 +24,7 @@ export function Button({ variant = 'primary', size = 'md', busy, full, className
         full && 'w-full', className)}
     >
       {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
-      <span className="truncate">{children}</span>
+      <span className="inline-flex min-w-0 items-center gap-2 truncate">{children}</span>
     </button>
   );
 }

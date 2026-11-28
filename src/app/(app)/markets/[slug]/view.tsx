@@ -9,6 +9,7 @@ import { TradePanel } from '@/components/market/TradePanel';
 import { VerdictView } from '@/components/market/VerdictView';
 import { Button, ErrorBox, Roll, Skeleton, Sparkline, useNow, Empty, LinkButton, Pill } from '@/components/ui';
 import { useToast } from '@/components/Toast';
+import { Sheet } from '@/components/Sheet';
 import { api, money, pct, useApi } from '@/lib/client/api';
 import { useSession } from '@/lib/client/session';
 import type { MarketDetail, Position } from '@/lib/client/types';
@@ -45,6 +46,7 @@ export function MarketView({ slug }: { slug: string }) {
   const now = useNow(5000);
   const [deciding, setDeciding] = useState(false);
   const [collecting, setCollecting] = useState(false);
+  const [sheet, setSheet] = useState<'' | 'yes' | 'no'>('');
 
   if (error && !data) return error.status === 404
     ? <Empty icon={<SearchX className="size-7" />} title="We cannot find that question" text="It may have been mistyped. Browse the open questions instead." action={<LinkButton href="/markets">See markets</LinkButton>} />
@@ -77,6 +79,33 @@ export function MarketView({ slug }: { slug: string }) {
     const url = location.href;
     try { if (navigator.share) await navigator.share({ title: m.question, url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch {}
   }
+
+  const panel = (side: 'yes' | 'no') => (
+          <>
+            {m.status === 'settled' ? (
+              winShares > 0 && !myPos?.claimed ? (
+                <div className="text-center">
+                  <Trophy className="mx-auto mb-3 size-10 text-yes" aria-hidden />
+                  <h2 className="text-[20px] font-semibold">You called it</h2>
+                  <p className="mb-5 mt-1 text-[15px] text-muted">Collect <span className="num font-semibold text-ink">${money(winShares)}</span> into your balance.</p>
+                  <Button size="lg" full busy={collecting} onClick={collect}>Collect my winnings</Button>
+                </div>
+              ) : myPos?.claimed ? (
+                <div className="text-center"><Check className="mx-auto mb-2 size-9 text-yes" aria-hidden /><h2 className="text-[18px] font-semibold">Collected <span className="num">${money(myPos.claimed.amount)}</span></h2><p className="mt-1 text-[15px] text-muted">It is in your balance.</p></div>
+              ) : (
+                <div className="text-center"><h2 className="text-[18px] font-semibold">This question is settled</h2><p className="mb-4 mt-1 text-[15px] text-muted">Betting is closed. Find another one to call.</p><LinkButton href="/markets" variant="soft">See open questions</LinkButton></div>
+              )
+            ) : closed ? (
+              <div className="text-center">
+                <h2 className="text-[18px] font-semibold">{running ? 'Verdict on the way' : m.status === 'review' ? 'Waiting for a person' : 'Time is up'}</h2>
+                <p className="mb-5 mt-1 text-[15px] leading-relaxed text-muted">{m.status === 'review' ? 'The referees did not agree with checked quotes, so nobody gets paid until a person reviews it.' : 'Betting has closed. Anyone can ask the referee to decide now.'}</p>
+                {m.status !== 'review' ? <Button size="lg" full busy={running} onClick={askReferee}>{running ? 'Deciding' : 'Ask the referee'}</Button> : null}
+              </div>
+            ) : (
+              <TradePanel m={m} pos={myPos} initialSide={side} onDone={async () => { await Promise.all([reload(), pos.reload()]); setSheet(''); }} />
+            )}
+          </>
+  );
 
   return (
     <div>
@@ -112,30 +141,7 @@ export function MarketView({ slug }: { slug: string }) {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24">
-          <div className="card p-5 sm:p-6">
-            {m.status === 'settled' ? (
-              winShares > 0 && !myPos?.claimed ? (
-                <div className="text-center">
-                  <Trophy className="mx-auto mb-3 size-10 text-yes" aria-hidden />
-                  <h2 className="text-[20px] font-semibold">You called it</h2>
-                  <p className="mb-5 mt-1 text-[15px] text-muted">Collect <span className="num font-semibold text-ink">${money(winShares)}</span> into your balance.</p>
-                  <Button size="lg" full busy={collecting} onClick={collect}>Collect my winnings</Button>
-                </div>
-              ) : myPos?.claimed ? (
-                <div className="text-center"><Check className="mx-auto mb-2 size-9 text-yes" aria-hidden /><h2 className="text-[18px] font-semibold">Collected <span className="num">${money(myPos.claimed.amount)}</span></h2><p className="mt-1 text-[15px] text-muted">It is in your balance.</p></div>
-              ) : (
-                <div className="text-center"><h2 className="text-[18px] font-semibold">This question is settled</h2><p className="mb-4 mt-1 text-[15px] text-muted">Betting is closed. Find another one to call.</p><LinkButton href="/markets" variant="soft">See open questions</LinkButton></div>
-              )
-            ) : closed ? (
-              <div className="text-center">
-                <h2 className="text-[18px] font-semibold">{running ? 'Verdict on the way' : m.status === 'review' ? 'Waiting for a person' : 'Time is up'}</h2>
-                <p className="mb-5 mt-1 text-[15px] leading-relaxed text-muted">{m.status === 'review' ? 'The referees did not agree with checked quotes, so nobody gets paid until a person reviews it.' : 'Betting has closed. Anyone can ask the referee to decide now.'}</p>
-                {m.status !== 'review' ? <Button size="lg" full busy={running} onClick={askReferee}>{running ? 'Deciding' : 'Ask the referee'}</Button> : null}
-              </div>
-            ) : (
-              <TradePanel m={m} pos={myPos} onDone={async () => { await Promise.all([reload(), pos.reload()]); }} />
-            )}
-          </div>
+          <div className="card hidden p-5 sm:p-6 lg:block">{panel('yes')}</div>
           {myPos && (Number(myPos.yes) > 0 || Number(myPos.no) > 0) && m.status !== 'settled' ? (
             <div className="card p-5 text-[15px]">
               <h2 className="mb-2 font-semibold">Your position</h2>
@@ -146,6 +152,21 @@ export function MarketView({ slug }: { slug: string }) {
           ) : null}
         </aside>
       </div>
+      {/* Phone action bar: the main action stays one tap away */}
+      <div className="fixed inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),10px)+62px)] z-40 px-4 lg:hidden">
+        {m.status === 'open' && !closed ? (
+          <div className="glass mx-auto grid max-w-lg grid-cols-2 gap-2 rounded-[22px] border border-white p-2 shadow-[var(--shadow-lift)]">
+            <button onClick={() => setSheet('yes')} className="press h-12 rounded-2xl bg-yes text-[16px] font-semibold text-white">Bet Yes <span className="num opacity-80">{pct(m.price_yes_bps)}%</span></button>
+            <button onClick={() => setSheet('no')} className="press h-12 rounded-2xl bg-no text-[16px] font-semibold text-white">Bet No <span className="num opacity-80">{100 - pct(m.price_yes_bps)}%</span></button>
+          </div>
+        ) : (m.status !== 'settled' && m.status !== 'review') || (winShares > 0 && !myPos?.claimed) ? (
+          <div className="glass mx-auto max-w-lg rounded-[22px] border border-white p-2 shadow-[var(--shadow-lift)]">
+            {m.status === 'settled' ? <Button full busy={collecting} onClick={collect}>Collect ${money(winShares)}</Button> : <Button full busy={running} onClick={askReferee}>{running ? 'Deciding' : 'Ask the referee'}</Button>}
+          </div>
+        ) : null}
+      </div>
+      <Sheet open={!!sheet} onClose={() => setSheet('')} title={m.question}>{sheet ? panel(sheet) : null}</Sheet>
+      <div className="h-20 lg:hidden" aria-hidden />
     </div>
   );
 }

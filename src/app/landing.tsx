@@ -43,8 +43,8 @@ function Hero() {
           <div className="mt-6 flex items-baseline gap-2"><span className="num text-[44px] font-semibold leading-none tracking-[-0.03em] text-yes">64%</span><span className="text-[14px] text-muted">chance of Yes</span></div>
           <ChanceBar bps={6400} className="mt-3" />
           <div className="mt-6 grid grid-cols-2 gap-2.5">
-            <span className="grid h-12 place-items-center rounded-2xl bg-yes-soft text-[16px] font-semibold text-yes">Yes 64¢</span>
-            <span className="grid h-12 place-items-center rounded-2xl bg-no-soft text-[16px] font-semibold text-no">No 36¢</span>
+            <span className="grid h-12 place-items-center rounded-2xl bg-yes-soft text-[16px] font-semibold text-yes">Yes 64%</span>
+            <span className="grid h-12 place-items-center rounded-2xl bg-no-soft text-[16px] font-semibold text-no">No 36%</span>
           </div>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 30, rotate: -3 }} animate={{ opacity: 1, y: 0, rotate: -3 }} transition={{ duration: 0.8, delay: 0.35, ease }}
