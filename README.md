@@ -127,7 +127,7 @@ BASE=http://localhost:3000 npm run test:e2e         # full flow, about 6 minutes
 TREASURY=<treasury keypair> MINT_KEYPAIR=<mint keypair> npm run test:program   # 38 attack tests on a local validator
 ```
 
-`program/tests/program.test.mjs` runs 38 checks straight against the Rust program on a local validator: wrong signer, wrong owner, wrong mint, fake vault, fake market PDA, bets after the deadline, zero and wrong side bets, early or repeated settles, settles by anyone but the authority, double claims, losers claiming, refunds paying back exactly, deadlines more than a year out, and overflow. All 38 pass.
+`program/tests/program.test.mjs` runs 38 checks straight against the Rust program on a local validator: deadlines in the past or more than a year away, the same market twice, bad sides and zero bets, betting from someone else's token account or into a fake vault, bets after the deadline, settles by a stranger, before the deadline, twice or with a bad outcome, claims before the verdict, with someone else's position or into someone else's account, losers and double claims, exact payouts, an empty vault after paying out, a winning side nobody backed turning into a refund, and refunds paying back exactly the stake. All 38 pass.
 
 `scripts/e2e.mjs` checks, against the real program and real referees:
 
