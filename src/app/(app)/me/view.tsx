@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react';
 import { Segmented } from '@/components/motion';
 import { usePollar } from '@pollar/react';
-import { ArrowDownLeft, ArrowUpRight, Gift, LogOut, Wallet, Landmark, KeyRound, ExternalLink, Copy, Trophy, Receipt, Undo2 } from 'lucide-react';
-import { PageTitle } from '@/components/AppShell';
+import { ArrowDownLeft, ArrowUpRight, Gift, LogOut, Wallet, Landmark, KeyRound, ExternalLink, Copy, Trophy, Receipt, Undo2 } from '@/components/icons';
+import { LogoMark } from '@/components/Logo';
 import { NeedSignIn } from '@/components/NeedSignIn';
 import { Sheet } from '@/components/Sheet';
 import { Button, Card, Roll, Pill } from '@/components/ui';
@@ -74,38 +74,63 @@ export function MeView() {
   return (
     <NeedSignIn next="/me" why="Sign in to see your balance, your Pollar wallet and your history.">
       {me ? (
-        <div className="mx-auto max-w-3xl">
-          <PageTitle title={me.user.name || 'You'} sub={`${me.user.email ?? 'Signed in'}${me.user.provider ? ` · signed in with ${me.user.provider === 'google' ? 'Google' : me.user.provider === 'email' ? 'email' : me.user.provider}` : ''}`} />
-          <Card className="relative overflow-hidden p-6 sm:p-8">
-            <p className="eyebrow">Practice balance</p>
-            <p className="relative mt-1 num mt-2 text-[48px] font-semibold leading-none tracking-[-0.04em] sm:text-[64px]">$<Roll value={money(me.balance)} /></p>
-            <p className="relative mt-2 text-[14px] text-muted">Play money on the Solana test network. It has no cash value.</p>
-            <div className="relative mt-6 grid grid-cols-2 gap-2.5">
-              <Button variant="soft" onClick={() => setSheet('in')}><ArrowDownLeft className="size-5" aria-hidden />Add money</Button>
-              <Button variant="ghost" onClick={() => setSheet('out')} disabled={!me.user.pollarWallet}><ArrowUpRight className="size-5" aria-hidden />Send money</Button>
+        <div className="mx-auto max-w-[1060px] lg:grid lg:grid-cols-[150px_minmax(0,1fr)] lg:gap-10">
+          {/* Anuar Diusembaev's site: a left index with dash bullets, a floating identity pill, and a near-black bento of rounded tiles. */}
+          <nav className="hidden pt-44 lg:block" aria-label="On this page">
+            <ul className="space-y-4 text-[13px] text-[#8a8a94]">{[['#bal', 'Balance', true], ['#act', 'Activity'], ['#safe', 'Safety'], ['#look', 'Look']].map(([h, l, on]) => <li key={h as string}><a href={h as string} className={on ? 'flex items-center gap-3 text-white' : 'flex items-center gap-3 hover:text-white'}><span className={on ? 'h-px w-6 bg-white' : 'h-px w-2 bg-[#5a5a64]'} />{l as string}</a></li>)}</ul>
+          </nav>
+          <div className="min-w-0">
+            <div className="mx-auto mb-8 flex w-fit max-w-full items-center gap-3 rounded-full bg-[#141416] py-1.5 pl-1.5 pr-1.5 ring-1 ring-white/[.06]">
+              <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-[#3a3a42] to-[#141416] text-[13px] font-semibold text-white">{(me.user.name || me.user.email || 'Y')[0]!.toUpperCase()}</span>
+              <h1 className="min-w-0 truncate text-[13.5px] font-medium text-white">{me.user.name || 'You'}</h1>
+              <span className="hidden text-[13px] text-[#8a8a94] sm:inline">Accra <Clock24 /></span>
+              <button onClick={signOut} className="rounded-full bg-[#4ade80] px-3.5 py-1.5 text-[13px] font-semibold text-black">{busy === 'out' ? '…' : 'Sign out'}</button>
             </div>
-          </Card>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Card className="p-5 sm:p-6">
-              <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-2 text-[17px] font-semibold"><Wallet className="size-5 text-accent" aria-hidden />Pollar wallet</h2><PollarMark /></div>
-              {me.user.pollarWallet ? (
-                <>
-                  <p className="num text-[28px] font-semibold tracking-[-0.02em]">${me.pollarBalance ? money(me.pollarBalance) : '0.00'}</p>
-                  <button onClick={() => copy(me.user.pollarWallet!)} className="press mt-1 inline-flex h-9 items-center gap-1.5 rounded-full text-[14px] text-muted hover:text-ink"><span className="font-mono">{shortAddr(me.user.pollarWallet)}</span><Copy className="size-3.5" aria-hidden /><span className="sr-only">Copy address</span></button>
-                  <p className="mt-2 text-[14px] leading-relaxed text-muted">Your own Solana wallet, made by Pollar when you signed in. Move practice dollars between it and Fair Call any time.</p>
-                </>
-              ) : <p className="text-[15px] leading-relaxed text-muted">Your Pollar wallet on Solana is not switched on yet. Bets use your Fair Call balance, so everything else works.</p>}
-            </Card>
-            <Card className="p-5 sm:p-6">
-              <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-2 text-[17px] font-semibold"><Landmark className="size-5 text-accent" aria-hidden />Cash in or out</h2><PollarMark /></div>
-              <p className="text-[14px] leading-relaxed text-muted">See what it would cost to buy digital dollars with cash, through Pollar in test mode. Nothing is charged.</p>
-              <Button variant="ghost" className="mt-4" onClick={seeQuote} disabled={busy === 'quote'}>{busy === 'quote' ? 'Checking routes…' : 'See a quote'}</Button>
-              {rampNote ? <p className="mt-3 text-[13.5px] leading-relaxed text-muted" role="status">{rampNote}</p> : null}
-            </Card>
-          </div>
-
-          <Card className="mt-4 p-5 sm:p-6">
+            <div id="bal" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr] lg:grid-rows-[auto_auto]">
+              <div className="an-tile relative min-h-[300px] overflow-hidden lg:row-span-2">
+                <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_30%,#2b2b33,transparent_70%)]" />
+                <p className="absolute inset-x-0 top-[14%] text-center font-[family-name:var(--font-archivo)] text-[150px] font-extrabold leading-none text-white/[.06]" aria-hidden>{(me.user.name || me.user.email || 'Y')[0]!.toUpperCase()}</p>
+                <div className="absolute left-1/2 top-[22%] -translate-x-1/2"><LogoMark className="size-24 drop-shadow-[0_20px_40px_rgb(0_0_0/.6)]" /></div>
+                <div className="absolute inset-x-5 bottom-5">
+                  <p className="truncate text-[24px] font-medium text-white">{me.user.name || 'You'}</p>
+                  <p className="mt-0.5 truncate text-[13px] text-[#8a8a94]">{me.user.email ?? 'Signed in'}</p>
+                  <p className="mt-3 inline-flex items-center gap-2 rounded-[10px] bg-[#1f1f22] px-3 py-1.5 text-[13px] text-[#4ade80] ring-1 ring-white/[.06]"><i className="size-1.5 rounded-full bg-[#4ade80]" />#{me.user.provider === 'google' ? 'Google' : me.user.provider === 'email' ? 'Email' : 'Pollar'}SignIn</p>
+                </div>
+              </div>
+              <div className="an-tile p-6">
+                <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">PRACTICE BALANCE</p>
+                <p className="num mt-8 text-[44px] font-medium leading-none tracking-[-0.03em] text-white">$<Roll value={money(me.balance)} /></p>
+                <p className="mt-2 text-[17px] text-[#a1a1aa]">Play money on devnet</p>
+                <p className="text-[17px] text-[#a1a1aa]">No cash value</p>
+              </div>
+              <div className="an-tile relative min-h-[190px] overflow-hidden p-6">
+                <div className="absolute inset-0 opacity-50 [background-image:linear-gradient(115deg,transparent_48%,#2a2a30_49%,#2a2a30_51%,transparent_52%),linear-gradient(25deg,transparent_48%,#232328_49%,#232328_51%,transparent_52%)] [background-size:90px_70px,60px_80px]" aria-hidden />
+                <p className="relative text-[11px] tracking-[.12em] text-[#8a8a94]">POLLAR WALLET</p>
+                {me.user.pollarWallet ? (
+                  <div className="relative mt-10 flex flex-wrap items-center gap-2">
+                    <i className="size-2.5 rounded-full bg-[#4ade80] shadow-[0_0_0_4px_rgb(74_222_128/.2),0_0_14px_#4ade80]" />
+                    <button onClick={() => copy(me.user.pollarWallet!)} className="inline-flex items-center gap-1.5 rounded-md bg-black/70 px-2.5 py-1 font-mono text-[12.5px] text-white">{shortAddr(me.user.pollarWallet)}<Copy className="size-3.5" glow={false} /></button>
+                    <span className="num ml-auto text-[18px] font-medium text-white">${me.pollarBalance ? money(me.pollarBalance) : '0.00'}</span>
+                  </div>
+                ) : <p className="relative mt-8 text-[14px] leading-relaxed text-[#a1a1aa]">Not switched on yet. Bets use your Fair Call balance, so everything else works.</p>}
+              </div>
+              <div className="an-tile p-6">
+                <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">MOVE MONEY</p>
+                <p className="mt-6 text-[14.5px] leading-relaxed text-[#c4c4cc]">Between Fair Call and your Pollar wallet, or see a cash quote.</p>
+                <div className="mt-4 grid grid-cols-5 gap-2">
+                  {[[ArrowDownLeft, 'Add money', () => setSheet('in'), false], [ArrowUpRight, 'Send money', () => setSheet('out'), !me.user.pollarWallet], [Landmark, 'See a cash quote', seeQuote, busy === 'quote'], [Receipt, 'Activity', () => document.getElementById('act')?.scrollIntoView({ behavior: 'smooth' }), false], [ExternalLink, 'Balance account on Solana', () => window.open(addrLink(me.user.seat), '_blank', 'noopener'), false]].map(([Ic, l, fn, dis], i) => { const C = Ic as typeof Gift; return <button key={i} title={l as string} aria-label={l as string} disabled={dis as boolean} onClick={fn as () => void} className="fci-tile !size-auto aspect-square !rounded-[12px] disabled:opacity-40"><C className="size-5" /></button>; })}
+                </div>
+                {rampNote ? <p className="mt-3 text-[12.5px] leading-relaxed text-[#a1a1aa]" role="status">{rampNote}</p> : null}
+              </div>
+              <div className="an-tile p-6">
+                <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">HISTORY</p>
+                <p className="mt-6 flex items-baseline gap-3 text-white"><span className="num text-[52px] font-medium leading-none">{me.moves.length}</span><span className="text-[19px] leading-tight">money<br />moves</span></p>
+                <p className="mt-3 text-[13.5px] text-[#a1a1aa]">Member since {new Date(me.user.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                <div className="mt-5 flex gap-2"><button onClick={() => setSheet('in')} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[13.5px] font-medium text-black"><ArrowDownLeft className="size-4" glow={false} />Add money</button><button onClick={() => setSheet('out')} disabled={!me.user.pollarWallet} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#1f1f22] px-4 text-[13.5px] text-white ring-1 ring-white/[.08] disabled:opacity-40">Send<ArrowUpRight className="size-3.5" glow={false} /></button></div>
+              </div>
+            </div>
+          <div id="act" />
+          <Card className="an-tile mt-3 p-5 sm:p-6">
             <h2 className="mb-3 flex items-center gap-2 text-[17px] font-semibold"><Receipt className="size-5 text-accent" aria-hidden />Activity</h2>
             {me.moves.length === 0 ? <p className="text-[15px] text-muted">Nothing yet. Your welcome gift shows up here in a few seconds.</p> : (
               <ul className="divide-y divide-line">
@@ -123,7 +148,7 @@ export function MeView() {
             )}
           </Card>
 
-          <Card className="mt-4 p-5 sm:p-6">
+          <Card className="an-tile mt-3 p-5 sm:p-6" ><span id="safe" />
             <h2 className="mb-2 flex items-center gap-2 text-[17px] font-semibold"><KeyRound className="size-5 text-accent" aria-hidden />How your account is kept safe</h2>
             <ul className="space-y-2 text-[14px] leading-relaxed text-muted">
               <li>You sign in with Pollar. We never see your password.</li>
@@ -133,13 +158,13 @@ export function MeView() {
             <a href={addrLink(me.user.seat)} target="_blank" rel="noreferrer noopener" className="mt-3 inline-flex h-10 items-center gap-1.5 text-[14px] font-semibold text-accent hover:underline">See your balance account on Solana<ExternalLink className="size-4" aria-hidden /></a>
           </Card>
 
-          <Card className="mt-4 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:p-6">
+          <Card className="an-tile mt-3 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:p-6"><span id="look" />
             <div className="flex-1"><h2 className="text-[17px] font-semibold">Look</h2><p className="mt-0.5 text-[14px] text-muted">Saved on this device.</p></div>
             <LookSwitch />
           </Card>
 
           <Button variant="ghost" full className="mt-6" busy={busy === 'out'} onClick={signOut}><LogOut className="size-5" aria-hidden />Sign out</Button>
-          <p className="mt-3 text-center text-[13px] text-muted">Member since {dateTime(me.user.since)}</p>
+          </div>
 
           <Sheet open={!!sheet} onClose={() => setSheet('')} title={sheet === 'in' ? 'Add money' : 'Send to your Pollar wallet'}>
             <label htmlFor="mv" className="mb-2 block text-[14px] font-medium text-muted">Amount</label>
@@ -171,4 +196,10 @@ function LookSwitch() {
   useEffect(() => { setT(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'); }, []);
   const set = (n: 'dark' | 'light') => { document.documentElement.dataset.theme = n; document.cookie = `fc_theme=${n}; path=/; max-age=31536000; samesite=lax`; setT(n); };
   return <Segmented id="look" value={t} onChange={set} options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} />;
+}
+
+function Clock24() {
+  const [t, setT] = useState('');
+  useEffect(() => { const f = () => setT(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Accra' })); f(); const i = setInterval(f, 30000); return () => clearInterval(i); }, []);
+  return <b className="font-medium text-white">{t}</b>;
 }

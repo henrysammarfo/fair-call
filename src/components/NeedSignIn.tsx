@@ -1,5 +1,5 @@
 'use client';
-import { LogIn } from 'lucide-react';
+import { LogIn } from '@/components/icons';
 import { Empty, LinkButton, Skeleton } from './ui';
 import { useSession } from '@/lib/client/session';
 import type { ReactNode } from 'react';

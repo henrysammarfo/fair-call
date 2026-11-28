@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 import { motion } from 'motion/react';
-import { LayoutGrid, PlusCircle, Ticket, ShieldCheck, UserRound } from 'lucide-react';
+import { LayoutGrid, PlusCircle, Ticket, ShieldCheck, UserRound } from '@/components/icons';
 import type { ReactNode } from 'react';
 import { Logo } from './Logo';
 import { Ticker } from './Ticker';
@@ -34,10 +34,20 @@ function Account() {
   );
 }
 
+/* Each app page copies one reference (docs/design/LANDING-MAP.md); the shell takes that page's palette. */
+export function refFor(path: string) {
+  if (path.startsWith('/markets/')) return 'ref ref-dark r-beui';
+  if (path.startsWith('/markets')) return 'ref ref-dark r-jiro';
+  if (path.startsWith('/bets')) return 'ref ref-light r-60';
+  if (path.startsWith('/proof')) return 'ref ref-light r-gh';
+  if (path.startsWith('/make')) return 'ref ref-dark r-film';
+  if (path.startsWith('/me')) return 'ref ref-dark r-anuar';
+  return '';
+}
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   return (
-    <div className="min-h-dvh">
+    <div className={clsx('min-h-dvh bg-page', refFor(path))}>
       <header className="glass sticky top-0 z-40 border-b border-line">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-6 px-4 sm:px-6 lg:px-8">
           <Link href="/" aria-label="Fair Call home" className="shrink-0"><Logo /></Link>

@@ -3,9 +3,12 @@ import { useLive } from '@/lib/client/live';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { Search, ChevronLeft, ChevronRight, CloudSun } from 'lucide-react';
-import { PageTitle } from '@/components/AppShell';
-import { Segmented } from '@/components/motion';
+import { Search, ChevronLeft, ChevronRight, CloudSun } from '@/components/icons';
+import Link from 'next/link';
+import { useSession } from '@/lib/client/session';
+import { money } from '@/lib/client/api';
+import { Check, ArrowRight, Gift } from '@/components/icons';
+import { SolanaMark, PollarMark, FirecrawlMark, ElevenMark, SupabaseMark } from '@/components/site/brands';
 import { MarketCard, MarketCardSkeleton } from '@/components/MarketCard';
 import { Empty, ErrorBox, LinkButton, useNow } from '@/components/ui';
 import { useApi } from '@/lib/client/api';
@@ -33,21 +36,20 @@ export function MarketsView() {
 
   return (
     <div>
-      <PageTitle title="Markets" sub="Questions people are betting on, with rules locked before anyone bets." right={<span className="hidden sm:block"><LinkButton href="/make" size="sm" variant="dark">Ask a question</LinkButton></span>} />
-      <div className="glass sticky top-16 z-30 -mx-4 mb-6 space-y-3 px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Segmented id="mstatus" value={status as 'open' | 'closing' | 'settled'} onChange={(v) => set({ status: v === 'open' ? null : v })} options={[...VIEWS]} className="self-start" />
-          <label className="relative flex-1 sm:ml-auto sm:max-w-sm">
-            <span className="sr-only">Search questions</span>
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-faint" aria-hidden />
-            <input value={qText} onChange={(e) => setQText(e.target.value)} placeholder="Search questions"
-              className="h-11 w-full rounded-full bg-raised pl-10 pr-4 text-[16px] shadow-[var(--shadow-soft)] outline-none placeholder:text-faint focus-visible:shadow-[inset_0_0_0_1px_var(--c-accent)]" />
-          </label>
+      <JiroHero total={data?.total} />
+      <div className="sticky top-16 z-30 -mx-4 mb-6 flex flex-wrap items-center gap-3 bg-[#0b0b0f]/80 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="flex rounded-full p-1 ring-1 ring-[#8b5cf6]/60 shadow-[0_0_24px_-8px_#8b5cf6]" role="tablist" aria-label="Market status">
+          {VIEWS.map((v) => <button key={v.value} role="tab" aria-selected={status === v.value} onClick={() => set({ status: v.value === 'open' ? null : v.value })} className={clsx('h-9 rounded-full px-4 text-[14px] font-medium transition-colors', status === v.value ? 'bg-[#2a2140] text-white' : 'text-[#a1a1aa] hover:text-white')}>{v.label}</button>)}
         </div>
-        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Topics">
+        <label className="relative order-3 w-full sm:order-none sm:ml-auto sm:w-72">
+          <span className="sr-only">Search questions</span>
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#71717a]" glow={false} aria-hidden />
+          <input value={qText} onChange={(e) => setQText(e.target.value)} placeholder="Search questions" className="h-11 w-full rounded-full bg-[#141418] pl-10 pr-4 text-[16px] text-white ring-1 ring-white/10 outline-none placeholder:text-[#71717a] focus-visible:ring-[#8b5cf6]" />
+        </label>
+        <div className="order-4 -mx-4 flex w-[calc(100%+2rem)] gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:w-full sm:px-0" aria-label="Topics">
           {CATEGORIES.map((c) => (
             <button key={c} onClick={() => set({ category: c === 'All' ? null : c })} aria-pressed={category === c}
-              className={clsx('press h-9 shrink-0 rounded-full px-3.5 text-[14px] font-medium transition-colors', category === c ? 'bg-ink text-page' : 'bg-raised text-ink-2 hover:text-ink')}>{c}</button>
+              className={clsx('press h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-medium', category === c ? 'bg-white text-black' : 'bg-[#141418] text-[#c4c4cc] ring-1 ring-white/10 hover:text-white')}>{c}</button>
           ))}
         </div>
       </div>
@@ -79,5 +81,35 @@ export function MarketsView() {
         </>
       ) : null}
     </div>
+  );
+}
+
+/* Jiro Build hero: framed dark panel, mono kicker, two-line title with an italic violet word, arrow steps,
+   violet + dark buttons, "builders building with" logo row; on the right a glowing offer card (here: your practice money). */
+function JiroHero({ total }: { total?: number }) {
+  const { me } = useSession();
+  return (
+    <section className="jr-panel mb-6 grid grid-cols-1 gap-8 p-5 sm:p-10 lg:grid-cols-[1.35fr_1fr] lg:items-center [&>*]:min-w-0">
+      <div>
+        <p className="inline-flex rounded-md bg-white/[.06] px-2 py-1 font-mono text-[10.5px] uppercase tracking-[.08em] text-[#c4c4cc]">{total ?? '·'} questions · rules locked · new ones daily</p>
+        <h1 className="mt-4 text-[clamp(36px,4.6vw,58px)] font-semibold leading-[1.02] tracking-[-0.035em] text-white">Every question.<br /><span className="text-[#c4b5fd]">Rules locked <em className="font-serif italic">first.</em></span></h1>
+        <p className="mt-4 text-[16px] text-[#b4b4bc]">Pick a question → bet Yes or No → get the proof</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/make" className="inline-flex h-12 items-center gap-2 rounded-[12px] bg-gradient-to-b from-[#8b5cf6] to-[#6d28d9] px-5 text-[15px] font-semibold text-white shadow-[0_10px_30px_-10px_#8b5cf6,inset_0_1px_0_rgb(255_255_255/.25)]">Ask a question<ArrowRight className="size-4" glow={false} /></Link>
+          <Link href="/how-it-works" className="inline-flex h-12 items-center gap-2 rounded-[12px] bg-white/[.06] px-5 text-[15px] font-medium text-white ring-1 ring-white/15">How it works<ArrowRight className="size-4" glow={false} /></Link>
+        </div>
+        <p className="mt-8 font-mono text-[10.5px] uppercase tracking-[.1em] text-[#8a8a94]">Every market runs on</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-[#8a8a94]">{[[SolanaMark, 'Solana'], [PollarMark, 'Pollar'], [FirecrawlMark, 'Firecrawl'], [ElevenMark, 'ElevenLabs'], [SupabaseMark, 'Supabase']].map(([M, n]) => { const C = M as typeof SolanaMark; return <span key={n as string} className="inline-flex items-center gap-1.5 text-[14px] font-semibold"><C className="size-4" />{n as string}</span>; })}</div>
+      </div>
+      <div className="rounded-[22px] bg-[#121216] p-5 ring-1 ring-white/10 shadow-[0_0_80px_-30px_#8b5cf6] sm:p-6">
+        <p className="inline-flex items-center gap-2 rounded-full bg-white/[.06] px-3 py-1 text-[12px] text-[#e4e4e7] ring-1 ring-white/10"><i className="size-1.5 rounded-full bg-[#ef4444]" />Practice money · no real funds</p>
+        <div className="mt-4 flex items-center gap-3"><p className="rotate-[-3deg] rounded-[10px] bg-[#ef4444] px-3 py-1 font-[family-name:var(--font-archivo)] text-[30px] font-extrabold italic text-white shadow-[0_0_30px_-6px_#ef4444]">0 FEES</p><Gift className="size-8 text-white" style={{ ['--icon-accent' as string]: '#ef4444' }} /></div>
+        <p className="mt-4 text-[15px] text-[#d4d4d8]">{me ? 'Your balance' : 'Starting balance'}</p>
+        <p className="num mt-1 text-[48px] font-semibold leading-none tracking-[-0.03em] text-white">${me ? money(me.balance) : '100'}</p>
+        <p className="mt-1 text-[13px] text-[#8a8a94]">Practice dollars on Solana devnet</p>
+        <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[14px] text-[#d4d4d8]">{['Rules locked before any bet', 'Three referees must quote', 'Unclear means refund', 'Receipt on Solana'].map((t) => <li key={t} className="flex items-center gap-2.5"><Check className="size-4 text-[#a78bfa]" />{t}</li>)}</ul>
+        <Link href={me ? '/bets' : '/login'} className="mt-6 flex h-12 items-center justify-between rounded-full bg-gradient-to-b from-white to-[#dcd8f0] pl-5 pr-1.5 text-[15px] font-semibold text-black">{me ? 'See my bets' : 'Get $100 to start'}<span className="grid size-9 place-items-center rounded-full bg-black text-white"><ArrowRight className="size-4" glow={false} /></span></Link>
+      </div>
+    </section>
   );
 }

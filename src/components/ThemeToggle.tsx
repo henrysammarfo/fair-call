@@ -1,5 +1,5 @@
 'use client';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from '@/components/icons';
 import { useEffect, useState } from 'react';
 export function ThemeToggle({ className = '' }: { className?: string }) {
   const [t, setT] = useState<'dark' | 'light'>('dark');

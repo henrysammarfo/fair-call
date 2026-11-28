@@ -1,35 +1,47 @@
-# Landing map (v9 direction, not deployed)
+# Fair Call v10: every surface copies one reference
 
-Brief from Henry: dark by default, real glass (blur, translucent layers, inner highlights, grain), glowing light, big editorial type over a real 3D object or shader, scroll-driven reveals, widget grids with glowing orbs, glow wires, morphing cards. No flat white cards, no cloud icon, no check-mark logos.
+Henry's rule (20:40): Hero C stays. Every other landing section, every marketing page and every app page
+looks different from the others and copies ONE reference from `/workspace/design-standard/refs`, literally,
+with only the content changed. Captures used are the `site-*-fold.png` / `site-*-scroll*.png` frames.
 
-Honesty note on sources: the copyable prompts behind Viktor's MotionSites and Himanshu's Scrolltide are paywalled ("Copy prompt" needs an account), so they could not be pasted literally. What I used instead is everything visible in `refs/`: the video frame sheets, the site captures, the fonts and sizes measured in each `site-info.json`, and the skills in `refs/_skills` (Anthropic frontend-design, Emil Kowalski, Vercel guidelines). Henry's phone screenshots are private files that only the parent agent can open, so I worked from the parent's description of them.
+## Landing (`/`, `src/components/v10/Landing.tsx`)
 
-## Three hero directions (all built at `/lab/a`, `/lab/b`, `/lab/c`, local only)
+| # | Section | Reference copied | Capture | What was copied |
+|---|---------|------------------|---------|-----------------|
+| 1 | Hero (unchanged, Henry's pick C) | Himanshu, Scrolltide | `himanshubuildss/site-fold.png` | Full-bleed tide shader, centred editorial type, glass eyebrow, white + glass pills, glass market card. Still painting on low-power phones and reduced motion. |
+| 2 | Live markets | Viktor Oddy, motionsites | `viktoroddy/site-fold.png` | Neon pink glowing caps headline over a glowing grid, white pill CTA, segmented "Featured/Popular/Recent" pill, category chip rail with arrow, sort pill, 4-up image-first cards with title + tag under the image. |
+| 3 | How it works | Csaba Kissi, Kinetics | `csaba_kissi/site-kinetics-fold.png` | Framed charcoal app with left sidebar (two highlighted pills + list), `// MONO` orange kicker, wide heavy caps headline with orange words, orange tagline, orange pill, search box with `/` key, 3x2 effect tiles with mono labels, orange-ruled mono note, bottom waitlist bar. |
+| 4 | Proof and timing chart | maxinspo, BoardUI | `maxinspo/site-boardui-fold.png` | White page with blurred colour streaks, small pill, big two-line title with dotted underline word, blue + outline buttons, tech version row, row of grey dashboard widgets: profile rows, bar chart (teal), score ring (blue to pink), ring calendar. |
+| 5 | Why it is fair | wasimships, Motion | `wasimships/site-motion-fold.png` | Pure black, particle globe (with the Tally bars drawn in particles), green mono tag, title lower-left, command box with copy + yellow mono CTA lower-right, full-width green promo bar. |
+| 6 | Built on | maxinspo, Libraries.dev | `maxinspo/site-libraries-fold.png` | Charcoal page, floating recessed icon tiles around a centred count pill + title, grey + blue buttons, "used by" grey wordmark row. Real partners only. |
+| 7 | FAQ | Dionis Selami, ThinkUI | `dionisselamii/site-thinkui-scroll3.png` | Mono stats strip with hairline cells + "measured, not projected" line, large two-line title, rose-tinted glass cards with icon, title, body and a MONO_CAPS footer key. |
+| 8 | Final CTA | maxinspo, Watermelon UI | `maxinspo/site-watermelon-fold.png` | #121212 framed column with crosshair corners, lime outlined mono tag, title with lime word, mono sub, square lime + dark buttons, "trusted by" mono + stat chips, tilted screenshots at the sides. |
+| 9 | Footer | Marcelo, Grainient | `marcelodesignx/site-grainient-scroll3.png` | Black, three "Featured" gradient-image collection cards with title + description, lime pill CTA; then link columns, program address and devnet note. |
 
-| Dir | Name | Reference it is built from | What carries it |
-|---|---|---|---|
-| A | The Object | Viktor (`viktoroddy/post-video1-sheet.jpg`: a real 3D hero object, huge type behind it), Himanshu (3D and particle sites, `recipes/three-recipes.tsx`) | The brand mark itself as a glass slab with an extruded mark, three orbiting referee lights, dust, bloom, scroll and pointer driven rotation. Bricolage Grotesque 780 at 190px behind it. |
-| B | The Glass Bench | Marcelo (`marcelodesignx/post-video1-sheet.jpg`: widget grid, glowing orbs, glass keys), Anuar (`anuar_designx`: glow wires and node editor), Max Inspo AffectUI (run and trace widgets) | Bento of glass widgets: chance chart with glowing line, orb widget, verdict, animated referee wires into YES, real trace bars. |
-| C | The Tide | Himanshu / Scrolltide site (`himanshubuildss/site-fold.png`: fluid warm and cool shader, centred 88px headline, pill CTAs), Wasim (morphing cards) | Full-bleed WebGL gradient field, centred type, one glass market card that carries the verdict. |
+## Marketing pages
 
-## Section map for the full landing (after Henry picks a hero)
+| Page | Reference | Capture | What was copied |
+|------|-----------|---------|-----------------|
+| `/how-it-works` | Jaimin, appllama (10-designs method) | `jaimintf/site-fold.png`, `site-scroll1.png` | Black field of floating tilted app tiles, emblem in a glass dish, two-line title with a cream accent word, cream + dark glass pills; then "screen by screen" index: big left title, hairline, search field, counted chips, "N items · row view", row list. |
+| `/about` | Marcelo, MDX studio | `marcelodesignx/site-mdx-fold.png`, `site-mdx-scroll1.png` | Pale grey stage, glowing orange particle orb, heavy + light two-line title bottom-left, dark pill CTA with orange arrow, right blurb with outline tags, minimal top bar with underlined link + two-line menu. |
 
-| Section | Reference | Moment |
-|---|---|---|
-| Hero | A, B or C above | the one signature moment |
-| Live markets strip | Marcelo widget cards | glass cards with spotlight, orb behind the leading market |
-| How it works, 3 steps | Dionis / Wasim scroll recipes: Lenis plus GSAP pinned story (`recipes/scroll-gsap.tsx`, already built as `HowSteps`) | pinned panel, steps advance with scroll |
-| Proof and verdict | Anuar glow wires plus the trace waterfall (`recipes/trace-and-expand.tsx`) | real referee circuit, bars draw in on view |
-| Why it is fair | Viktor large type blocks | three statements, each a full-width line with a hairline that draws |
-| Built on | AffectUI "used by" row | plain logo row, only partners that are true |
-| FAQ | Emil Kowalski accordions (spring open) | one open at a time |
-| Final call | Scrolltide closing band | big type on a shader slice |
-| Footer | Scrolltide footer plus program address | glass panel with copy and explorer buttons |
+## App pages (the shell takes each page's palette via `refFor()` in `AppShell.tsx`)
 
-## Skills applied
-- Anthropic frontend-design: one memorable thing per page, design plan before code, avoid the template tells (one accent word, caps eyebrows everywhere, identical rounded card walls). Eyebrows are kept to the mono pill in the hero and small data labels only.
-- Emil Kowalski: transform and opacity only, UI under 300ms, springs for opening, no `ease-in`, reduced motion respected.
-- Vercel guidelines: focus-visible, no `transition: all`, tabular numbers, 44px targets.
+| Page | Reference | Capture | What was copied |
+|------|-----------|---------|-----------------|
+| `/markets` | wasimships, Jiro Build | `wasimships/site-jiro-fold.png` | Framed dark hero panel, mono kicker chip, two-line title with italic violet word, arrow steps line, violet + dark buttons, "building with" logo row, glowing offer card (red tilted badge, big price, checklist, white pill with black arrow), violet-ringed Featured/Newest/Free tabs, template cards (title + kind on top, screenshot below). |
+| `/markets/[slug]` (+ bet ticket) | maxinspo, beUI Pro | `maxinspo/site-beui-fold.png` | Copper gradient hero stage, pill kicker, two-tone title, avatar stack line, frosted "CLI / Agent / Source" panel on the right, here holding the bet ticket. |
+| `/bets` | Benjamin, 60fps | `benjaminuix/site-60fps-fold.png` | Off-white page, giant pale condensed wordmark, thin nav line with superscript counts and centre logo tile, centred tagline with sparkle, image tiles with labels as filters, white cards with "#id · brand" meta strip. |
+| `/proof` | GitHub repo page (woodxbt anidoodle capture) | `woodxbt/site-anidoodle-fold.png` | Breadcrumb + Public badge, tab bar with counters and orange underline, branch + search toolbar, latest-commit bar, file-list table with folder icons, README card (holds the Referee Circuit), About sidebar with blue topic chips. Rows still expand to the timing chart. |
+| `/make` | Benjamin, Filmagic | `benjaminuix/site-filmagic-fold.png` | Violet aurora stage in a rounded frame, "New" pill, huge two-line grey gradient title, prompt box overlapping the stage edge with violet action, "Try" chips, colour-dot row label. |
+| `/login` | Csaba Kissi, Arc (uiarc) | `csaba_kissi/site-uiarc-fold.png` | White page, grouped pill nav, huge rounded card with pastel corner mists, centred two-line title, dark + outline buttons, small proof line. |
+| `/me` | Anuar Diusembaev | `anuar_designx/site-fold.png` | Left dash index, floating identity pill (name, city time, green action), near-black bento: tall profile tile, "WHO AM I" tile (balance), "BASED IN" map tile (Pollar wallet), "TOOLS" icon grid (money actions), "EXPERIENCE" tile with white + dark pills. |
 
-## Logo
-Three custom marks with wordmarks drawn from real font outlines and then modified (see `src/components/brand/Marks.tsx`): Tally (the double l with a lit cap, Bricolage 780), Quote (the closing quote mark with a lit dot on the i, Instrument Serif), Peak (a crossbar-less A as a caret with the verdict lit inside, Unbounded 640). Each is also the 3D object in hero A.
+## Icons
+`src/components/icons/index.tsx`: one custom set built from the Tally mark: 24 grid, 1.9 stroke, pill caps,
+corner radius ~0.28 of the shape, duotone with ONE lit part (the Tally cap) and a soft glow; `IconTile` is the
+glass tile the references use (Anuar tools grid, Libraries tiles, Kinetics tiles). It replaces lucide everywhere.
+Sheet: `/workspace/shots/v10/icons.png`.
+
+## Brand
+Tally mark everywhere: `src/app/icon.svg` (favicon), `apple-icon.tsx`, `opengraph-image.tsx`, header, footer.

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Menu, X as Close, ArrowUpRight, Copy, Check } from 'lucide-react';
+import { Menu, X as Close, ArrowUpRight, Copy, Check } from '@/components/icons';
 import clsx from 'clsx';
 import { Logo } from '@/components/Logo';
 import { LinkButton } from '@/components/ui';

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@/components/icons';
 import { HeroCircuit } from '@/components/circuit/HeroCircuit';
 import { LinkButton, useNow } from '@/components/ui';
 import { MarketCard, MarketCardSkeleton } from '@/components/MarketCard';

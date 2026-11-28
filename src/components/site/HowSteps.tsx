@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Lock, Check } from 'lucide-react';
+import { Lock, Check } from '@/components/icons';
 import clsx from 'clsx';
 
 export const STEPS = [

@@ -2,7 +2,7 @@
 // From docs/design/recipes/trace-and-expand.tsx: TraceWaterfall (real timings of a referee run) and ExpandCard (chips ⇄ list).
 import { AnimatePresence, motion, type Transition } from 'motion/react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '@/components/icons';
 import clsx from 'clsx';
 import type { TraceStep as Stored } from '@/lib/client/types';
 

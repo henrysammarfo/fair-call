@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import clsx from 'clsx';
-import { Volume2, ExternalLink, ShieldAlert, Check, X } from 'lucide-react';
+import { Volume2, ExternalLink, ShieldAlert, Check, X } from '@/components/icons';
 import { Pill } from '@/components/ui';
 import type { Verdict } from '@/lib/client/types';
 import { RefereeCircuit } from '@/components/circuit/RefereeCircuit';

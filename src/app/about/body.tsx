@@ -1,6 +1,6 @@
 'use client';
 import { motion } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from '@/components/icons';
 import { SITE } from '@/components/site/brands';
 
 const ease = [0.23, 1, 0.32, 1] as const;

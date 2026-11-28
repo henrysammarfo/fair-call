@@ -2,9 +2,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import clsx from 'clsx';
-import { Ticket, Trophy, ChevronRight, Undo2 } from 'lucide-react';
-import { Segmented, Stack } from '@/components/motion';
-import { PageTitle } from '@/components/AppShell';
+import { Ticket, Trophy, ChevronRight, Undo2, Sparkles } from '@/components/icons';
+import { Stack } from '@/components/motion';
 import { NeedSignIn } from '@/components/NeedSignIn';
 import { CatTile } from '@/components/Brand';
 import { Button, Empty, ErrorBox, LinkButton, useNow, Pill } from '@/components/ui';
@@ -30,7 +29,8 @@ function Row({ p, now, onCollect, busy }: { p: Position; now: number; onCollect:
   const chip = m.status === 'settled' ? (m.outcome === 'yes' ? 'Answer Yes' : 'Answer No') : refunded ? 'Refunded' : m.status === 'deciding' ? 'Referee working' : left ? `${left} left` : 'Waiting for verdict';
   const cw = couldWin(p) / 1e6;
   return (
-    <div className="spotlight rounded-[20px] bg-card p-4 shadow-[var(--shadow-soft)] sm:p-5">
+    <div className="rounded-[16px] bg-white p-4 ring-1 ring-black/[.06] sm:p-5">
+      <p className="-mt-1 mb-3 flex items-center justify-between font-mono text-[11.5px] text-[#8a8a94]"><span className="num">#{m.slug.slice(-4).toUpperCase()}</span><span className="font-sans text-[12.5px] font-medium text-[#27272a]">{m.category}</span></p>
       <Link href={`/markets/${m.slug}`} className="group flex items-start gap-3">
         <CatTile category={m.category} size={40} />
         <div className="min-w-0 flex-1">
@@ -100,16 +100,27 @@ export default function Bets() {
   }
   return (
     <NeedSignIn next="/bets" why="Sign in to see your bets on any device.">
-      <PageTitle title="My bets" sub="Everything you have called, and what you can collect." />
-      <div className="mb-6 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
-        <Stat raised label="In play" value={data ? `$${money(inPlay)}` : null} />
-        <Stat label="Could win" tone="text-yes" value={data ? `$${money(Math.round(potential))}` : null} />
-        <Stat label="Paid back" value={data ? `$${money(back)}` : null} />
+      {/* 60fps: giant pale wordmark, a thin nav line with counts, centred tagline with a sparkle, then image tiles as filters. */}
+      <div className="-mx-4 overflow-hidden px-4 sm:mx-0 sm:px-0">
+        <p className="fps-giant select-none text-center text-[clamp(84px,21vw,300px)]" aria-hidden>MYBETS</p>
+        <h1 className="sr-only">My bets</h1>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-black/[.08] py-3 text-[13.5px] text-[#3f3f46]">
+          {[['In play', data ? `$${money(inPlay)}` : '·'], ['Could win', data ? `$${money(Math.round(potential))}` : '·'], ['Paid back', data ? `$${money(back)}` : '·']].map(([l, v]) => <span key={l} className="inline-flex items-baseline gap-1">{l}<sup className="num text-[10px] text-[#8a8a94]">{v}</sup></span>)}
+          <span className="mx-auto hidden size-8 place-items-center rounded-[8px] bg-black font-[family-name:var(--font-archivo)] text-[13px] font-extrabold text-white sm:grid">FC</span>
+          <Link href="/markets" className="ml-auto text-[13.5px] hover:underline">Markets</Link><Link href="/proof" className="text-[13.5px] hover:underline">Proof</Link>
+        </div>
+        <p className="relative mx-auto mt-8 max-w-[300px] text-center text-[17px] font-medium leading-[1.35] text-[#3f3f46]">Every call you made,<br />and what it pays back<Sparkles className="absolute -right-4 -top-5 size-6 text-[#f5b301]" style={{ ['--icon-accent' as string]: '#f5b301' }} /></p>
+        <div className="mt-7 flex gap-2 overflow-x-auto pb-1">
+          {([['active', 'Active', all.filter((p) => !done(p)).length, Ticket, 'linear-gradient(160deg,#111,#2b2b33)'], ['done', 'Settled', all.filter(done).length, Trophy, 'linear-gradient(160deg,#0b3d2a,#14532d)']] as const).map(([v, l, n, Ic, bg]) => (
+            <button key={v} onClick={() => setTab(v)} aria-pressed={tab === v} className={clsx('w-[104px] shrink-0 rounded-[14px] bg-white p-1 text-center ring-1 transition-shadow', tab === v ? 'ring-black/60 shadow-[0_8px_20px_-10px_rgb(0_0_0/.4)]' : 'ring-black/[.07]')}>
+              <span className="relative grid h-[64px] place-items-center rounded-[10px] text-white" style={{ background: bg }}><Ic className="size-7" /><sup className="absolute right-1.5 top-2 font-mono text-[10px] text-white/70">{n}</sup></span>
+              <span className="mt-1.5 block pb-1 text-[13px] font-medium">{l}{v === 'done' && toCollect ? <span className="num ml-1 rounded-full bg-[#16a34a] px-1.5 text-[10.5px] text-white">{toCollect}</span> : null}</span>
+            </button>
+          ))}
+          <Link href="/markets" className="w-[104px] shrink-0 rounded-[14px] bg-[#f4f4f5] p-1 text-center ring-1 ring-black/[.05]"><span className="grid h-[64px] place-items-center text-[12.5px] text-[#52525b]">Find a<br />market →</span><span className="mt-1.5 block pb-1 text-[13px] font-medium">New bet</span></Link>
+        </div>
       </div>
-      <Segmented id="bets" className="mb-5" value={tab} onChange={setTab} options={[
-        { value: 'active', label: <>Active<span className="num rounded-full bg-well px-1.5 text-[11px] text-muted">{all.filter((p) => !done(p)).length}</span></> },
-        { value: 'done', label: <>Settled{toCollect ? <span className="num rounded-full bg-yes px-1.5 text-[11px] text-on-accent">{toCollect}</span> : <span className="num rounded-full bg-well px-1.5 text-[11px] text-muted">{all.filter(done).length}</span>}</> },
-      ]} />
+      <div className="h-5" />
       {error && !data ? <ErrorBox message={error.message} onRetry={reload} /> : loading && !data ? (
         <div className="grid gap-3 lg:grid-cols-2">{[0, 1, 2, 3].map((i) => <RowSkeleton key={i} />)}</div>
       ) : list.length === 0 ? (

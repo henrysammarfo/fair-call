@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView } from 'motion/react';
-import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Plus } from '@/components/icons';
 import clsx from 'clsx';
 import { useApi } from '@/lib/client/api';
 import { LinkButton, Skeleton } from '@/components/ui';

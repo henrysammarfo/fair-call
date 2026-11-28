@@ -4,7 +4,7 @@
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { Check, X, RotateCcw, ArrowUpRight } from 'lucide-react';
+import { Check, X, RotateCcw, ArrowUpRight } from '@/components/icons';
 import { GlowWire } from './GlowWire';
 import { RollingNumber, springSnappy } from '@/components/motion';
 

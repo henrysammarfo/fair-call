@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import clsx from 'clsx';
-import { Mic, Square } from 'lucide-react';
+import { Mic, Square } from '@/components/icons';
 import { useToast } from './Toast';
 
 /** Tap to talk. Sends the recording to our server, which uses ElevenLabs (Whisper as a backup). */

@@ -1,4 +1,4 @@
-import { CheckCircle2, XCircle, HelpCircle, Globe, CalendarClock, Fingerprint, ExternalLink } from 'lucide-react';
+import { CheckCircle2, XCircle, HelpCircle, Globe, CalendarClock, Fingerprint, ExternalLink } from '@/components/icons';
 import { LockedSeal } from '@/components/ui';
 import { dateTime } from '@/lib/client/api';
 

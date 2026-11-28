@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import Link from 'next/link';
 import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
 import { type ReactNode, type ButtonHTMLAttributes, useEffect, useId, useState } from 'react';
-import { AlertCircle, RotateCw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, RotateCw, ShieldCheck } from '@/components/icons';
 
 type Variant = 'primary' | 'accent' | 'soft' | 'ghost' | 'yes' | 'no' | 'dark';
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: 'md' | 'lg' | 'sm'; busy?: boolean; full?: boolean };
@@ -53,7 +53,7 @@ export function Skeleton({ className }: { className?: string }) { return <div cl
 export function Empty({ icon, title, text, action }: { icon: ReactNode; title: string; text: string; action?: ReactNode }) {
   return (
     <div className="card flex flex-col items-center px-6 py-12 text-center">
-      <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent hairline">{icon}</div>
+      <span className="fci-tile fci-tile-lit mb-5 !size-16 !rounded-[20px] [&>svg]:!size-7">{icon}</span>
       <h2 className="text-[19px] font-semibold">{title}</h2>
       <p className="mt-1.5 max-w-sm text-[15px] leading-relaxed text-muted">{text}</p>
       {action ? <div className="mt-6">{action}</div> : null}

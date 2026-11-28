@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { usePollar } from '@pollar/react';
 import { motion } from 'motion/react';
-import { ArrowLeft, Gift, ShieldCheck, Smartphone } from 'lucide-react';
+import { ArrowLeft, Gift, ShieldCheck, Smartphone, ArrowRight } from '@/components/icons';
 import { Logo } from '@/components/Logo';
 import { Button, ErrorBox } from '@/components/ui';
 import { api } from '@/lib/client/api';
@@ -42,48 +42,46 @@ export function LoginView() {
   const configBad = pollar.configStatus === 'error';
 
   return (
-    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
-      <div className="flex min-w-0 flex-col px-5 py-6 sm:px-10">
-        <MiniCircuit />
-        <div className="flex items-center justify-between">
-          <Link href="/" aria-label="Fair Call home"><Logo /></Link>
-          <Link href="/markets" className="press inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[15px] font-medium text-muted hover:text-ink"><ArrowLeft className="size-4" aria-hidden />Browse first</Link>
-        </div>
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }} className="mx-auto my-auto w-full max-w-sm py-12">
-          <h1 className="display text-[44px] font-semibold tracking-[-0.045em]">Make the call.</h1>
-          <p className="mt-2 text-[17px] leading-relaxed text-muted">Sign in with Google or your email. No wallet, no seed words, no fees.</p>
-          <div className="card mt-8 p-5 sm:p-6">
+    /* Arc (csaba_kissi / uiarc): white page, pill nav group, a huge rounded card with pastel corner mists, centred two-line title, dark + outline buttons, small social proof line. */
+    <div className="ref ref-light r-arc min-h-dvh bg-white text-[#18181b]">
+      <header className="flex h-16 items-center gap-3 border-b border-black/[.06] px-4 sm:px-6">
+        <Link href="/" aria-label="Fair Call home"><Logo word="h-[17px]" /></Link>
+        <nav className="mx-auto hidden h-10 items-center gap-1 rounded-[12px] bg-[#f4f4f5] px-1 text-[13.5px] text-[#52525b] md:flex" aria-label="Site">
+          {[['/markets', 'Markets'], ['/how-it-works', 'How it works'], ['/proof', 'Proof'], ['/about', 'About']].map(([h, l]) => <Link key={h} href={h} className="rounded-[9px] px-3 py-1.5 hover:bg-white hover:text-black">{l}</Link>)}
+        </nav>
+        <Link href="/markets" className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#18181b] px-3.5 text-[13.5px] font-medium text-white md:ml-0">Browse first<ArrowLeft className="size-3.5 rotate-[135deg]" glow={false} aria-hidden /></Link>
+      </header>
+      <main className="p-3 sm:p-4">
+        <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
+          className="arc-card flex min-h-[calc(100dvh-96px)] flex-col items-center justify-center rounded-[24px] px-5 py-16 text-center ring-1 ring-black/[.05]">
+          <h1 className="max-w-[760px] text-[clamp(40px,6.4vw,76px)] font-medium leading-[1.02] tracking-[-0.045em]">Make the call.<br />Get the proof.</h1>
+          <p className="mx-auto mt-6 max-w-[440px] text-[16.5px] leading-[1.55] text-[#52525b]">Sign in with Google or your email. $100 of practice money, no wallet, no seed words, no fees.</p>
+          <div className="mt-8 w-full max-w-[380px]">
             {finishing ? (
-              <div className="py-1" role="status" aria-live="polite"><p className="text-[16px] font-semibold">Setting up your account…</p><p className="mt-1 text-[13.5px] text-muted">Adding your 100 practice dollars.</p><div className="skeleton mt-3 h-2 w-full" aria-hidden /></div>
+              <div className="rounded-[14px] bg-white/80 p-4 text-left ring-1 ring-black/[.06] backdrop-blur" role="status" aria-live="polite"><p className="text-[15.5px] font-semibold">Setting up your account…</p><p className="mt-1 text-[13.5px] text-[#52525b]">Adding your 100 practice dollars.</p><div className="skeleton mt-3 h-2 w-full" /></div>
             ) : (
-              <Button size="lg" full onClick={start} disabled={configBad || pollar.configStatus === 'loading'} busy={pollar.configStatus === 'loading'}>Continue with Google or email</Button>
+              <div className="flex flex-col justify-center gap-2.5 sm:flex-row">
+                <button onClick={start} disabled={configBad || pollar.configStatus === 'loading'} className="inline-flex h-12 items-center justify-center gap-2 rounded-[12px] bg-[#18181b] px-5 text-[15px] font-medium text-white shadow-[0_10px_24px_-12px_rgb(0_0_0/.6)] disabled:opacity-50">{pollar.configStatus === 'loading' ? 'Getting ready…' : 'Continue with Google or email'}<ArrowRightI /></button>
+              </div>
             )}
-            <p className="mt-4 text-center font-mono text-[11px] uppercase tracking-[.08em] text-muted">Secure sign in by Pollar · no wallet needed</p>
+            <Link href="/how-it-works" className="mt-2.5 inline-flex h-11 items-center gap-2 rounded-[12px] bg-white/70 px-4 text-[14px] font-medium ring-1 ring-black/10 backdrop-blur">How it works<ArrowRightI /></Link>
           </div>
           {configBad ? (
-            <div className="mt-4 flex items-center gap-3 rounded-[16px] bg-warn-soft p-4" role="alert">
-              <p className="flex-1 text-[14.5px] font-medium text-warn">Sign in is not reachable right now.</p>
-              <MorphButton state={retrying ? 'loading' : 'idle'} tone="ink" className="h-10 rounded-full px-4 text-[14px]" labels={{ idle: 'Try again', loading: 'Trying…', done: '✓' }}
+            <div className="mt-5 flex w-full max-w-[420px] items-center gap-3 rounded-[14px] bg-[#fff7ed] p-3.5 text-left ring-1 ring-[#fdba74]/50" role="alert">
+              <p className="flex-1 text-[14px] font-medium text-[#9a3412]">Sign in is not reachable right now.</p>
+              <MorphButton state={retrying ? 'loading' : 'idle'} tone="ink" className="h-9 rounded-[10px] px-3.5 text-[13.5px]" labels={{ idle: 'Try again', loading: 'Trying…', done: '✓' }}
                 onClick={() => { setRetrying(true); try { pollar.retryConfig(); } finally { setTimeout(() => setRetrying(false), 2500); } }} />
             </div>
           ) : null}
-          {err ? <div className="mt-4"><ErrorBox message={err} onRetry={start} /></div> : null}
-          <ul className="mt-8 space-y-3 text-[15px] text-ink-2 max-lg:hidden">
-            <li className="flex items-center gap-3"><Gift className="size-5 text-accent" aria-hidden />100 practice dollars when you join</li>
-            <li className="flex items-center gap-3"><Smartphone className="size-5 text-accent" aria-hidden />Same account on your phone and laptop</li>
-            <li className="flex items-center gap-3"><ShieldCheck className="size-5 text-accent" aria-hidden />Every verdict comes with proof</li>
+          {err ? <div className="mt-4 w-full max-w-[420px] text-left"><ErrorBox message={err} onRetry={start} /></div> : null}
+          <p className="mt-6 flex items-center gap-2 text-[13px] text-[#71717a]"><ShieldCheck className="size-4" />Secure sign in by Pollar · play money on Solana devnet</p>
+          <ul className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-[#52525b]">
+            <li className="flex items-center gap-2"><Gift className="size-4" />$100 when you join</li>
+            <li className="flex items-center gap-2"><Smartphone className="size-4" />Same account on every device</li>
+            <li className="flex items-center gap-2"><ShieldCheck className="size-4" />Every verdict has a receipt</li>
           </ul>
-        </motion.div>
-        <p className="text-center text-[12px] text-muted">Play money on the Solana test network.</p>
-      </div>
-      <div className="relative hidden overflow-hidden lg:block">
-        <div className="absolute inset-4 overflow-hidden rounded-[32px] bg-well">
-          <div className="relative flex h-full flex-col justify-center gap-8 p-10">
-            <p className="display max-w-md text-[40px] font-semibold tracking-[-0.04em]">Every verdict comes <span className="text-muted">with proof.</span></p>
-            <HeroCircuit />
-          </div>
-        </div>
-      </div>
+        </motion.section>
+      </main>
     </div>
   );
 }
@@ -103,3 +101,5 @@ function MiniCircuit() {
     </div>
   );
 }
+
+const ArrowRightI = () => <ArrowRight className="size-4" glow={false} aria-hidden />;

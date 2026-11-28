@@ -3,7 +3,7 @@ import { useState } from 'react';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { Wallet } from 'lucide-react';
+import { Wallet } from '@/components/icons';
 import { useToast } from '@/components/Toast';
 import { MorphButton, RollingNumber, springSnappy, type MorphState } from '@/components/motion';
 import { api, money, pct } from '@/lib/client/api';

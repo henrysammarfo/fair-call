@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'motion/react';
-import { Wand2, Lock, Lightbulb, Plus, Trash2, ArrowLeft, Check, MessageSquareText, ScrollText, Gavel, Undo2 } from 'lucide-react';
+import { ChevronRight, ArrowRight, Wand2, Lock, Lightbulb, Plus, Trash2, ArrowLeft, Check, MessageSquareText, ScrollText, Gavel, Undo2 } from '@/components/icons';
 import { MorphButton, Segmented } from '@/components/motion';
 import { useEffect } from 'react';
 import { PageTitle } from '@/components/AppShell';
@@ -65,29 +65,35 @@ export function MakeView() {
 
   return (
     <NeedSignIn next="/make" why="Sign in to ask a question. It takes a few seconds with Google or your email.">
-      <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className={clsx('mx-auto grid gap-8', card ? 'max-w-6xl lg:grid-cols-[minmax(0,1fr)_360px]' : 'max-w-[1240px]')}>
         <div className="min-w-0">
         <AnimatePresence mode="wait" initial={false}>
           {!card ? (
             <motion.div key="ask" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.28 }}>
-              <PageTitle title="Ask a question" sub="Type it the way you would say it. The referee turns it into rules nobody can argue with." />
-              <div className="squircle bg-card p-3 shadow-[var(--shadow-lift)] [--r-lg:24px] focus-within:shadow-[var(--shadow-lift),inset_0_0_0_1px_var(--c-accent)]">
+              {/* Filmagic: violet aurora stage, "New" pill, huge two-line grey headline, a prompt box that overlaps the stage edge, "Try" chips. */}
+              <section className="film-aura relative -mx-1 overflow-hidden rounded-[28px] px-4 pb-28 pt-12 text-center sm:px-10 sm:pb-36 sm:pt-16">
+                <p className="inline-flex h-8 items-center gap-2 rounded-full bg-white/[.07] pl-1 pr-3 text-[12.5px] text-white/80 ring-1 ring-white/10"><span className="rounded-full bg-[#7c5cff] px-2 py-0.5 text-[11.5px] font-medium text-white">New</span>Say it out loud · rules in seconds<ChevronRightIcon /></p>
+                <h1 className="mx-auto mt-6 max-w-[900px] bg-gradient-to-b from-white to-white/55 bg-clip-text text-[clamp(40px,7vw,92px)] font-semibold leading-[.98] tracking-[-0.045em] text-transparent">Ask a question.<br />Get fair rules.</h1>
+                <p className="mx-auto mt-5 max-w-[520px] text-[16px] text-white/65">Type it the way you would say it. The referee writes rules nobody can argue with, in the style of a real market.</p>
+              </section>
+              <div className="relative z-10 mx-auto -mt-20 max-w-[760px] rounded-[22px] bg-[#121218] p-3 shadow-[0_30px_80px_-20px_#000,0_0_0_1px_rgb(255_255_255/.08)] focus-within:shadow-[0_30px_80px_-20px_#000,0_0_0_1px_#7c5cff] sm:-mt-24">
                 <label htmlFor="q" className="sr-only">Your question</label>
                 <textarea id="q" rows={3} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} placeholder="Will it rain in Accra tomorrow?"
                   onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && text.trim().length >= 8) draft(); }}
-                  className="min-h-[112px] w-full resize-none bg-transparent px-3 py-2 text-[20px] leading-snug tracking-[-0.01em] outline-none placeholder:text-faint" />
+                  className="min-h-[104px] w-full resize-none bg-transparent px-3 py-2 text-[19px] leading-snug tracking-[-0.01em] text-white outline-none placeholder:text-white/35" />
                 <div className="flex items-center gap-2 px-1 pb-1">
                   <VoiceButton onText={(t) => setText(t)} />
-                  <span className="ml-1 hidden font-mono text-[11px] text-muted sm:inline">{text.length}/300</span>
-                  <MorphButton state={busy === 'draft' ? 'loading' : 'idle'} disabled={text.trim().length < 8} onClick={draft} className="ml-auto h-12 rounded-full px-5 text-[15px]"
-                    labels={{ idle: <><Wand2 className="size-[18px]" aria-hidden />Write fair rules</>, loading: 'Writing fair rules…', done: '✓ Written' }} />
+                  <span className="ml-1 hidden text-[13px] text-white/40 sm:inline">Speak or type · {text.length}/300</span>
+                  <MorphButton state={busy === 'draft' ? 'loading' : 'idle'} disabled={text.trim().length < 8} onClick={draft} className="ml-auto h-11 rounded-full !bg-[#7c5cff] px-5 text-[15px] !text-white"
+                    labels={{ idle: <>Write fair rules<ArrowRightIcon /></>, loading: 'Writing fair rules…', done: '✓ Written' }} />
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {IDEAS.map((i) => <button key={i} onClick={() => setText(i)} className="press min-h-10 rounded-full bg-raised px-3.5 py-2 text-left text-[14px] text-ink-2 hover:text-ink">{i}</button>)}
+              <div className="mx-auto mt-4 flex max-w-[760px] flex-wrap items-center justify-center gap-2">
+                <span className="text-[13px] text-white/45">Try</span>
+                {IDEAS.map((i) => <button key={i} onClick={() => setText(i)} className="press min-h-9 rounded-full bg-white/[.06] px-3.5 py-1.5 text-left text-[13.5px] text-white/75 ring-1 ring-white/10 hover:text-white">{i}</button>)}
               </div>
-              <div className="mt-8">
-                <h2 className="eyebrow mb-3">When do we find out?</h2>
+              <div className="mx-auto mt-12 max-w-[760px]">
+                <h2 className="mb-3 flex items-center gap-3 text-[14px] font-medium text-white/80">When do we find out?<span className="flex gap-1.5" aria-hidden>{['#7c5cff', '#3b82f6', '#ec4899', '#4ade80'].map((c) => <i key={c} className="size-2.5 rounded-full" style={{ background: c }} />)}</span></h2>
                 <Segmented id="when" value={when} onChange={setWhen} options={WHEN.map((w) => ({ value: w.id, label: w.label }))} className="max-w-full flex-wrap" />
                 {when === 'pick' ? <input type="datetime-local" value={picked} min={toLocalInput(new Date(Date.now() + 6 * 60e3))} onChange={(e) => setPicked(e.target.value)} className={clsx(inputCls, 'mt-3 h-12 max-w-xs')} aria-label="Deadline date and time" /> : null}
               </div>
@@ -152,7 +158,7 @@ export function MakeView() {
           )}
         </AnimatePresence>
         </div>
-        <HowItWorks locked={!!card} />
+        {card ? <HowItWorks locked /> : null}
       </div>
     </NeedSignIn>
   );
@@ -197,3 +203,6 @@ function TypeHash({ text }: { text: string }) {
   useEffect(() => { let i = 0; const t = setInterval(() => { i += 2; setN(i); if (i >= text.length) clearInterval(t); }, 30); return () => clearInterval(t); }, [text]);
   return <span className="text-ink-2">{text.slice(0, n)}</span>;
 }
+
+const ChevronRightIcon = () => <ChevronRight className="size-3.5" glow={false} />;
+const ArrowRightIcon = () => <ArrowRight className="size-4" glow={false} />;

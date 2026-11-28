@@ -1,7 +1,7 @@
 'use client';
 import { AnimatePresence, motion } from 'motion/react';
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import { CheckCircle2, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle } from '@/components/icons';
 
 type L = { href: string; label: string };
 type T = { id: number; text: string; tone: 'ok' | 'bad'; link?: L };
