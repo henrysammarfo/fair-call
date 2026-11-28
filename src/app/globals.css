@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sky-50: #f5f8fd;
+  --color-ink: #0e1729;
+  --color-ink-2: #2a3650;
+  --color-muted: #5b6b86;
+  --color-faint: #8a98b0;
+  --color-line: #e6ebf3;
+  --color-line-2: #d9e1ee;
+  --color-card: #ffffff;
+  --color-accent: #3d6bf5;
+  --color-accent-ink: #2349c6;
+  --color-accent-soft: #eaf0ff;
+  --color-yes: #0b7a55;
+  --color-yes-soft: #e7f6ef;
+  --color-no: #b42318;
+  --color-no-soft: #fdeceb;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fff4dc;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-card: 24px;
+  --shadow-soft: 0 1px 2px rgba(14, 23, 41, 0.04), 0 8px 28px rgba(14, 23, 41, 0.06);
+  --shadow-lift: 0 2px 4px rgba(14, 23, 41, 0.05), 0 18px 44px rgba(30, 60, 140, 0.12);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { overflow-x: clip; }
+body {
+  background: var(--color-sky-50);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.num { font-variant-numeric: tabular-nums; }
+
+/* The cloud sky: two slow, soft blobs behind everything. Static under reduced motion. */
+.sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: radial-gradient(1200px 600px at 10% -10%, #ffffff 0%, rgba(255,255,255,0) 60%),
+              linear-gradient(180deg, #eef4ff 0%, #f5f8fd 45%, #f7f9fc 100%); }
+.sky::before, .sky::after { content: ""; position: absolute; border-radius: 50%; filter: blur(60px); opacity: .75; }
+.sky::before { width: 620px; height: 420px; left: -140px; top: 18%; background: #ffffff; animation: drift1 38s ease-in-out infinite alternate; }
+.sky::after { width: 560px; height: 380px; right: -160px; top: -60px; background: #dfe9ff; animation: drift2 46s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate3d(120px, 40px, 0) scale(1.08); } }
+@keyframes drift2 { to { transform: translate3d(-100px, 60px, 0) scale(1.05); } }
+
+@layer components {
+.card { background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); border: 1px solid rgba(230, 235, 243, .7); }
+.glass { background: rgba(255,255,255,.72); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); }
+
+.press { transition: transform 160ms var(--ease-out), box-shadow 200ms var(--ease-out), background-color 160ms var(--ease-out); }
+.press:active { transform: scale(0.97); }
+.lift { transition: transform 280ms var(--ease-out), box-shadow 280ms var(--ease-out); }
+@media (hover: hover) { .lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); } }
+
+.skeleton { background: linear-gradient(90deg, #eef2f8 0%, #f7f9fc 40%, #eef2f8 80%); background-size: 200% 100%; animation: shimmer 2s linear infinite; border-radius: 12px; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+}
+
+:focus-visible { outline: 3px solid rgba(61, 107, 245, .45); outline-offset: 2px; border-radius: 12px; }
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 10px); }
+.break-anywhere { overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sky::before, .sky::after, .skeleton { animation: none; }
+  .press, .lift { transition: opacity 150ms linear; }
+  .press:active, .lift:hover { transform: none; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

@@ -1,0 +1,151 @@
+'use client';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, Sparkles, Trophy, Check, Loader2, Share2 } from 'lucide-react';
+import { StatusPill } from '@/components/MarketCard';
+import { RuleCardView } from '@/components/market/RuleCardView';
+import { TradePanel } from '@/components/market/TradePanel';
+import { VerdictView } from '@/components/market/VerdictView';
+import { Button, ErrorBox, Roll, Skeleton, Sparkline, useNow, Empty, LinkButton, Pill } from '@/components/ui';
+import { useToast } from '@/components/Toast';
+import { api, money, pct, useApi } from '@/lib/client/api';
+import { useSession } from '@/lib/client/session';
+import type { MarketDetail, Position } from '@/lib/client/types';
+import { SearchX } from 'lucide-react';
+
+const STEPS = ['Reading the source pages', 'Three referees answer on their own', 'Checking every quote against the pages', 'Writing the verdict to Solana'];
+
+function Deciding() {
+  const [i, setI] = useState(0);
+  useEffect(() => { const t = setInterval(() => setI((x) => Math.min(x + 1, STEPS.length - 1)), 6000); return () => clearInterval(t); }, []);
+  return (
+    <div className="card p-5 sm:p-6" role="status" aria-live="polite">
+      <div className="mb-4 flex items-center gap-3"><Sparkles className="size-6 text-accent" aria-hidden /><h2 className="text-[18px] font-semibold">The referee is working</h2></div>
+      <ol className="space-y-3">
+        {STEPS.map((s, j) => (
+          <li key={s} className="flex items-center gap-3 text-[15px]">
+            <span className={`grid size-7 place-items-center rounded-full ${j < i ? 'bg-yes text-white' : j === i ? 'bg-accent-soft text-accent' : 'bg-sky-50 text-faint'}`}>
+              {j < i ? <Check className="size-4" /> : j === i ? <Loader2 className="size-4 animate-spin" /> : <span className="num text-[12px]">{j + 1}</span>}
+            </span>
+            <span className={j <= i ? 'text-ink' : 'text-muted'}>{s}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 text-[13px] text-muted">This usually takes under a minute.</p>
+    </div>
+  );
+}
+
+export function MarketView({ slug }: { slug: string }) {
+  const { data, error, loading, reload } = useApi<MarketDetail>(`/api/markets/${slug}`, { refreshMs: 15000 });
+  const { me, reload: reloadMe } = useSession();
+  const pos = useApi<{ positions: Position[] }>(me ? '/api/positions' : null);
+  const toast = useToast();
+  const now = useNow(5000);
+  const [deciding, setDeciding] = useState(false);
+  const [collecting, setCollecting] = useState(false);
+
+  if (error && !data) return error.status === 404
+    ? <Empty icon={<SearchX className="size-7" />} title="We cannot find that question" text="It may have been mistyped. Browse the open questions instead." action={<LinkButton href="/markets">See markets</LinkButton>} />
+    : <ErrorBox message={error.message} onRetry={reload} />;
+  if (loading || !data) return (
+    <div className="grid gap-5 lg:grid-cols-[1fr_380px]" aria-busy="true">
+      <div className="space-y-5"><Skeleton className="h-6 w-40" /><Skeleton className="h-10 w-full" /><Skeleton className="h-56 w-full rounded-[24px]" /><Skeleton className="h-72 w-full rounded-[24px]" /></div>
+      <Skeleton className="h-96 w-full rounded-[24px]" />
+    </div>
+  );
+
+  const { market: m, verdict: v, history, links } = data;
+  const closed = new Date(m.deadline).getTime() <= now;
+  const myPos = pos.data?.positions.find((p) => p.market.id === m.id);
+  const winShares = myPos && m.outcome ? Number(m.outcome === 'yes' ? myPos.yes : myPos.no) : 0;
+  const running = deciding || m.status === 'deciding' || v?.status === 'running';
+
+  async function askReferee() {
+    setDeciding(true);
+    try { const r = await api<{ status: string }>(`/api/markets/${slug}/decide`, { method: 'POST' }); if (r.status === 'review') toast('The referees did not agree. A person will review it.', 'bad'); }
+    catch (e) { toast((e as Error).message, 'bad'); }
+    finally { await reload(); setDeciding(false); }
+  }
+  async function collect() {
+    setCollecting(true);
+    try { const r = await api<{ amount: string }>(`/api/markets/${slug}/collect`, { method: 'POST' }); toast(`You collected $${money(r.amount)}`); await Promise.all([pos.reload(), reloadMe()]); }
+    catch (e) { toast((e as Error).message, 'bad'); } finally { setCollecting(false); }
+  }
+  async function share() {
+    const url = location.href;
+    try { if (navigator.share) await navigator.share({ title: m.question, url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch {}
+  }
+
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        <Link href="/markets" className="press -ml-2 inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-[15px] font-medium text-muted hover:text-ink"><ArrowLeft className="size-5" aria-hidden />Markets</Link>
+        <button onClick={share} className="press grid size-11 place-items-center rounded-full text-muted hover:bg-white" aria-label="Share this question"><Share2 className="size-5" /></button>
+      </div>
+      <div className="mb-3 flex flex-wrap items-center gap-2"><span className="text-[14px] font-semibold text-muted">{m.category}</span>{m.is_example ? <Pill tone="accent">Example</Pill> : null}<StatusPill m={m} now={now} /></div>
+      <h1 className="break-anywhere mb-6 max-w-3xl text-[26px] font-semibold leading-[1.2] tracking-[-0.025em] sm:text-[34px]">{m.question}</h1>
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0 space-y-5">
+          {m.status !== 'settled' ? (
+            <section className="card p-5 sm:p-6" aria-label="Chance">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-[14px] font-medium text-muted">Chance of Yes</p>
+                  <p className="text-[44px] font-semibold leading-none tracking-[-0.03em] text-yes"><Roll value={`${pct(m.price_yes_bps)}%`} /></p>
+                </div>
+                <div className="num text-right text-[14px] text-muted"><p>${money(m.volume_micro)} traded</p><p>{m.traders} {m.traders === 1 ? 'person' : 'people'}</p></div>
+              </div>
+              <Sparkline points={history.map((h) => h.p)} className="mt-4 h-24" />
+            </section>
+          ) : null}
+
+          <AnimatePresence mode="wait">
+            {running ? <motion.div key="run" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><Deciding /></motion.div>
+              : v && (v.status === 'decided' || v.status === 'review') ? <motion.div key="v" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><VerdictView v={v} links={links} /></motion.div>
+              : null}
+          </AnimatePresence>
+
+          <RuleCardView r={m} lockLink={links.lock} />
+        </div>
+
+        <aside className="space-y-4 lg:sticky lg:top-24">
+          <div className="card p-5 sm:p-6">
+            {m.status === 'settled' ? (
+              winShares > 0 && !myPos?.claimed ? (
+                <div className="text-center">
+                  <Trophy className="mx-auto mb-3 size-10 text-yes" aria-hidden />
+                  <h2 className="text-[20px] font-semibold">You called it</h2>
+                  <p className="mb-5 mt-1 text-[15px] text-muted">Collect <span className="num font-semibold text-ink">${money(winShares)}</span> into your balance.</p>
+                  <Button size="lg" full busy={collecting} onClick={collect}>Collect my winnings</Button>
+                </div>
+              ) : myPos?.claimed ? (
+                <div className="text-center"><Check className="mx-auto mb-2 size-9 text-yes" aria-hidden /><h2 className="text-[18px] font-semibold">Collected <span className="num">${money(myPos.claimed.amount)}</span></h2><p className="mt-1 text-[15px] text-muted">It is in your balance.</p></div>
+              ) : (
+                <div className="text-center"><h2 className="text-[18px] font-semibold">This question is settled</h2><p className="mb-4 mt-1 text-[15px] text-muted">Betting is closed. Find another one to call.</p><LinkButton href="/markets" variant="soft">See open questions</LinkButton></div>
+              )
+            ) : closed ? (
+              <div className="text-center">
+                <h2 className="text-[18px] font-semibold">{running ? 'Verdict on the way' : m.status === 'review' ? 'Waiting for a person' : 'Time is up'}</h2>
+                <p className="mb-5 mt-1 text-[15px] leading-relaxed text-muted">{m.status === 'review' ? 'The referees did not agree with checked quotes, so nobody gets paid until a person reviews it.' : 'Betting has closed. Anyone can ask the referee to decide now.'}</p>
+                {m.status !== 'review' ? <Button size="lg" full busy={running} onClick={askReferee}>{running ? 'Deciding' : 'Ask the referee'}</Button> : null}
+              </div>
+            ) : (
+              <TradePanel m={m} pos={myPos} onDone={async () => { await Promise.all([reload(), pos.reload()]); }} />
+            )}
+          </div>
+          {myPos && (Number(myPos.yes) > 0 || Number(myPos.no) > 0) && m.status !== 'settled' ? (
+            <div className="card p-5 text-[15px]">
+              <h2 className="mb-2 font-semibold">Your position</h2>
+              {Number(myPos.yes) > 0 ? <p className="flex justify-between"><span className="text-yes">Yes shares</span><span className="num font-medium">{money(myPos.yes)}</span></p> : null}
+              {Number(myPos.no) > 0 ? <p className="flex justify-between"><span className="text-no">No shares</span><span className="num font-medium">{money(myPos.no)}</span></p> : null}
+              <p className="mt-1 flex justify-between text-muted"><span>You put in</span><span className="num">${money(myPos.paid)}</span></p>
+            </div>
+          ) : null}
+        </aside>
+      </div>
+    </div>
+  );
+}
