@@ -108,7 +108,7 @@ Needs Node 20+, the Solana CLI (Agave 4.x) and Rust.
 ```bash
 npm install
 cp .env.example .env.local        # fill in the values, see below
-npm run migrate                   # creates the tables
+npm run migrate                   # creates the tables (or POST /api/admin/migrate on a deploy, see below)
 npm run program:build             # builds program/target/deploy/fair_call.so
 solana-test-validator --reset &   # or use devnet
 solana program deploy program/target/deploy/fair_call.so --program-id <your program keypair>
@@ -124,7 +124,10 @@ npm run typecheck                                   # TypeScript, whole app
 npm run program:build                               # Rust program compiles for Solana
 FC_DEV_LOGIN=1 npm run dev &                        # local only; this test login is off on Vercel
 BASE=http://localhost:3000 npm run test:e2e         # full flow, about 6 minutes
+TREASURY=<treasury keypair> MINT_KEYPAIR=<mint keypair> npm run test:program   # 38 attack tests on a local validator
 ```
+
+`program/tests/program.test.mjs` runs 38 checks straight against the Rust program on a local validator: wrong signer, wrong owner, wrong mint, fake vault, fake market PDA, bets after the deadline, zero and wrong side bets, early or repeated settles, settles by anyone but the authority, double claims, losers claiming, refunds paying back exactly, deadlines more than a year out, and overflow. All 38 pass.
 
 `scripts/e2e.mjs` checks, against the real program and real referees:
 
@@ -151,3 +154,7 @@ BASE=http://localhost:3000 npm run test:e2e         # full flow, about 6 minutes
 ## Licence
 
 MIT
+
+### Running it on Vercel with Supabase
+
+The live app runs on Vercel with Supabase Postgres (session pooler) as its only database. Migrations ship inside the build (`scripts/gen-migrations.mjs`) and an operator applies them with `POST /api/admin/migrate` and the `x-admin-token` header (`FC_ADMIN_TOKEN`, 32+ characters, compared in constant time). Without that token the route answers 404. The same token lets `scripts/seed.mjs` and `scripts/e2e.mjs` sign in test players on a deploy; we remove it from Vercel once testing is done, which turns the test login off.

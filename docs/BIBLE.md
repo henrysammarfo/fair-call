@@ -118,8 +118,11 @@ Anyone can recompute all three from the API (`/api/markets/<slug>`).
 | Build program | `npm run program:build` |
 | Migrate a database | `DATABASE_URL=... npm run migrate` |
 | Local end to end test | `FC_DEV_LOGIN=1 npm run dev`, then `BASE=http://localhost:3000 npm run test:e2e` |
-| Devnet launch | `scripts/devnet-up.sh` (program, mint, referee SOL), then `scripts/devnet-seed.sh` |
-| Move to Supabase | add the SUPABASE_* values to `../fair-call-secrets.env`, run `scripts/supabase-up.sh`, then redeploy |
+| Devnet launch | `scripts/devnet-up.sh` (program, mint, referee SOL), then `ADMIN_TOKEN=... BASE=<live url> node scripts/seed.mjs` |
+| Program upgrade | `solana program deploy program/target/deploy/fair_call.so --program-id <program keypair> --upgrade-authority <treasury> -u devnet` |
+| Supabase setup | add the SUPABASE_* values to `../fair-call-secrets.env` and run `scripts/supabase-up.sh` (sets Vercel env, deploys, then calls `POST /api/admin/migrate`). Nothing was copied: the earlier database was empty |
+| Program tests | `TREASURY=... MINT_KEYPAIR=... npm run test:program` (38 checks on a local validator) |
+| Live end to end | `ADMIN_TOKEN=... BASE=https://faircall-app.vercel.app npm run test:e2e`; remove `FC_ADMIN_TOKEN` from Vercel afterwards |
 | Deploy web | `npx vercel deploy --prod --yes`; the alias `faircall-app.vercel.app` follows production |
 
 ## 8. Known limits (say them, don't hide them)
