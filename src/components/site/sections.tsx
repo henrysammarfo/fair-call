@@ -28,13 +28,13 @@ export function ProofSection() {
   const link = row ? row.links.resolve ?? row.links.memo : null;
   return (
     <section id="proof" aria-labelledby="proof-h" className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8">
-      <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[0.9fr_1.1fr] [&>*]:min-w-0">
         <div className="lg:sticky lg:top-28">
           <p className="eyebrow mb-4">Proof, not promises</p>
           <h2 id="proof-h" className="display text-[34px] font-semibold sm:text-[48px]">Every verdict shows its work.</h2>
           <p className="mt-4 max-w-md text-[16.5px] leading-relaxed text-muted">This is a real market our referees settled. Each bar is a step that ran, with the time it took. A quote that was not on the page shows in red and does not count.</p>
-          <dl className="mt-10 grid grid-cols-3 gap-4">
-            {[['Verdicts', data?.stats.verdicts], ['Rules locked', data?.stats.locks], ['Seconds', data ? (total ? total.toFixed(1) : '·') : undefined]].map(([k, v]) => (
+          <dl className="mt-10 grid grid-cols-3 gap-4 [&>*]:min-w-0">
+            {[["Verdicts", data?.stats.verdicts], ["Locked", data?.stats.locks], ['Seconds', data ? (total ? total.toFixed(1) : '·') : undefined]].map(([k, v]) => (
               <div key={k}>
                 <dt className="eyebrow">{k}</dt>
                 <dd className="num mt-1.5 text-[32px] font-semibold tracking-[-0.03em]">{v === undefined ? <Skeleton className="h-9 w-14" /> : k === 'Seconds' ? v : <RollingNumber value={Number(v)} />}</dd>
@@ -132,7 +132,7 @@ export const FAQ = [
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" aria-labelledby="faq-h" className="mx-auto grid max-w-[1240px] gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
+    <section id="faq" aria-labelledby="faq-h" className="mx-auto grid max-w-[1240px] grid-cols-1 gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] [&>*]:min-w-0">
       <div><p className="eyebrow mb-4">Questions</p><h2 id="faq-h" className="display text-[34px] font-semibold sm:text-[48px]">Good to know.</h2></div>
       <ul className="divide-y divide-line border-y border-line">
         {FAQ.map(([q, a], i) => (

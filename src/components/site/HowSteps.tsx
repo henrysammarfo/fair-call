@@ -89,7 +89,7 @@ export function HowSteps() {
         <h2 id="how-h" className="display max-w-2xl text-[34px] font-semibold sm:text-[48px]">Three steps. Nothing to argue about.</h2>
         <ol className="mt-12 space-y-14">
           {STEPS.map((s, i) => (
-            <li key={s.k} className="grid items-center gap-6 md:grid-cols-2 md:gap-12">
+            <li key={s.k} className="grid grid-cols-1 items-center gap-6 md:grid-cols-2 md:gap-12 [&>*]:min-w-0">
               <div><p className="font-mono text-[12px] text-faint">0{i + 1} · {s.k}</p><h3 className="mt-2 text-[24px] font-semibold tracking-[-0.02em]">{s.title}</h3><p className="mt-2 text-[16px] leading-relaxed text-muted">{s.body}</p></div>
               <Panel i={i} />
             </li>

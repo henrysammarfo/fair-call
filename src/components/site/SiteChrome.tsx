@@ -76,7 +76,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-line bg-well">
       <div className="mx-auto max-w-[1240px] px-5 pb-10 pt-16 sm:px-8">
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.3fr_2fr] [&>*]:min-w-0">
           <div className="max-w-sm">
             <Logo />
             <p className="mt-4 text-[15px] leading-relaxed text-muted">Prediction markets where the rules lock first, three referees must quote the source, and every verdict is a receipt on Solana.</p>
