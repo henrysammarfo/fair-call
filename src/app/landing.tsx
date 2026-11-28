@@ -85,13 +85,13 @@ export function Landing() {
               <span className="live-dot" aria-hidden />Live on Solana devnet · practice money only
             </motion.p>
             <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.05, ease }}
-              className="display text-[46px] font-semibold leading-[0.98] sm:text-[68px] lg:text-[82px]">
+              className="display text-[clamp(44px,1.2rem+6.2vw,92px)] font-semibold">
               Bet on anything.<br />
-              <span className="bg-[linear-gradient(100deg,var(--c-accent-ink),var(--c-accent)_45%,var(--c-yes))] bg-clip-text text-transparent">Check who decided.</span>
+              <span className="text-muted">Every call comes with proof.</span>
             </motion.h1>
             <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12, ease }}
               className="mt-6 max-w-xl text-[17px] leading-relaxed text-muted sm:text-[19px]">
-              Prediction markets where the result comes with proof. Rules are locked before the first bet, three AI referees must quote the source word for word, and every verdict is a receipt on Solana.
+              Rules lock before the first bet. Three AI referees must quote the source. Every verdict is a receipt on Solana.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2, ease }} className="mt-9 flex flex-col gap-3 sm:flex-row">
               <LinkButton href={start} size="lg">{me ? 'Open the app' : 'Start with 100 practice dollars'}<ArrowRight className="size-5" aria-hidden /></LinkButton>

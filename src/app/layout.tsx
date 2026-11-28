@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
-import { Inter, Geist, Geist_Mono } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/Providers';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const display = Geist({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
@@ -20,8 +19,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Theme lives in a plain cookie (no local storage). Dark is the default.
   const theme = (await cookies()).get('fc_theme')?.value === 'light' ? 'light' : 'dark';
   return (
-    <html lang="en" data-theme={theme} className={`${inter.variable} ${display.variable} ${mono.variable}`}>
-      <body className="min-h-dvh">
+    <html lang="en" data-theme={theme} className={`${geist.variable} ${mono.variable}`}>
+      <body className="grain min-h-dvh">
         <div className="sky" aria-hidden />
         <Providers>{children}</Providers>
       </body>

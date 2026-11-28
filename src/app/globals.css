@@ -5,6 +5,7 @@
 /* Colours come from CSS variables so one set of classes works in dark (default) and light. */
 @theme inline {
   --color-sky-50: var(--c-well);
+  --color-surface-3: var(--c-surface-3);
   --color-well: var(--c-well);
   --color-ink: var(--c-ink);
   --color-ink-2: var(--c-ink-2);
@@ -25,8 +26,8 @@
   --color-warn: var(--c-warn);
   --color-warn-soft: var(--c-warn-soft);
   --color-on-accent: var(--c-on-accent);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius-card: 20px;
   --shadow-soft: var(--sh-soft);
@@ -37,25 +38,35 @@
 
 :root, [data-theme=dark] {
   color-scheme: dark;
-  --c-page: #07090f; --c-card: #0e121c; --c-raised: #141a27; --c-well: #121826;
-  --c-ink: #edf1f8; --c-ink-2: #c3cbdb; --c-muted: #8691a8; --c-faint: #5b667d;
-  --c-line: rgba(255,255,255,.07); --c-line-2: rgba(255,255,255,.12);
-  --c-accent: #8ea6ff; --c-accent-ink: #b4c4ff; --c-accent-soft: rgba(142,166,255,.12); --c-on-accent: #07090f;
-  --c-yes: #3ddc97; --c-yes-soft: rgba(61,220,151,.12); --c-no: #ff6b81; --c-no-soft: rgba(255,107,129,.12);
-  --c-warn: #ffc56b; --c-warn-soft: rgba(255,197,107,.12);
-  --sh-soft: 0 1px 0 rgba(255,255,255,.04) inset, 0 10px 30px rgba(0,0,0,.35);
-  --sh-lift: 0 1px 0 rgba(255,255,255,.06) inset, 0 24px 60px rgba(0,0,0,.55);
+  --c-page: #08080a; --c-card: #131316; --c-raised: #1a1a1e; --c-well: #0e0e11; --c-surface-3: #222227;
+  --c-ink: #f4f4f5; --c-ink-2: #c9c9cf; --c-muted: #8b8b94; --c-faint: #76767f;
+  --c-line: rgb(255 255 255 / .07); --c-line-2: rgb(255 255 255 / .12);
+  --c-accent: #a3b3ff; --c-accent-ink: #c7d0ff; --c-accent-soft: rgb(163 179 255 / .12); --c-on-accent: #08080a;
+  --c-yes: #34d399; --c-yes-soft: rgb(52 211 153 / .12); --c-no: #fb7185; --c-no-soft: rgb(251 113 133 / .12);
+  --c-warn: #fbbf24; --c-warn-soft: rgb(251 191 36 / .12);
+  --sh-soft: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px var(--c-line), 0 8px 24px -6px rgb(0 0 0 / 0.6);
+  --sh-lift: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--c-line-2), 0 24px 64px -12px rgb(0 0 0 / 0.75);
+  --top-light: rgb(163 179 255 / .07);
 }
 [data-theme=light] {
   color-scheme: light;
-  --c-page: #f4f6fb; --c-card: #ffffff; --c-raised: #ffffff; --c-well: #f1f4fa;
-  --c-ink: #0b1220; --c-ink-2: #2a3448; --c-muted: #5d6a82; --c-faint: #93a0b6;
-  --c-line: rgba(11,18,32,.08); --c-line-2: rgba(11,18,32,.14);
-  --c-accent: #3d5df5; --c-accent-ink: #2a45d6; --c-accent-soft: rgba(61,93,245,.09); --c-on-accent: #ffffff;
-  --c-yes: #0a8f5a; --c-yes-soft: rgba(10,143,90,.09); --c-no: #d92d4a; --c-no-soft: rgba(217,45,74,.08);
-  --c-warn: #9a6200; --c-warn-soft: rgba(154,98,0,.1);
-  --sh-soft: 0 1px 2px rgba(11,18,32,.04), 0 8px 24px rgba(11,18,32,.06);
-  --sh-lift: 0 2px 4px rgba(11,18,32,.05), 0 20px 48px rgba(11,18,32,.12);
+  --c-page: #f4f4f2; --c-card: #ffffff; --c-raised: #ffffff; --c-well: #ecece9; --c-surface-3: #e4e4e0;
+  --c-ink: #0b0b0d; --c-ink-2: #2f2f35; --c-muted: #5f5f68; --c-faint: #75757e;
+  --c-line: rgb(10 10 12 / .07); --c-line-2: rgb(10 10 12 / .12);
+  --c-accent: #3b4ef5; --c-accent-ink: #2a3bd9; --c-accent-soft: rgb(59 78 245 / .09); --c-on-accent: #ffffff;
+  --c-yes: #047857; --c-yes-soft: rgb(4 120 87 / .1); --c-no: #e11d48; --c-no-soft: rgb(225 29 72 / .09);
+  --c-warn: #b45309; --c-warn-soft: rgb(180 83 9 / .1);
+  --sh-soft: 0 0 0 1px var(--c-line), 0 1px 2px rgb(10 10 12 / 0.04), 0 8px 24px -8px rgb(10 10 12 / 0.10);
+  --sh-lift: 0 0 0 1px var(--c-line), 0 2px 4px rgb(10 10 12 / 0.04), 0 24px 56px -16px rgb(10 10 12 / 0.18);
+  --top-light: rgb(59 78 245 / .05);
+}
+/* Names the design recipes use, mapped onto ours. */
+:root {
+  --bg: var(--c-page); --bg-2: var(--c-well); --surface: var(--c-card); --surface-2: var(--c-raised); --surface-3: var(--c-surface-3);
+  --fg: var(--c-ink); --fg-2: var(--c-ink-2); --fg-3: var(--c-muted); --fg-4: var(--c-faint);
+  --line: var(--c-line); --line-2: var(--c-line-2); --accent: var(--c-accent); --yes: var(--c-yes); --no: var(--c-no); --warn: var(--c-warn);
+  --r-lg: 20px; --text-2xs: 11px; --text-xs: 12px; --track-caps: .08em;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
@@ -70,20 +81,13 @@ body {
 }
 .num { font-variant-numeric: tabular-nums; }
 
-/* Ambient light: two slow aurora glows behind everything. Static under reduced motion. */
-.sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--c-page); }
-.sky::before, .sky::after { content: ""; position: absolute; border-radius: 50%; filter: blur(90px); }
-.sky::before { width: 760px; height: 520px; left: -200px; top: -260px; background: radial-gradient(closest-side, rgba(110,140,255,.30), transparent); animation: drift1 40s ease-in-out infinite alternate; }
-.sky::after { width: 640px; height: 460px; right: -220px; top: 10%; background: radial-gradient(closest-side, rgba(61,220,151,.12), transparent); animation: drift2 52s ease-in-out infinite alternate; }
-[data-theme=light] .sky::before { background: radial-gradient(closest-side, rgba(110,140,255,.22), transparent); }
-[data-theme=light] .sky::after { background: radial-gradient(closest-side, rgba(61,220,151,.14), transparent); }
-@keyframes drift1 { to { transform: translate3d(160px, 60px, 0) scale(1.1); } }
-@keyframes drift2 { to { transform: translate3d(-120px, 80px, 0) scale(1.06); } }
+/* One static top light. No moving blobs. */
+.sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 40% at 50% 0%, var(--top-light), transparent), var(--c-page); }
 
 @layer components {
 .card { background: var(--c-card); border-radius: var(--radius-card); box-shadow: var(--sh-soft); border: 1px solid var(--c-line); }
 .card-glow { position: relative; }
-.card-glow::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: linear-gradient(160deg, rgba(142,166,255,.45), transparent 40%, transparent 70%, rgba(61,220,151,.25)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.card-glow::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: linear-gradient(160deg, rgb(163 179 255 / .35), transparent 45%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
 .glass { background: color-mix(in oklab, var(--c-page) 72%, transparent); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); }
 
 .glass-solid { background: color-mix(in oklab, var(--c-page) 94%, transparent); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); }
@@ -103,16 +107,48 @@ body {
 .break-anywhere { overflow-wrap: anywhere; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky::before, .sky::after, .skeleton { animation: none; }
+  .skeleton { animation: none; }
   .press, .lift { transition: opacity 150ms linear; }
   .press:active, .lift:hover { transform: none; }
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
 
-.display { font-family: var(--font-display); letter-spacing: -0.035em; }
+.display { font-family: var(--font-display); letter-spacing: -0.045em; line-height: .98; }
 .hairline { box-shadow: inset 0 0 0 1px var(--c-line); }
 .live-dot { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background: var(--c-yes); }
 .live-dot::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--c-yes); opacity: .5; animation: ping 1.8s var(--ease-out) infinite; }
 @keyframes ping { 0% { transform: scale(.6); opacity: .6; } 100% { transform: scale(1.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .live-dot::after { animation: none; } }
 @keyframes tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* From docs/design/recipes/effects.css */
+.grain::after {
+  content: ""; position: fixed; inset: -50%; pointer-events: none; z-index: 100;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .05; mix-blend-mode: overlay;
+}
+.eyebrow { font: 500 var(--text-2xs)/1 var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--fg-3); }
+.node-active { box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 0 0 1px color-mix(in oklab, var(--glow, #a78bfa) 55%, transparent), 0 0 24px -2px color-mix(in oklab, var(--glow, #a78bfa) 45%, transparent), 0 0 72px -8px color-mix(in oklab, var(--glow, #a78bfa) 30%, transparent); }
+@property --beam-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.beam { position: relative; }
+.beam::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--beam-angle), transparent 70%, var(--accent), transparent 85%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: beam-spin 3s linear infinite; pointer-events: none; }
+@keyframes beam-spin { to { --beam-angle: 360deg; } }
+.prism { position: relative; overflow: hidden; }
+.prism::before { content: ""; position: absolute; left: -20%; right: -20%; bottom: -55%; height: 90%; pointer-events: none; background: conic-gradient(from 200deg at 50% 100%, #ff4d6d, #ffbe0b, #3ddc97, #3a86ff, #8338ec, #ff4d6d); filter: blur(42px) saturate(140%); opacity: .55; mix-blend-mode: screen; animation: prism-breathe 5s var(--ease-in-out) infinite alternate; }
+@keyframes prism-breathe { from { transform: translateY(12%) scaleX(.9); opacity: .35; } to { transform: translateY(0) scaleX(1.05); opacity: .6; } }
+.scan { position: relative; clip-path: inset(0 0 100% 0); animation: scan-in 1.4s var(--ease-in-out) forwards; }
+.scan::after { content: ""; position: absolute; left: -10%; right: -10%; height: 28px; top: 0; background: linear-gradient(180deg, transparent, rgb(167 139 250 / .9), transparent); filter: blur(8px); animation: scan-line 1.4s var(--ease-in-out) forwards; }
+@keyframes scan-in { to { clip-path: inset(0 0 0 0); } }
+@keyframes scan-line { from { top: 0; opacity: 1; } 90% { opacity: 1; } to { top: 100%; opacity: 0; } }
+.squircle { border-radius: var(--r-lg); }
+@supports (corner-shape: squircle) { .squircle { corner-shape: squircle; border-radius: calc(var(--r-lg) * 1.5); } }
+.trace { display: grid; gap: 6px; font: 500 var(--text-xs)/1 var(--font-mono); color: var(--fg-3); }
+.trace-row { display: grid; grid-template-columns: minmax(120px, 36%) 1fr 56px; align-items: center; gap: 10px; }
+.trace-track { position: relative; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.trace-bar { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: var(--c, var(--accent)); transform-origin: left; animation: trace-in .6s var(--ease-out) both; animation-delay: var(--d, 0ms); }
+@keyframes trace-in { from { transform: scaleX(0); opacity: .4; } }
+.trace-ms { text-align: right; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .beam::before, .prism::before, .trace-bar { animation: none; }
+  .scan { animation: none; clip-path: none; } .scan::after { display: none; }
+}
