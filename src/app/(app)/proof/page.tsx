@@ -50,7 +50,7 @@ export default function Proof() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Receipt href={r.links.lock} icon={<Lock className="size-4" aria-hidden />} label="Rules lock" />
                   <Receipt href={r.links.memo} icon={<Gavel className="size-4" aria-hidden />} label="Verdict" />
-                  <Receipt href={r.links.resolve} icon={<CheckCircle2 className="size-4" aria-hidden />} label="Payout opened" />
+                  <Receipt href={r.links.resolve} icon={<CheckCircle2 className="size-4" aria-hidden />} label="Verdict in program" />
                 </div>
               </li>
             ))}

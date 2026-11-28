@@ -67,7 +67,7 @@ const LONG = [
     yes_means: 'The UN press site lists a Security Council meeting about Sudan between the market opening and the deadline.', no_means: 'No such meeting is listed.',
     sources: [{ name: 'UN meetings coverage', url: 'https://press.un.org/en/content/security-council/meetings-coverage' }], bets: [['ama', 'yes', 8]] },
 ];
-const unclear = 'If the sources disagree, are missing, or do not show the answer, a person reviews it and nobody is paid until then.';
+const unclear = 'If the sources disagree, are missing, or do not show the answer, nobody wins and everyone gets back what they put in.';
 
 const users = {};
 for (const [who, name] of [['ama', 'Ama Mensah'], ['kofi', 'Kofi Boateng'], ['esi', 'Esi Owusu']]) users[who] = await login(who, name);

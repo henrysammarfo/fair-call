@@ -45,8 +45,8 @@ export function VerdictView({ v, links }: { v: Verdict; links: { memo: string | 
           <button onClick={listen} disabled={speaking} className="press inline-flex h-11 items-center gap-2 rounded-full bg-raised px-4 text-[14px] font-semibold shadow-[var(--shadow-soft)] disabled:opacity-60">
             <Volume2 className="size-4" aria-hidden />{speaking ? 'Reading it out' : 'Listen'}
           </button>
-          {links.memo ? <a href={links.memo} target="_blank" rel="noreferrer noopener" className="press inline-flex h-11 items-center gap-2 rounded-full bg-raised px-4 text-[14px] font-semibold shadow-[var(--shadow-soft)]">Verdict on Solana<ExternalLink className="size-4" aria-hidden /></a> : null}
-          {links.resolve ? <a href={links.resolve} target="_blank" rel="noreferrer noopener" className="press inline-flex h-11 items-center gap-2 rounded-full bg-raised px-4 text-[14px] font-semibold shadow-[var(--shadow-soft)]">Market closed on Solana<ExternalLink className="size-4" aria-hidden /></a> : null}
+          {links.memo ? <a href={links.memo} target="_blank" rel="noreferrer noopener" className="press inline-flex h-11 items-center gap-2 rounded-full bg-raised px-4 text-[14px] font-semibold shadow-[var(--shadow-soft)]">Receipt on Solana<ExternalLink className="size-4" aria-hidden /></a> : null}
+          {links.resolve ? <a href={links.resolve} target="_blank" rel="noreferrer noopener" className="press inline-flex h-11 items-center gap-2 rounded-full bg-raised px-4 text-[14px] font-semibold shadow-[var(--shadow-soft)]">Verdict saved in our program<ExternalLink className="size-4" aria-hidden /></a> : null}
         </div>
       </div>
 
