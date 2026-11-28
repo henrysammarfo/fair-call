@@ -86,7 +86,7 @@ export async function judge(rules: { question: string; yes_means: string; no_mea
       const quotes = (Array.isArray(r.quotes) ? r.quotes : []).slice(0, 3).map((qq) => {
         const page = usable.find((e) => e.n === Number(qq.n));
         const t = String(qq.text ?? '').slice(0, 300);
-        return { n: Number(qq.n), text: t, found: !!page && t.length >= 8 && quoteOnPage(t, page.text ?? '') };
+        return { n: Number(qq.n), text: t, found: !!page && (t.length >= 8 || (/\d/.test(t) && t.length >= 4)) && quoteOnPage(t, page.text ?? '') };
       });
       const counted = answer !== 'unclear' && quotes.some((qq) => qq.found);
       return { referee: m.label, model: m.id, answer, reason: String(r.reason ?? '').replace(/\s*[\u2013\u2014]\s*/g, ', ').slice(0, 400), quotes, counted };

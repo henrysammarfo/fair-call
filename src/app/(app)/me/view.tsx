@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { usePollar } from '@pollar/react';
-import { ArrowDownLeft, ArrowUpRight, Gift, LogOut, Wallet, Landmark, KeyRound, ExternalLink, Copy, Trophy, Receipt } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Gift, LogOut, Wallet, Landmark, KeyRound, ExternalLink, Copy, Trophy, Receipt, Undo2 } from 'lucide-react';
 import { PageTitle } from '@/components/AppShell';
 import { NeedSignIn } from '@/components/NeedSignIn';
 import { Sheet } from '@/components/Sheet';
@@ -18,6 +18,7 @@ const MOVES: Record<string, { label: string; icon: React.ReactNode; sign: 1 | -1
   pollar_in: { label: 'Added from Pollar wallet', icon: <ArrowDownLeft className="size-5" />, sign: 1 },
   cash_out: { label: 'Sent to Pollar wallet', icon: <ArrowUpRight className="size-5" />, sign: -1 },
   win: { label: 'Winnings', icon: <Trophy className="size-5" />, sign: 1 },
+  refund: { label: 'Refund, no clear answer', icon: <Undo2 className="size-5" />, sign: 1 },
 };
 
 function PollarMark() {

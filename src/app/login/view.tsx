@@ -1,4 +1,5 @@
 'use client';
+import { HeroVisual } from '../landing';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -70,14 +71,10 @@ export function LoginView() {
         <div className="absolute inset-4 overflow-hidden rounded-[32px] bg-card hairline">
           <div className="absolute -left-20 top-24 h-72 w-96 rounded-full bg-raised blur-3xl" aria-hidden />
           <div className="absolute bottom-10 right-0 h-64 w-80 rounded-full bg-accent/25 blur-3xl" aria-hidden />
-          <div className="relative flex h-full items-center justify-center p-12">
-            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.6, ease: [0.23, 1, 0.32, 1] }} className="card w-full max-w-sm p-6 shadow-[var(--shadow-lift)]">
-              <p className="text-[13px] font-semibold text-muted">Weather</p>
-              <p className="mt-1 text-[19px] font-semibold leading-snug">Will it rain in Accra tomorrow?</p>
-              <div className="mt-5 flex items-center gap-3"><span className="num text-[32px] font-semibold text-yes">64%</span><span className="text-[14px] text-muted">chance of Yes</span></div>
-              <div className="mt-2 h-2 rounded-full bg-no/25"><div className="h-2 w-[64%] rounded-full bg-yes" /></div>
-              <div className="mt-5 rounded-2xl bg-yes-soft p-3.5 text-[14px] text-yes"><b>Rules locked on Solana.</b> Three referees will check the weather service page.</div>
-            </motion.div>
+          <div className="sky absolute inset-0 opacity-70" aria-hidden />
+          <div className="relative flex h-full flex-col items-center justify-center gap-6 p-10">
+            <p className="display max-w-md text-center text-[34px] font-semibold leading-[1.05] tracking-[-0.03em]">Every verdict comes <span className="bg-gradient-to-r from-accent to-yes bg-clip-text text-transparent">with proof.</span></p>
+            <HeroVisual />
           </div>
         </div>
       </div>

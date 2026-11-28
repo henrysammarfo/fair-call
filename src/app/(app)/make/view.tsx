@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'motion/react';
-import { Wand2, Lock, Lightbulb, Plus, Trash2, ArrowLeft, Check, Loader2 } from 'lucide-react';
+import { Wand2, Lock, Lightbulb, Plus, Trash2, ArrowLeft, Check, Loader2, MessageSquareText, ScrollText, Gavel, Undo2 } from 'lucide-react';
 import { PageTitle } from '@/components/AppShell';
 import { NeedSignIn } from '@/components/NeedSignIn';
 import { VoiceButton } from '@/components/VoiceButton';
@@ -54,7 +54,8 @@ export function MakeView() {
 
   return (
     <NeedSignIn next="/make" why="Sign in to ask a question. It takes a few seconds with Google or your email.">
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0">
         <AnimatePresence mode="wait" initial={false}>
           {!card ? (
             <motion.div key="ask" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.28 }}>
@@ -128,7 +129,43 @@ export function MakeView() {
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
+        <HowItWorks locked={!!card} />
       </div>
     </NeedSignIn>
+  );
+}
+
+const STEPS = [
+  { icon: MessageSquareText, t: 'You ask', d: 'Type or say any yes or no question with a deadline.' },
+  { icon: ScrollText, t: 'Rules get written', d: 'What counts as Yes, what counts as No, and which pages decide it.' },
+  { icon: Lock, t: 'Rules are locked on Solana', d: 'Their fingerprint goes on chain before anyone can bet.' },
+  { icon: Gavel, t: 'Three referees decide', d: 'Each must quote the page word for word. Two must agree.' },
+  { icon: Undo2, t: 'Unclear means refund', d: 'If they cannot agree, nobody wins and everyone gets their money back.' },
+];
+
+function HowItWorks({ locked }: { locked: boolean }) {
+  return (
+    <aside className="hidden lg:block">
+      <div className="card card-glow sticky top-28 p-6">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">What happens next</p>
+        <ol className="relative mt-5 space-y-5">
+          <span className="absolute bottom-3 left-[19px] top-3 w-px bg-line" aria-hidden />
+          {STEPS.map((s, i) => {
+            const on = locked ? i <= 1 : i === 0;
+            return (
+              <motion.li key={s.t} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 * i }} className="relative flex gap-3.5">
+                <span className={clsx('relative z-10 grid size-10 shrink-0 place-items-center rounded-xl hairline', on ? 'bg-accent text-on-accent' : 'bg-raised text-muted')}><s.icon className="size-[18px]" aria-hidden /></span>
+                <div className="min-w-0 pt-0.5">
+                  <p className={clsx('text-[15px] font-semibold', on ? 'text-ink' : 'text-ink-2')}>{s.t}</p>
+                  <p className="mt-0.5 text-[13.5px] leading-relaxed text-muted">{s.d}</p>
+                </div>
+              </motion.li>
+            );
+          })}
+        </ol>
+        <p className="mt-6 rounded-2xl bg-well p-3.5 text-[13px] leading-relaxed text-muted hairline">Practice money on Solana devnet. Free to ask: we pay every network fee.</p>
+      </div>
+    </aside>
   );
 }

@@ -14,7 +14,7 @@ import type { MarketList } from '@/lib/client/types';
 
 const ease = [0.23, 1, 0.32, 1] as const;
 
-function HeroVisual() {
+export function HeroVisual() {
   return (
     <div className="relative mx-auto h-[420px] w-full max-w-[520px] sm:h-[460px]" aria-hidden>
       <div className="absolute inset-x-10 top-10 h-72 rounded-full bg-accent/25 blur-[80px]" />
