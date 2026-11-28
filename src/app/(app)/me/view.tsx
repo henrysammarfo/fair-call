@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { Segmented } from '@/components/motion';
 import { usePollar } from '@pollar/react';
 import { ArrowDownLeft, ArrowUpRight, Gift, LogOut, Wallet, Landmark, KeyRound, ExternalLink, Copy, Trophy, Receipt, Undo2 } from '@/components/icons';
-import { LogoMark } from '@/components/Logo';
+import { Face } from '@/components/Face';
+import { AvatarPicker } from '@/components/AvatarPicker';
 import { NeedSignIn } from '@/components/NeedSignIn';
 import { Sheet } from '@/components/Sheet';
 import { Button, Card, Roll, Pill } from '@/components/ui';
@@ -31,7 +32,7 @@ export function MeView() {
   const { me, reload } = useSession();
   const pollar = usePollar();
   const toast = useToast();
-  const [sheet, setSheet] = useState<'' | 'in' | 'out'>('');
+  const [sheet, setSheet] = useState<'' | 'in' | 'out' | 'face'>('');
   const [amt, setAmt] = useState('10');
   const [busy, setBusy] = useState('');
   const [rampNote, setRampNote] = useState('');
@@ -82,7 +83,7 @@ export function MeView() {
           </nav>
           <div className="min-w-0">
             <div className="mx-auto mb-8 flex w-fit max-w-full items-center gap-3 rounded-full bg-[#141416] py-1.5 pl-1.5 pr-1.5 ring-1 ring-white/[.06]">
-              <span className="on-art grid size-8 place-items-center rounded-full bg-gradient-to-br from-[#3a3a42] to-[#141416] text-[13px] font-semibold text-white">{(me.user.name || me.user.email || 'Y')[0]!.toUpperCase()}</span>
+              <button type="button" onClick={() => setSheet('face')} aria-label="Change your picture" className="rounded-full"><Face value={me.user.avatar} seed={me.user.id} size={32} /></button>
               <h1 className="min-w-0 truncate text-[13.5px] font-medium text-white">{me.user.name || 'You'}</h1>
               <span className="hidden text-[13px] text-[#8a8a94] sm:inline">Accra <Clock24 /></span>
               <button onClick={signOut} className="rounded-full bg-[#4ade80] px-3.5 py-1.5 text-[13px] font-semibold text-black">{busy === 'out' ? '…' : 'Sign out'}</button>
@@ -91,7 +92,7 @@ export function MeView() {
               <div className="an-tile relative min-h-[300px] overflow-hidden lg:row-span-2">
                 <div className="me-glow absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_30%,#2b2b33,transparent_70%)]" />
                 <p className="absolute inset-x-0 top-[14%] text-center font-[family-name:var(--font-archivo)] text-[150px] font-extrabold leading-none text-white/[.06]" aria-hidden>{(me.user.name || me.user.email || 'Y')[0]!.toUpperCase()}</p>
-                <div className="absolute left-1/2 top-[22%] -translate-x-1/2"><LogoMark className="size-24 drop-shadow-[0_20px_40px_rgb(0_0_0/.6)]" /></div>
+                <div className="absolute left-1/2 top-[16%] -translate-x-1/2"><button type="button" onClick={() => setSheet('face')} aria-label="Change your picture" className="group relative block rounded-full"><Face value={me.user.avatar} seed={me.user.id} size={112} className="ring-4 ring-white/10 drop-shadow-[0_20px_40px_rgb(0_0_0/.6)]" /><span className="on-art absolute -bottom-1 -right-1 inline-flex h-8 items-center rounded-full bg-white px-3 text-[12.5px] font-semibold text-black shadow-lg">Change</span></button></div>
                 <div className="absolute inset-x-5 bottom-5">
                   <p className="truncate text-[24px] font-medium text-white">{me.user.name || 'You'}</p>
                   <p className="mt-0.5 truncate text-[13px] text-[#8a8a94]">{me.user.email ?? 'Signed in'}</p>
@@ -168,7 +169,8 @@ export function MeView() {
           <nav aria-label="Legal" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-muted"><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/disclaimer" className="hover:text-ink">Practice money, not gambling</Link></nav>
           </div>
 
-          <Sheet open={!!sheet} onClose={() => setSheet('')} title={sheet === 'in' ? 'Add money' : 'Send to your Pollar wallet'}>
+          <Sheet open={!!sheet} onClose={() => setSheet('')} title={sheet === 'face' ? 'Your picture' : sheet === 'in' ? 'Add money' : 'Send to your Pollar wallet'}>
+            {sheet === 'face' ? <AvatarPicker current={me.user.avatar} hasPhoto={me.user.hasPhoto} onSaved={reload} /> : <>
             <label htmlFor="mv" className="mb-2 block text-[14px] font-medium text-muted">Amount</label>
             <div className="flex h-16 items-center rounded-2xl border border-line px-4 focus-within:border-accent/50">
               <span className="text-[24px] font-semibold text-faint">$</span>
@@ -186,6 +188,7 @@ export function MeView() {
               </>
             )}
             <p className="mt-3 flex justify-center"><Pill>Test network only</Pill></p>
+          </>}
           </Sheet>
         </div>
       ) : null}

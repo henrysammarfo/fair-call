@@ -11,7 +11,7 @@ export type Market = {
   sources: { name: string; url: string }[]; unclear_rule: string; deadline: string; rule_hash: string;
   lock_sig: string | null; market_pda: string | null; market_id: string | null; create_sig: string | null;
   status: 'open' | 'deciding' | 'settled' | 'review'; outcome: 'yes' | 'no' | null; price_yes_bps: number;
-  volume_micro: string; traders: number; is_example: boolean; created_at: string; creator_user_id: string | null;
+  volume_micro: string; traders: number; is_example: boolean; created_at: string; creator_user_id: string | null; faces?: { a: string; n: string }[];
 };
 
 export const ruleHash = (r: { question: string; yes_means: string; no_means: string; sources: { url: string }[]; unclear_rule: string; deadline: string }) =>
@@ -55,11 +55,11 @@ export async function listMarkets(opts: { status?: string; category?: string; pa
   const w = where.join(' and ');
   const total = await one<{ n: string }>(`select count(*)::text n from markets where ${w}`, params);
   params.push(per, (page - 1) * per);
-  const rows = await q<Market>(`select markets.*, (select coalesce(json_agg(s.p order by s.t), '[]'::json) from (select price_after_bps p, created_at t from trades where trades.market_id = markets.id order by created_at desc limit 30) s) spark from markets where ${w} order by (status='open' and deadline > now()) desc, is_example desc, volume_micro desc, created_at desc limit $${params.length - 1} offset $${params.length}`, params);
+  const rows = await q<Market>(`select markets.*, (select coalesce(json_agg(s.p order by s.t), '[]'::json) from (select price_after_bps p, created_at t from trades where trades.market_id = markets.id order by created_at desc limit 30) s) spark, (select coalesce(json_agg(json_build_object('a', f.a, 'n', f.n)), '[]'::json) from (select coalesce(u.avatar, 'u:' || u.photo_url, 's:' || substr(md5(u.id::text), 1, 10)) a, upper(left(coalesce(nullif(u.display_name, ''), 'S'), 1)) n from (select user_id, max(created_at) t from trades where trades.market_id = markets.id and user_id is not null group by user_id order by max(created_at) desc limit 5) tu join users u on u.id = tu.user_id) f) faces from markets where ${w} order by (status='open' and deadline > now()) desc, is_example desc, volume_micro desc, created_at desc limit $${params.length - 1} offset $${params.length}`, params);
   return { rows, total: Number(total?.n ?? 0), page, per };
 }
 
-export const getMarket = (slug: string) => one<Market>('select * from markets where slug = $1', [slug]);
+export const getMarket = (slug: string) => one<Market>(`select markets.*, (select coalesce(json_agg(json_build_object('a', f.a, 'n', f.n)), '[]'::json) from (select coalesce(u.avatar, 'u:' || u.photo_url, 's:' || substr(md5(u.id::text), 1, 10)) a, upper(left(coalesce(nullif(u.display_name, ''), 'S'), 1)) n from (select user_id, max(created_at) t from trades where trades.market_id = markets.id and user_id is not null group by user_id order by max(created_at) desc limit 5) tu join users u on u.id = tu.user_id) f) faces from markets where slug = $1`, [slug]);
 
 export async function priceHistory(marketId: string) {
   return q<{ t: string; p: number }>(`select created_at t, price_after_bps p from trades where market_id = $1 order by created_at asc limit 500`, [marketId]);

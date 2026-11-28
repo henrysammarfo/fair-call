@@ -9,6 +9,7 @@ const DAYS = 30;
 export type SessionUser = {
   id: string; email: string | null; display_name: string | null; auth_provider: string | null;
   seat_pubkey: string; pollar_wallet_solana: string | null; created_at: string;
+  avatar: string | null; photo_url: string | null;
 };
 
 export async function createSession(userId: string) {
@@ -24,7 +25,7 @@ export async function currentUser(): Promise<SessionUser | null> {
   const t = (await cookies()).get(COOKIE)?.value;
   if (!t || t.length > 100) return null;
   return one<SessionUser>(
-    `select u.id, u.email, u.display_name, u.auth_provider, u.seat_pubkey, u.pollar_wallet_solana, u.created_at
+    `select u.id, u.email, u.display_name, u.auth_provider, u.seat_pubkey, u.pollar_wallet_solana, u.created_at, u.avatar, u.photo_url
        from sessions s join users u on u.id = s.user_id
       where s.id = $1 and s.revoked_at is null and s.expires_at > now()`, [sha256(t)]);
 }

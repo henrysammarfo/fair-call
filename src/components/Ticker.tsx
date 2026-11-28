@@ -2,9 +2,9 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import { useApi, money } from '@/lib/client/api';
-import { Avatar } from './Brand';
+import { Face, FaceStack } from '@/components/Face';
 
-type Row = { side: 'yes' | 'no'; action: string; amount: string; who: string; slug: string; question: string };
+type Row = { face?: string; side: 'yes' | 'no'; action: string; amount: string; who: string; slug: string; question: string };
 
 /** Live strip of the latest bets, like an exchange tape. Pauses on hover; still under reduced motion. */
 export function Ticker() {
@@ -19,7 +19,7 @@ export function Ticker() {
       <ul className="flex w-max animate-[tape_60s_linear_infinite] h-8 items-center gap-6 pl-6 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
         {items.map((r, i) => (
           <li key={i} className="flex items-center gap-2 whitespace-nowrap font-mono text-[12px]">
-            <Avatar name={r.who} size={16} className="!ring-0" />
+            <Face value={r.face} seed={r.who} size={16} />
             <span className="text-ink-2">{r.who}</span>
             <span className="text-muted">{r.action === 'buy' ? 'bet' : 'sold'}</span>
             <span className={clsx('num font-semibold', r.side === 'yes' ? 'text-yes' : 'text-no')}>{r.side === 'yes' ? 'Yes' : 'No'} ${money(r.amount)}</span>

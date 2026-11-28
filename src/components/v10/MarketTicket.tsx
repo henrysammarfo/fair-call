@@ -6,6 +6,7 @@ import { Roll, Sparkline } from '@/components/ui';
 import { money, pct, timeLeft } from '@/lib/client/api';
 import type { Market } from '@/lib/client/types';
 import { art } from './shared';
+import { Face, FaceStack } from '@/components/Face';
 
 /* Phone market card in the style Henry picked on the market page: a painted (copper-glass) stage,
    a glass pill kicker, a two-tone question, and a frosted ticket with the live chance and Yes / No. */
@@ -28,7 +29,7 @@ export function MarketTicket({ m, now, className, big = false }: { m: Market & {
       </span>
       <span className={clsx('break-anywhere relative mt-4 block px-1 font-medium leading-[1.12] tracking-[-0.025em]', big ? 'line-clamp-3 text-[24px]' : 'line-clamp-3 text-[21px]')}>{twoTone(m.question)}</span>
       <span className="relative mt-2 flex items-center gap-2 px-1 text-[12.5px] text-white/80">
-        <span className="flex -space-x-1.5">{['#f59e0b', '#fb7185', '#a78bfa'].slice(0, Math.max(1, Math.min(3, m.traders))).map((c) => <i key={c} className="size-5 rounded-full ring-2 ring-black/30" style={{ background: c }} />)}</span>
+        <FaceStack faces={m.faces} total={m.traders} size={20} ring="ring-black/30" />
         <span className="num">{m.traders} {m.traders === 1 ? 'person' : 'people'} · ${money(m.volume_micro)} in play</span>
       </span>
       <span className="tk-frost relative mt-4 block rounded-[20px] p-3.5">

@@ -8,11 +8,11 @@ import type { ReactNode } from 'react';
 import { Logo } from './Logo';
 import { Ticker } from './Ticker';
 import { ThemeToggle } from './ThemeToggle';
-import { Avatar } from './Brand';
 import { useSession } from '@/lib/client/session';
 import { money } from '@/lib/client/api';
 import { useState } from 'react';
 import { SideDrawer, MenuButton } from './v10/SideDrawer';
+import { Face, FaceStack } from '@/components/Face';
 
 export const TABS = [
   { href: '/markets', label: 'Markets', icon: LayoutGrid },
@@ -31,7 +31,7 @@ function Account() {
   return (
     <Link href="/me" className="press inline-flex h-10 items-center gap-2.5 rounded-full bg-raised pl-3.5 pr-1.5 text-[14px] font-semibold hairline hover:bg-well">
       <span className="flex flex-col items-end leading-none"><span className="num">${money(me.balance)}</span><span className="mt-0.5 text-[10.5px] font-medium text-muted">practice</span></span>
-      <Avatar name={me.user.name || me.user.email || 'You'} size={28} className="!ring-0" />
+      <Face value={me.user.avatar} seed={me.user.id} size={28} />
     </Link>
   );
 }

@@ -64,3 +64,19 @@ export async function mirrorAuthUser(pollarUserId: string, email: string | null,
     return null;
   } catch (e) { console.error('auth mirror', String(e).slice(0, 200)); return null; }
 }
+
+/** Profile pictures: a public bucket of small square WebP files, written only by our server. */
+export const AVATAR_BUCKET = 'avatars';
+let avatarBucketReady = false;
+export async function saveAvatar(userId: string, webp: Buffer, hash: string): Promise<string | null> {
+  if (!supabaseOn()) return null;
+  if (!avatarBucketReady) {
+    const { data } = await sb().storage.getBucket(AVATAR_BUCKET);
+    if (!data) await sb().storage.createBucket(AVATAR_BUCKET, { public: true, fileSizeLimit: 400_000, allowedMimeTypes: ['image/webp'] });
+    avatarBucketReady = true;
+  }
+  const path = `${userId}/${hash.slice(0, 16)}.webp`;
+  const { error } = await sb().storage.from(AVATAR_BUCKET).upload(path, new Blob([new Uint8Array(webp)], { type: 'image/webp' }), { upsert: true, contentType: 'image/webp', cacheControl: '31536000' });
+  if (error) throw new Error(error.message);
+  return sb().storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl;
+}

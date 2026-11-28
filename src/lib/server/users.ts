@@ -27,23 +27,34 @@ function walletsFrom(v: PollarVerified, hint?: string | null) {
   return out;
 }
 
+/** The sign-in provider's profile photo (Google through Pollar), if the profile has one. Only https image links are kept. */
+function photoFrom(v: PollarVerified): string | null {
+  const pr = (v.profile ?? {}) as Record<string, unknown>;
+  for (const k of ['picture', 'photo', 'photoUrl', 'photo_url', 'avatar', 'avatarUrl', 'avatar_url', 'image', 'imageUrl', 'profileImage']) {
+    const x = pr[k];
+    if (typeof x === 'string' && /^https:\/\/[^\s"'<>]{8,500}$/.test(x)) return x;
+  }
+  return null;
+}
+
 export async function upsertFromPollar(v: PollarVerified, solanaHint?: string | null) {
   const email = typeof v.profile?.email === 'string' ? v.profile.email.slice(0, 200) : null;
   const name = typeof v.profile?.name === 'string' ? v.profile.name.slice(0, 120) : null;
   const w = walletsFrom(v, solanaHint);
+  const photo = photoFrom(v);
   const existing = await one<{ id: string }>('select id from users where pollar_user_id = $1', [v.userId]);
   if (existing) {
     await q(`update users set email = coalesce($2, email), display_name = coalesce($3, display_name), auth_provider = coalesce($4, auth_provider),
-             pollar_wallet_solana = coalesce($5, pollar_wallet_solana), pollar_wallet_stellar = coalesce($6, pollar_wallet_stellar), last_seen_at = now() where id = $1`,
-      [existing.id, email, name, v.authProvider ?? null, w.solana, w.stellar]);
+             pollar_wallet_solana = coalesce($5, pollar_wallet_solana), pollar_wallet_stellar = coalesce($6, pollar_wallet_stellar), photo_url = coalesce($7, photo_url), last_seen_at = now() where id = $1`,
+      [existing.id, email, name, v.authProvider ?? null, w.solana, w.stellar, photo]);
     return existing.id;
   }
   const seat = Keypair.generate();
   const row = await one<{ id: string }>(
-    `insert into users (pollar_user_id, email, display_name, auth_provider, pollar_wallet_solana, pollar_wallet_stellar, seat_pubkey, seat_secret_enc)
-     values ($1,$2,$3,$4,$5,$6,$7,$8)
+    `insert into users (pollar_user_id, email, display_name, auth_provider, pollar_wallet_solana, pollar_wallet_stellar, seat_pubkey, seat_secret_enc, photo_url)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
      on conflict (pollar_user_id) do update set last_seen_at = now() returning id`,
-    [v.userId, email, name, v.authProvider ?? null, w.solana, w.stellar, seat.publicKey.toBase58(), seal(seat.secretKey, 'seat:' + seat.publicKey.toBase58())]);
+    [v.userId, email, name, v.authProvider ?? null, w.solana, w.stellar, seat.publicKey.toBase58(), seal(seat.secretKey, 'seat:' + seat.publicKey.toBase58()), photo]);
   return row!.id;
 }
 

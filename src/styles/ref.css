@@ -173,3 +173,6 @@
 .mk-composer button[aria-pressed=true] { background: #e11d48; color: #fff; box-shadow: 0 0 0 0 rgb(225 29 72 / .5); animation: mk-rec 1.4s ease-out infinite; }
 @keyframes mk-rec { 0% { box-shadow: 0 0 0 0 rgb(225 29 72 / .45); } 100% { box-shadow: 0 0 0 12px rgb(225 29 72 / 0); } }
 @media (prefers-reduced-motion: reduce) { .mk-composer button[aria-pressed=true] { animation: none; box-shadow: 0 0 0 4px rgb(225 29 72 / .25); } }
+/* Price chart: the line draws in once; no dash tricks on scaled strokes, so it always reaches the end dot. */
+.pc-draw { animation: pc-in .9s cubic-bezier(.23,1,.32,1) both; }
+@keyframes pc-in { from { opacity: 0; } to { opacity: 1; } }

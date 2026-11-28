@@ -4,6 +4,7 @@ export type Market = {
   lock_sig: string | null; market_pda: string | null; create_sig: string | null;
   status: 'open' | 'deciding' | 'settled' | 'review'; outcome: 'yes' | 'no' | null; price_yes_bps: number; pool_yes?: string | null; pool_no?: string | null;
   volume_micro: string; traders: number; is_example: boolean; created_at: string;
+  faces?: { a: string; n: string }[];
 };
 export type Evidence = { n: number; url: string; title: string; hash: string; fetched_at: string; excerpt: string; flagged: boolean };
 export type Vote = { referee: string; model: string; answer: 'yes' | 'no' | 'unclear'; reason: string; quotes: { n: number; text: string; found: boolean }[]; counted: boolean; ms?: number; checkMs?: number; error?: string };

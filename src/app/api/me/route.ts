@@ -1,3 +1,4 @@
+import { resolveAvatar } from '@/lib/avatars';
 import { PublicKey } from '@solana/web3.js';
 import { ok, handle } from '@/lib/server/api';
 import { currentUser } from '@/lib/server/session';
@@ -15,7 +16,7 @@ export async function GET() {
       q('select kind, amount::text, sig, created_at from money_moves where user_id = $1 order by created_at desc limit 20', [u.id]),
     ]);
     if (bal === 0n && !moves.length) welcomeFund(u.id).catch(() => {});
-    return ok({ signedIn: true, user: { id: u.id, email: u.email, name: u.display_name, provider: u.auth_provider, since: u.created_at, seat: u.seat_pubkey, pollarWallet: u.pollar_wallet_solana },
+    return ok({ signedIn: true, user: { id: u.id, email: u.email, name: u.display_name, provider: u.auth_provider, since: u.created_at, seat: u.seat_pubkey, pollarWallet: u.pollar_wallet_solana, avatar: resolveAvatar(u.avatar, u.photo_url, u.id), hasPhoto: !!u.photo_url, avatarChoice: u.avatar },
       balance: bal.toString(), pollarBalance: pollarBal === null ? null : pollarBal.toString(), moves });
   });
 }
