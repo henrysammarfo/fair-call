@@ -173,7 +173,8 @@ export function MarketView({ slug }: { slug: string }) {
           ) : null}
         </aside>
       </div>
-      {/* Phone action bar: the main action stays one tap away */}
+      {/* Phone action bar: floats above the tab bar, only when there is something to do */}
+      {(m.status === 'open' && !closed) || (m.status !== 'settled' && m.status !== 'review') || (winShares > 0 && !myPos?.claimed) ? (
       <div className="glass squircle fixed inset-x-3 bottom-[calc(max(env(safe-area-inset-bottom),10px)+59px+8px)] z-40 p-2 shadow-[var(--shadow-lift)] [--r-lg:22px] lg:hidden">
         {m.status === 'open' && !closed ? (
           <div className="mx-auto grid max-w-lg grid-cols-2 gap-2">
@@ -186,6 +187,7 @@ export function MarketView({ slug }: { slug: string }) {
           </div>
         ) : null}
       </div>
+      ) : null}
       <Sheet open={!!sheet} onClose={() => setSheet('')} title={m.question}>{sheet ? panel(sheet) : null}</Sheet>
       <div className="h-28 lg:hidden" aria-hidden />
     </div>
