@@ -3,7 +3,8 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronRight, ArrowRight, Wand2, Lock, Lightbulb, Plus, Trash2, ArrowLeft, Check, MessageSquareText, ScrollText, Gavel, Undo2 } from '@/components/icons';
+import { ChevronRight, ArrowRight, Wand2, Lock, Lightbulb, Plus, Trash2, ArrowLeft, Check, MessageSquareText, ScrollText, Gavel, Undo2, CloudSun, TrendingUp, Trophy, Clock, Mic, IconTile } from '@/components/icons';
+import { LogoMark } from '@/components/Logo';
 import { MorphButton, Segmented } from '@/components/motion';
 import { useEffect } from 'react';
 import { PageTitle } from '@/components/AppShell';
@@ -18,7 +19,11 @@ const WHEN = [
   { id: '10m', label: '5 minutes', ms: 6.5 * 60e3 }, { id: '1h', label: '1 hour', ms: 3600e3 },
   { id: '1d', label: '1 day', ms: 86400e3 }, { id: '1w', label: '1 week', ms: 7 * 86400e3 }, { id: 'pick', label: 'Pick a date', ms: 0 },
 ];
-const IDEAS = ['Will it rain in Accra tomorrow?', 'Will Bitcoin close above 100,000 dollars on Friday?', 'Will Arsenal beat Chelsea this weekend?'];
+const IDEAS = [
+  { q: 'Will it rain in Accra tomorrow?', c: 'Weather', I: CloudSun },
+  { q: 'Will Bitcoin close above 100,000 dollars on Friday?', c: 'Money', I: TrendingUp },
+  { q: 'Will Arsenal beat Chelsea this weekend?', c: 'Sport', I: Trophy },
+];
 const CATS = ['Money', 'Tech', 'Sport', 'World', 'Weather', 'Culture'];
 const toLocalInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
@@ -70,30 +75,38 @@ export function MakeView() {
         <AnimatePresence mode="wait" initial={false}>
           {!card ? (
             <motion.div key="ask" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.28 }}>
-              {/* Filmagic: violet aurora stage, "New" pill, huge two-line grey headline, a prompt box that overlaps the stage edge, "Try" chips. */}
-              <section className="film-aura relative -mx-1 overflow-hidden rounded-[28px] px-4 pb-28 pt-12 text-center sm:px-10 sm:pb-36 sm:pt-16">
-                <p className="inline-flex h-8 items-center gap-2 rounded-full bg-white/[.07] pl-1 pr-3 text-[12.5px] text-white/80 ring-1 ring-white/10"><span className="rounded-full bg-[#7c5cff] px-2 py-0.5 text-[11.5px] font-medium text-white">New</span>Say it out loud · rules in seconds<ChevronRightIcon /></p>
-                <h1 className="mx-auto mt-6 max-w-[900px] bg-gradient-to-b from-white to-white/55 bg-clip-text text-[clamp(40px,7vw,92px)] font-semibold leading-[.98] tracking-[-0.045em] text-transparent">Ask a question.<br />Get fair rules.</h1>
-                <p className="mx-auto mt-5 max-w-[520px] text-[16px] text-white/65">Type it the way you would say it. The referee writes rules nobody can argue with, in the style of a real market.</p>
+              {/* Filmagic layout, Fair Call materials: a Tide stage (copper + blue, like the landing), a ruled "rule sheet" prompt that overlaps it, and example questions as small topic rows. */}
+              <section className="film-aura on-art relative -mx-1 overflow-hidden rounded-[28px] px-5 pb-24 pt-9 text-left sm:px-10 sm:pb-36 sm:pt-16 sm:text-center">
+                <p className="inline-flex h-9 items-center gap-2 rounded-full bg-black/25 pl-1 pr-3.5 text-[12.5px] text-white/85 ring-1 ring-white/15 backdrop-blur"><LogoMark className="size-7" />Referee desk · rules in seconds</p>
+                <h1 className="mt-6 max-w-[900px] text-[44px] font-medium leading-[1] tracking-[-0.04em] text-white sm:mx-auto sm:text-[clamp(44px,7vw,92px)]">Ask a question.<br /><span className="text-white/55">Get fair rules.</span></h1>
+                <p className="mt-4 max-w-[520px] text-[15.5px] leading-[1.5] text-white/75 sm:mx-auto sm:mt-5 sm:text-[16px]">Type it the way you would say it. The referee writes rules nobody can argue with, then locks them on Solana.</p>
               </section>
-              <div className="relative z-10 mx-auto -mt-20 max-w-[760px] rounded-[22px] bg-[#121218] p-3 shadow-[0_30px_80px_-20px_#000,0_0_0_1px_rgb(255_255_255/.08)] focus-within:shadow-[0_30px_80px_-20px_#000,0_0_0_1px_#7c5cff] sm:-mt-24">
+              <div className="mk-sheet relative z-10 mx-auto -mt-16 max-w-[760px] rounded-[22px] p-3 sm:-mt-24">
+                <div className="flex items-center justify-between px-3 pb-1 pt-1.5 font-mono text-[10.5px] uppercase tracking-[.12em] text-white/50"><span>Your question</span><span className="num">{text.length}/300</span></div>
                 <label htmlFor="q" className="sr-only">Your question</label>
                 <textarea id="q" rows={3} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} placeholder="Will it rain in Accra tomorrow?"
                   onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && text.trim().length >= 8) draft(); }}
-                  className="min-h-[104px] w-full resize-none bg-transparent px-3 py-2 text-[19px] leading-snug tracking-[-0.01em] text-white outline-none placeholder:text-white/35" />
-                <div className="flex items-center gap-2 px-1 pb-1">
+                  className="mk-ruled min-h-[100px] w-full resize-none bg-transparent px-3 py-1 text-[19px] leading-[32px] tracking-[-0.01em] text-white outline-none placeholder:text-white/35" />
+                <div className="flex items-center gap-2 border-t border-white/[.08] px-1 pt-2.5">
                   <VoiceButton onText={(t) => setText(t)} />
-                  <span className="ml-1 hidden text-[13px] text-white/40 sm:inline">Speak or type · {text.length}/300</span>
-                  <MorphButton state={busy === 'draft' ? 'loading' : 'idle'} disabled={text.trim().length < 8} onClick={draft} className="ml-auto h-11 rounded-full !bg-[#7c5cff] px-5 text-[15px] !text-white"
-                    labels={{ idle: <>Write fair rules<ArrowRightIcon /></>, loading: 'Writing fair rules…', done: '✓ Written' }} />
+                  <span className="ml-1 hidden items-center gap-1.5 text-[13px] text-white/45 sm:inline-flex"><Mic className="size-3.5" glow={false} />Speak or type</span>
+                  <MorphButton state={busy === 'draft' ? 'loading' : 'idle'} disabled={text.trim().length < 8} onClick={draft} className="mk-go ml-auto h-11 rounded-full pl-5 pr-1.5 text-[15px] font-semibold disabled:opacity-45"
+                    labels={{ idle: <>Write fair rules<span className="ml-1 grid size-8 place-items-center rounded-full bg-black text-white"><ArrowRight className="size-4" glow={false} /></span></>, loading: 'Writing fair rules…', done: '✓ Written' }} />
                 </div>
               </div>
-              <div className="mx-auto mt-4 flex max-w-[760px] flex-wrap items-center justify-center gap-2">
-                <span className="text-[13px] text-white/45">Try</span>
-                {IDEAS.map((i) => <button key={i} onClick={() => setText(i)} className="press min-h-9 rounded-full bg-white/[.06] px-3.5 py-1.5 text-left text-[13.5px] text-white/75 ring-1 ring-white/10 hover:text-white">{i}</button>)}
+              <div className="mx-auto mt-5 max-w-[760px]">
+                <p className="mb-2 px-1 font-mono text-[10.5px] uppercase tracking-[.12em] text-white/45">Or start from one of these</p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {IDEAS.map(({ q, c, I: Ic }) => (
+                    <button key={q} onClick={() => setText(q)} className="press flex items-center gap-3 rounded-[16px] bg-white/[.04] p-2.5 pr-3 text-left ring-1 ring-white/[.08] hover:bg-white/[.07]">
+                      <IconTile className="!size-10 !rounded-[12px] [&>svg]:!size-[18px]"><Ic /></IconTile>
+                      <span className="min-w-0 flex-1"><span className="block font-mono text-[10px] uppercase tracking-[.1em] text-white/45">{c}</span><span className="line-clamp-2 block text-[14px] leading-snug text-white/90">{q}</span></span>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="mx-auto mt-12 max-w-[760px]">
-                <h2 className="mb-3 flex items-center gap-3 text-[14px] font-medium text-white/80">When do we find out?<span className="flex gap-1.5" aria-hidden>{['#7c5cff', '#3b82f6', '#ec4899', '#4ade80'].map((c) => <i key={c} className="size-2.5 rounded-full" style={{ background: c }} />)}</span></h2>
+              <div className="mx-auto mt-9 max-w-[760px]">
+                <h2 className="mb-3 flex items-center gap-2.5 text-[15px] font-medium text-white/85"><Clock className="size-[18px]" />When do we find out?</h2>
                 <Segmented id="when" value={when} onChange={setWhen} options={WHEN.map((w) => ({ value: w.id, label: w.label }))} className="max-w-full flex-wrap" />
                 {when === 'pick' ? <input type="datetime-local" value={picked} min={toLocalInput(new Date(Date.now() + 6 * 60e3))} onChange={(e) => setPicked(e.target.value)} className={clsx(inputCls, 'mt-3 h-12 max-w-xs')} aria-label="Deadline date and time" /> : null}
               </div>
@@ -204,5 +217,4 @@ function TypeHash({ text }: { text: string }) {
   return <span className="text-ink-2">{text.slice(0, n)}</span>;
 }
 
-const ChevronRightIcon = () => <ChevronRight className="size-3.5" glow={false} />;
 const ArrowRightIcon = () => <ArrowRight className="size-4" glow={false} />;

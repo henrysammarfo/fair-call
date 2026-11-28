@@ -88,7 +88,7 @@ export function MeView() {
             </div>
             <div id="bal" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr] lg:grid-rows-[auto_auto]">
               <div className="an-tile relative min-h-[300px] overflow-hidden lg:row-span-2">
-                <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_30%,#2b2b33,transparent_70%)]" />
+                <div className="me-glow absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_30%,#2b2b33,transparent_70%)]" />
                 <p className="absolute inset-x-0 top-[14%] text-center font-[family-name:var(--font-archivo)] text-[150px] font-extrabold leading-none text-white/[.06]" aria-hidden>{(me.user.name || me.user.email || 'Y')[0]!.toUpperCase()}</p>
                 <div className="absolute left-1/2 top-[22%] -translate-x-1/2"><LogoMark className="size-24 drop-shadow-[0_20px_40px_rgb(0_0_0/.6)]" /></div>
                 <div className="absolute inset-x-5 bottom-5">
@@ -104,7 +104,7 @@ export function MeView() {
                 <p className="text-[17px] text-[#a1a1aa]">No cash value</p>
               </div>
               <div className="an-tile relative min-h-[190px] overflow-hidden p-6">
-                <div className="absolute inset-0 opacity-50 [background-image:linear-gradient(115deg,transparent_48%,#2a2a30_49%,#2a2a30_51%,transparent_52%),linear-gradient(25deg,transparent_48%,#232328_49%,#232328_51%,transparent_52%)] [background-size:90px_70px,60px_80px]" aria-hidden />
+                <div className="me-map absolute inset-0 opacity-50 [background-image:linear-gradient(115deg,transparent_48%,#2a2a30_49%,#2a2a30_51%,transparent_52%),linear-gradient(25deg,transparent_48%,#232328_49%,#232328_51%,transparent_52%)] [background-size:90px_70px,60px_80px]" aria-hidden />
                 <p className="relative text-[11px] tracking-[.12em] text-[#8a8a94]">POLLAR WALLET</p>
                 {me.user.pollarWallet ? (
                   <div className="relative mt-10 flex flex-wrap items-center gap-2">

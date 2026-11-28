@@ -1,8 +1,11 @@
+import { LogoDefs } from '@/components/Logo';
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { Geist, Geist_Mono, Bricolage_Grotesque, Archivo } from 'next/font/google';
 import './globals.css';
 import '@/styles/ref.css';
+import '@/styles/light-auto.css';
+import '@/styles/light.css';
 import { Providers } from '@/components/Providers';
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
@@ -24,6 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" data-theme={theme} className={`${geist.variable} ${mono.variable} ${bricolage.variable} ${archivo.variable}`}>
       <body className="grain min-h-dvh">
+        <LogoDefs />
         <div className="sky" aria-hidden />
         <Providers>{children}</Providers>
       </body>

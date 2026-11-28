@@ -34,15 +34,15 @@ function Receipt({ r }: { r: Row }) {
   const href = r.links.resolve ?? r.links.memo;
   return (
     <li className="border-t border-[var(--gh-line)] first:border-t-0">
-      <div className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 hover:bg-[var(--gh-bg)] lg:grid-cols-[20px_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,.9fr)_150px]">
-        <svg viewBox="0 0 16 16" className="size-4 text-[#54aeff]" aria-hidden><path fill="currentColor" d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z" /></svg>
-        <Link href={`/markets/${r.slug}`} className="min-w-0 truncate text-[14px] text-[#1f2328] hover:text-[#0969da] hover:underline" title={r.question}>{r.question}</Link>
-        <p className="col-start-2 row-start-2 min-w-0 truncate text-[13.5px] text-[#59636e] lg:col-start-auto lg:row-start-auto"><b className={clsx('mr-1.5 font-semibold', tone)}>{word}</b>{r.summary ?? (r.is_example ? 'Example market' : r.category)}</p>
+      <div className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 px-4 py-3 lg:items-center lg:py-2.5 hover:bg-[var(--gh-bg)] lg:grid-cols-[20px_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,.9fr)_150px]">
+        <svg viewBox="0 0 16 16" className="mt-0.5 size-4 text-[#54aeff] lg:mt-0" aria-hidden><path fill="currentColor" d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z" /></svg>
+        <Link href={`/markets/${r.slug}`} className="line-clamp-2 min-w-0 text-[14.5px] font-medium leading-snug text-[#1f2328] hover:text-[#0969da] hover:underline lg:truncate lg:font-normal" title={r.question}>{r.question}</Link>
+        <p className="col-start-2 row-start-2 line-clamp-2 min-w-0 text-[13.5px] leading-snug text-[#59636e] lg:truncate lg:col-start-auto lg:row-start-auto"><b className={clsx('mr-1.5 font-semibold', tone)}>{word}</b>{r.summary ?? (r.is_example ? 'Example market' : r.category)}</p>
         <div className="col-start-2 row-start-3 flex min-w-0 items-center gap-1.5 lg:col-start-auto lg:row-start-auto">
           {r.sig ? <><span className="truncate font-mono text-[12px] text-[#59636e]" title={r.sig}>{mid(r.sig)}</span><Copy text={r.sig} />{href ? <a href={href} target="_blank" rel="noreferrer noopener" aria-label="Open on Solana explorer" className="grid size-7 shrink-0 place-items-center rounded-md text-[#59636e] hover:bg-black/5 hover:text-[#0969da]"><ArrowUpRight className="size-4" glow={false} /></a> : null}</> : <span className="font-mono text-[12px] text-[#8c959f]">no tx</span>}
           {r.links.lock ? <a href={r.links.lock} target="_blank" rel="noreferrer noopener" className="hidden items-center gap-1 font-mono text-[11.5px] text-[#59636e] hover:text-[#0969da] xl:inline-flex" title={`Rules fingerprint ${r.rule_hash}`}><Lock className="size-3" glow={false} />{mid(r.rule_hash, 4)}</a> : null}
         </div>
-        <div className="col-start-3 row-span-3 row-start-1 flex items-center justify-end gap-1 lg:col-start-auto lg:row-span-1 lg:row-start-auto">
+        <div className="col-start-3 row-span-3 row-start-1 -mt-1 flex items-center justify-end gap-1 lg:mt-0 lg:col-start-auto lg:row-span-1 lg:row-start-auto">
           <span className="hidden text-[13px] text-[#59636e] sm:inline">{r.finished_at ? new Date(r.finished_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}</span>
           {steps.length ? (
             <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? 'Hide timing' : 'Show timing'} className="grid size-8 shrink-0 place-items-center rounded-md text-[#59636e] hover:bg-black/5">
@@ -107,7 +107,7 @@ export default function Proof() {
             <div className="flex items-center gap-2 border-b border-[var(--gh-line)] bg-[var(--gh-bg)] px-4 py-2.5 text-[13px]">
               <LogoMark className="size-5" />
               <b className="shrink-0">referee</b>
-              <span className="min-w-0 truncate text-[#59636e]">{last ? `settled “${last.question}”` : 'waiting for the first verdict'}</span>
+              <span className="min-w-0 flex-1 truncate text-[#59636e]">{last ? `settled “${last.question}”` : 'waiting for the first verdict'}</span>
               <span className="ml-auto shrink-0 font-mono text-[12px] text-[#59636e]">{last?.sig ? last.sig.slice(0, 7) : ''}</span>
             </div>
             {error && !data ? <div className="p-4"><ErrorBox message={error.message} onRetry={reload} /></div> : loading && !data ? (

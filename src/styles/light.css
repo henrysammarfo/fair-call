@@ -1,0 +1,49 @@
+/* Light theme for the surfaces that were built dark (.ref-dark). Hard-coded Tailwind colours are flipped by the
+   generated light-auto.css; this file handles the tokens and the hand-made reference classes. .on-art keeps its paint. */
+[data-theme=light] .ref-dark { color-scheme: light;
+  --c-page: #f4efe7; --c-card: rgb(255 255 255 / .7); --c-raised: rgb(255 255 255 / .82); --c-well: rgb(255 250 244 / .6); --c-surface-3: rgb(60 40 20 / .08); --c-solid: #fbf8f3;
+  --c-ink: #17120d; --c-ink-2: #3a3129; --c-muted: #6e6357; --c-faint: #7c7064; --c-line: rgb(60 40 20 / .1); --c-line-2: rgb(60 40 20 / .16);
+  --c-yes: #047857; --c-yes-soft: rgb(4 120 87 / .1); --c-no: #e11d48; --c-no-soft: rgb(225 29 72 / .09); --c-warn: #b45309; --c-warn-soft: rgb(180 83 9 / .1); --c-on-accent: #fff;
+  --lit: #16a34a; --sh-soft: inset 0 1px 0 #fff, 0 0 0 1px rgb(60 40 20 / .07), 0 18px 40px -26px rgb(80 50 20 / .35); --sh-lift: inset 0 1px 0 #fff, 0 0 0 1px rgb(60 40 20 / .08), 0 30px 70px -30px rgb(80 50 20 / .45); }
+[data-theme=light] .r-jiro { --c-page: #f6f2ec; --c-accent: #6d28d9; --c-accent-ink: #5b21b6; }
+[data-theme=light] .r-beui { --c-page: #f5f0e9; }
+[data-theme=light] .r-film { --c-page: #f6f1ea; --c-accent: #c2410c; --c-accent-ink: #9a3412; --c-accent-soft: rgb(194 65 12 / .1); --c-on-accent: #fff; }
+[data-theme=light] .r-anuar { --c-page: #f3efe8; --c-accent: #15803d; --c-accent-ink: #166534; --c-accent-soft: rgb(21 128 61 / .1); }
+[data-theme=light] .r-kin { --kin: #e56a00; }
+[data-theme=light] .r-wm { --wm: #4d8f0c; }
+[data-theme=light] .r-viktor { --c-accent: #db2777; }
+[data-theme=light] .r-motion { --mo-g: #15803d; }
+
+/* glass primitives */
+[data-theme=light] .ref-dark .gp:not(.on-art .gp) { background: linear-gradient(160deg, rgb(255 255 255 / .85), rgb(255 255 255 / .6)); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(60 40 20 / .08), 0 24px 60px -30px rgb(80 50 20 / .4); }
+[data-theme=light] .ref-dark .gp:not(.on-art .gp)::before { background: radial-gradient(120% 70% at 20% -10%, rgb(255 180 120 / .18), transparent 55%); }
+[data-theme=light] .ref-dark .t-pill-g:not(.on-art *) { color: #17120d; background: rgb(255 255 255 / .7); box-shadow: inset 0 0 0 1px rgb(60 40 20 / .1); }
+[data-theme=light] .ref-dark .t-eyebrow:not(.on-art *) { color: #5c5248; background: rgb(255 255 255 / .7); box-shadow: inset 0 0 0 1px rgb(60 40 20 / .1); }
+[data-theme=light] .ref-dark .t-pill-w:not(.on-art *) { background: #17120d; color: #fff; box-shadow: 0 10px 30px -12px rgb(0 0 0 / .5); }
+[data-theme=light] .ref-dark .t-dot:not(.on-art *) { background: #16a34a; box-shadow: 0 0 0 3px rgb(22 163 74 / .18); }
+
+/* reference tiles and panels */
+[data-theme=light] .r-viktor .vk-grid { background-image: linear-gradient(rgb(60 40 20 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(60 40 20 / .07) 1px, transparent 1px); }
+[data-theme=light] .r-kin .kin-tile { background: #fff; box-shadow: inset 0 0 0 1px rgb(60 40 20 / .09), 0 6px 16px -12px rgb(80 50 20 / .4); }
+[data-theme=light] .r-lib .lib-tile { background: #fff; box-shadow: inset 0 0 0 1px rgb(60 40 20 / .08), 0 20px 40px -24px rgb(80 50 20 / .45); }
+[data-theme=light] .r-lib .lib-tile > div { background: #f3eee6; box-shadow: inset 0 1px 2px rgb(60 40 20 / .15), inset 0 0 0 1px rgb(60 40 20 / .05); }
+[data-theme=light] .r-think .tk-card { background: linear-gradient(180deg, #fff, #fbf6f1); box-shadow: inset 0 0 0 1px rgb(60 40 20 / .09), 0 10px 26px -20px rgb(80 50 20 / .4); }
+[data-theme=light] .r-jiro .jr-panel { background: radial-gradient(80% 120% at 30% 0%, rgb(124 58 237 / .1), transparent 60%), #fff; box-shadow: inset 0 0 0 1px rgb(60 40 20 / .08), 0 24px 60px -36px rgb(80 50 20 / .4); }
+[data-theme=light] .r-anuar .an-tile { background: #fff; box-shadow: inset 0 0 0 1px rgb(60 40 20 / .08), 0 14px 34px -26px rgb(80 50 20 / .4); }
+[data-theme=light] .r-app .ap-tile { background: linear-gradient(160deg, #fff, #f1ece4); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(60 40 20 / .08), 0 20px 40px -20px rgb(80 50 20 / .35); }
+[data-theme=light] .ref-dark .mk-sheet { background: linear-gradient(180deg, #fff, #fbf8f3); box-shadow: inset 0 0 0 1px rgb(60 40 20 / .1), 0 30px 70px -30px rgb(80 50 20 / .5); }
+[data-theme=light] .ref-dark .mk-sheet:focus-within { box-shadow: 0 0 0 1.5px #16a34a, 0 30px 70px -30px rgb(80 50 20 / .5); }
+[data-theme=light] .ref-dark .mk-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgb(60 40 20 / .08) 31px 32px); }
+[data-theme=light] .ref-dark .mk-tabs { background: rgb(255 255 255 / .7); box-shadow: inset 0 0 0 1px rgb(60 40 20 / .1); }
+[data-theme=light] .ref-dark .mk-tab { color: #6e6357; } [data-theme=light] .ref-dark .mk-tab:hover { color: #17120d; }
+[data-theme=light] .ref-dark .mk-tab-on { background: #17120d; color: #fff; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .5); }
+@media (min-width: 640px) { [data-theme=light] .ref-dark .mk-tabs { box-shadow: inset 0 0 0 1px rgb(109 40 217 / .45); } [data-theme=light] .ref-dark .mk-tab-on { background: #ede5ff; color: #4c1d95; box-shadow: none; } }
+[data-theme=light] .ref-dark .me-glow { background: radial-gradient(80% 60% at 50% 30%, rgb(255 180 120 / .35), transparent 70%); }
+[data-theme=light] .ref-dark .me-map { opacity: .6; background-image: linear-gradient(115deg, transparent 48%, rgb(60 40 20 / .12) 49%, rgb(60 40 20 / .12) 51%, transparent 52%), linear-gradient(25deg, transparent 48%, rgb(60 40 20 / .09) 49%, rgb(60 40 20 / .09) 51%, transparent 52%); }
+[data-theme=light] .ref-dark .mk-go { background: #17120d !important; color: #fff !important; }
+/* Painted stages keep the dark token set so pills, muted text and buttons inside them stay legible. */
+[data-theme=light] .ref-dark .on-art, [data-theme=light] .on-art { color-scheme: dark; --c-page: #141414; --c-solid: #141416;
+  --c-card: rgb(255 255 255 / .06); --c-raised: rgb(255 255 255 / .1); --c-well: rgb(255 255 255 / .05); --c-surface-3: rgb(255 255 255 / .12);
+  --c-ink: #f5f5f7; --c-ink-2: #e4e4e7; --c-muted: rgb(255 255 255 / .78); --c-faint: rgb(255 255 255 / .6); --c-line: rgb(255 255 255 / .12); --c-line-2: rgb(255 255 255 / .2);
+  --c-yes: #4ade80; --c-yes-soft: rgb(74 222 128 / .16); --c-no: #fb7185; --c-no-soft: rgb(251 113 133 / .16); --c-warn: #fbbf24; --c-warn-soft: rgb(251 191 36 / .16); --c-on-accent: #0b0b0c; --lit: #4ade80; }
+[data-theme=light] .ref-dark .ap-pedestal { background: radial-gradient(closest-side, #ffffff, #e9e1d6); box-shadow: inset 0 2px 0 #fff, 0 14px 30px -10px rgb(80 50 20 / .45); }

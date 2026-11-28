@@ -33,7 +33,7 @@ export function MarketCard({ m, now, i = 0 }: { m: Market & { spark?: number[] }
           <h3 className="break-anywhere line-clamp-2 min-h-[2.6em] text-[15px] font-semibold leading-snug text-white">{m.question}</h3>
           <p className="mt-1 flex items-center gap-2 text-[12.5px] text-[#9a9aa6]">{m.category} · {meta}{m.is_example ? <span className="ml-auto font-mono text-[10px] uppercase tracking-[.08em] text-[#c4b5fd]">Example</span> : null}</p>
         </div>
-        <div className="relative mx-1.5 mb-1.5 mt-auto aspect-[16/9] overflow-hidden rounded-[10px]" style={{ background: art(m.category) }}>
+        <div className="on-art relative mx-1.5 mb-1.5 mt-auto aspect-[16/9] overflow-hidden rounded-[10px]" style={{ background: art(m.category) }}>
           <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/.55),transparent_60%)]" />
           {!final ? <Sparkline points={spark} fill={false} className="absolute inset-x-3 top-3 h-12 w-[calc(100%-24px)] text-white/80" /> : null}
           <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-2 text-white">

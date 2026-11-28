@@ -11,6 +11,8 @@ import { ThemeToggle } from './ThemeToggle';
 import { Avatar } from './Brand';
 import { useSession } from '@/lib/client/session';
 import { money } from '@/lib/client/api';
+import { useState } from 'react';
+import { SideDrawer, MenuButton } from './v10/SideDrawer';
 
 export const TABS = [
   { href: '/markets', label: 'Markets', icon: LayoutGrid },
@@ -45,9 +47,10 @@ export function refFor(path: string) {
   return '';
 }
 export function AppShell({ children }: { children: ReactNode }) {
-  const path = usePathname();
+  const path = usePathname(); const [menu, setMenu] = useState(false);
   return (
     <div className={clsx('min-h-dvh bg-page', refFor(path))}>
+      <SideDrawer open={menu} onClose={() => setMenu(false)} />
       <header className="glass sticky top-0 z-40 border-b border-line">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-6 px-4 sm:px-6 lg:px-8">
           <Link href="/" aria-label="Fair Call home" className="shrink-0"><Logo /></Link>
@@ -62,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <div className="ml-auto flex items-center gap-2"><ThemeToggle /><Account /></div>
+          <div className="ml-auto flex items-center gap-2"><ThemeToggle className="hidden sm:grid" /><Account /><MenuButton onClick={() => setMenu(true)} open={menu} className="app-menu" /></div>
         </div>
       </header>
       <div className="hidden sm:block"><Ticker /></div>

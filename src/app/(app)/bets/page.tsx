@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import clsx from 'clsx';
-import { Ticket, Trophy, ChevronRight, Undo2, Sparkles } from '@/components/icons';
+import { Ticket, Trophy, ChevronRight, Undo2, Sparkles, ArrowUpRight } from '@/components/icons';
 import { Stack } from '@/components/motion';
 import { NeedSignIn } from '@/components/NeedSignIn';
 import { CatTile } from '@/components/Brand';
@@ -104,20 +104,27 @@ export default function Bets() {
       <div className="-mx-4 overflow-hidden px-4 sm:mx-0 sm:px-0">
         <p className="fps-giant select-none text-center text-[clamp(84px,21vw,300px)]" aria-hidden>MYBETS</p>
         <h1 className="sr-only">My bets</h1>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-black/[.08] py-3 text-[13.5px] text-[#3f3f46]">
-          {[['In play', data ? `$${money(inPlay)}` : '·'], ['Could win', data ? `$${money(Math.round(potential))}` : '·'], ['Paid back', data ? `$${money(back)}` : '·']].map(([l, v]) => <span key={l} className="inline-flex items-baseline gap-1">{l}<sup className="num text-[10px] text-[#8a8a94]">{v}</sup></span>)}
-          <span className="mx-auto hidden size-8 place-items-center rounded-[8px] bg-black font-[family-name:var(--font-archivo)] text-[13px] font-extrabold text-white sm:grid">FC</span>
-          <Link href="/markets" className="ml-auto text-[13.5px] hover:underline">Markets</Link><Link href="/proof" className="text-[13.5px] hover:underline">Proof</Link>
+        <div className="flex items-center justify-between border-b border-black/[.08] pb-3 pt-1">
+          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[.12em] text-[#71717a]"><span className="grid size-6 place-items-center rounded-[7px] bg-black font-[family-name:var(--font-archivo)] text-[10px] font-extrabold text-white">FC</span>Practice · devnet</span>
+          <span className="flex items-center gap-1.5">{[['/markets', 'Markets'], ['/proof', 'Proof']].map(([h, l]) => <Link key={h} href={h} className="inline-flex h-8 items-center gap-1 rounded-full bg-white px-3 text-[13px] font-medium text-[#18181b] ring-1 ring-black/[.08] hover:ring-black/25">{l}<ArrowUpRight className="size-3.5" glow={false} /></Link>)}</span>
         </div>
+        <dl className="mt-3 grid grid-cols-3 gap-2">
+          {([['In play', data ? `$${money(inPlay)}` : '·', 'text-[#18181b]'], ['Could win', data ? `$${money(Math.round(potential))}` : '·', 'text-[#15803d]'], ['Paid back', data ? `$${money(back)}` : '·', 'text-[#18181b]']] as const).map(([l, v, c]) => (
+            <div key={l} className="min-w-0 rounded-[16px] bg-white px-3 py-3 ring-1 ring-black/[.07] shadow-[0_6px_16px_-12px_rgb(0_0_0/.35)]">
+              <dt className="font-mono text-[10px] uppercase tracking-[.1em] text-[#71717a]">{l}</dt>
+              <dd className={clsx('num mt-1.5 truncate text-[clamp(18px,5.6vw,26px)] font-semibold leading-none tracking-[-0.02em] [font-variant-numeric:tabular-nums]', c)}>{v}</dd>
+            </div>
+          ))}
+        </dl>
         <p className="relative mx-auto mt-8 max-w-[300px] text-center text-[17px] font-medium leading-[1.35] text-[#3f3f46]">Every call you made,<br />and what it pays back<Sparkles className="absolute -right-4 -top-5 size-6 text-[#f5b301]" style={{ ['--icon-accent' as string]: '#f5b301' }} /></p>
-        <div className="mt-7 flex gap-2 overflow-x-auto pb-1">
+        <div className="mt-7 grid grid-cols-3 gap-2 pb-1 sm:flex">
           {([['active', 'Active', all.filter((p) => !done(p)).length, Ticket, 'linear-gradient(160deg,#111,#2b2b33)'], ['done', 'Settled', all.filter(done).length, Trophy, 'linear-gradient(160deg,#0b3d2a,#14532d)']] as const).map(([v, l, n, Ic, bg]) => (
-            <button key={v} onClick={() => setTab(v)} aria-pressed={tab === v} className={clsx('w-[104px] shrink-0 rounded-[14px] bg-white p-1 text-center ring-1 transition-shadow', tab === v ? 'ring-black/60 shadow-[0_8px_20px_-10px_rgb(0_0_0/.4)]' : 'ring-black/[.07]')}>
+            <button key={v} onClick={() => setTab(v)} aria-pressed={tab === v} className={clsx('min-w-0 rounded-[14px] bg-white sm:w-[120px] sm:shrink-0 p-1 text-center ring-1 transition-shadow', tab === v ? 'ring-black/60 shadow-[0_8px_20px_-10px_rgb(0_0_0/.4)]' : 'ring-black/[.07]')}>
               <span className="relative grid h-[64px] place-items-center rounded-[10px] text-white" style={{ background: bg }}><Ic className="size-7" /><sup className="absolute right-1.5 top-2 font-mono text-[10px] text-white/70">{n}</sup></span>
               <span className="mt-1.5 block pb-1 text-[13px] font-medium">{l}{v === 'done' && toCollect ? <span className="num ml-1 rounded-full bg-[#16a34a] px-1.5 text-[10.5px] text-white">{toCollect}</span> : null}</span>
             </button>
           ))}
-          <Link href="/markets" className="w-[104px] shrink-0 rounded-[14px] bg-[#f4f4f5] p-1 text-center ring-1 ring-black/[.05]"><span className="grid h-[64px] place-items-center text-[12.5px] text-[#52525b]">Find a<br />market →</span><span className="mt-1.5 block pb-1 text-[13px] font-medium">New bet</span></Link>
+          <Link href="/markets" className="min-w-0 rounded-[14px] bg-[#f4f4f5] sm:w-[120px] sm:shrink-0 p-1 text-center ring-1 ring-black/[.05]"><span className="grid h-[64px] place-items-center text-[12.5px] text-[#52525b]">Find a<br />market →</span><span className="mt-1.5 block pb-1 text-[13px] font-medium">New bet</span></Link>
         </div>
       </div>
       <div className="h-5" />

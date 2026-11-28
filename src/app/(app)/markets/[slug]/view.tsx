@@ -116,7 +116,7 @@ export function MarketView({ slug }: { slug: string }) {
   return (
     <div>
       {/* beUI Pro hero: copper gradient stage, pill kicker, two-tone title, white + outline buttons, avatars line; frosted agent panel on the right holds the bet ticket. */}
-      <section className="be-hero relative -mx-1 mb-6 overflow-hidden rounded-[22px] p-4 text-white sm:p-8 lg:p-10">
+      <section className="be-hero on-art relative -mx-1 mb-6 overflow-hidden rounded-[22px] p-4 text-white sm:p-8 lg:p-10">
         <div className="mb-6 flex items-center justify-between">
           <Link href="/markets" className="press -ml-1 inline-flex h-10 items-center gap-1.5 rounded-full bg-black/20 px-3 text-[14px] font-medium backdrop-blur hover:bg-black/30"><ArrowLeft className="size-4" glow={false} aria-hidden />Markets</Link>
           <button onClick={share} className="press grid size-10 place-items-center rounded-full bg-black/20 backdrop-blur hover:bg-black/30" aria-label="Share this question"><Share2 className="size-[18px]" /></button>
@@ -176,22 +176,21 @@ export function MarketView({ slug }: { slug: string }) {
         </aside>
       </div>
       {/* Phone action bar: floats above the tab bar, only when there is something to do */}
-      {(m.status === 'open' && !closed) || (m.status !== 'settled' && m.status !== 'review') || (winShares > 0 && !myPos?.claimed) ? (
+      {/* Settled or in review: the hero panel already holds the result and the Collect button, so no bar (was shown twice). */}
+      {!final ? (
       <div className="glass squircle fixed inset-x-3 bottom-[calc(max(env(safe-area-inset-bottom),10px)+59px+8px)] z-40 p-2 shadow-[var(--shadow-lift)] [--r-lg:22px] lg:hidden">
         {m.status === 'open' && !closed ? (
           <div className="mx-auto grid max-w-lg grid-cols-2 gap-2">
             <button onClick={() => setSheet('yes')} className="press h-12 rounded-[16px] bg-yes text-[16px] font-semibold text-on-accent">Yes <span className="num opacity-75">{pct(m.price_yes_bps)}%</span></button>
             <button onClick={() => setSheet('no')} className="press h-12 rounded-[16px] bg-no text-[16px] font-semibold text-on-accent">No <span className="num opacity-75">{100 - pct(m.price_yes_bps)}%</span></button>
           </div>
-        ) : (m.status !== 'settled' && m.status !== 'review') || (winShares > 0 && !myPos?.claimed) ? (
-          <div className="mx-auto max-w-lg">
-            {m.status === 'settled' ? <Button full busy={collecting} onClick={collect}>Collect ${money(winShares)}</Button> : <Button full busy={running} onClick={askReferee}>{running ? 'Deciding' : 'Ask the referee'}</Button>}
-          </div>
-        ) : null}
+        ) : (
+          <div className="mx-auto max-w-lg"><Button full busy={running} onClick={askReferee}>{running ? 'Deciding' : 'Ask the referee'}</Button></div>
+        )}
       </div>
       ) : null}
       <Sheet open={!!sheet} onClose={() => setSheet('')} title={m.question}>{sheet ? panel(sheet) : null}</Sheet>
-      <div className="h-28 lg:hidden" aria-hidden />
+      {!final ? <div className="h-28 lg:hidden" aria-hidden /> : null}
     </div>
   );
 }

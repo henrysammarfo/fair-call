@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { motion } from 'motion/react';
+import { useState } from 'react';
+import { SideDrawer, MenuButton } from './SideDrawer';
 import { Logo } from '@/components/Logo';
 import * as I from '@/components/icons';
 import { SITE } from '@/components/site/brands';
@@ -26,7 +28,7 @@ function Orb() {
   );
 }
 export function AboutPage() {
-  const { me } = useSession(); useLenis();
+  const { me } = useSession(); useLenis(); const [menu, setMenu] = useState(false);
   return (
     <div className="ref ref-light r-mdx min-h-dvh bg-[#ebebeb] text-[#111]">
       <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-4 px-5 sm:px-7">
@@ -34,8 +36,9 @@ export function AboutPage() {
         <span className="hidden h-4 w-px bg-black/30 sm:block" />
         <Link href="/how-it-works" className="hidden text-[13px] tracking-[.06em] text-black/70 hover:text-black sm:block">HOW IT WORKS</Link>
         <Link href={me ? '/markets' : '/login'} className="ml-auto inline-flex items-center gap-1.5 text-[14px] tracking-[.04em] underline underline-offset-4">{me ? 'Open app' : 'Sign in'}<I.ArrowUpRight className="size-4 text-[#ff6a1a]" glow={false} /></Link>
-        <Link href="/markets" aria-label="Markets" className="grid size-10 place-items-center"><span className="flex flex-col items-end gap-1.5"><i className="h-px w-8 bg-black" /><i className="h-px w-5 bg-black" /></span></Link>
+        <MenuButton onClick={() => setMenu(true)} open={menu} />
       </header>
+      <SideDrawer open={menu} onClose={() => setMenu(false)} />
       <main>
         <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden px-5 pb-10 pt-24 sm:px-7">
           <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,#f7f7f7,transparent_70%)]" />

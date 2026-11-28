@@ -10,6 +10,8 @@ import { money } from '@/lib/client/api';
 import { Check, ArrowRight, Gift } from '@/components/icons';
 import { SolanaMark, PollarMark, FirecrawlMark, ElevenMark, SupabaseMark } from '@/components/site/brands';
 import { MarketCard, MarketCardSkeleton } from '@/components/MarketCard';
+import { MarketTicket, MarketTicketSkeleton } from '@/components/v10/MarketTicket';
+import { IconTile, Lock, Scale, Receipt, PlusCircle } from '@/components/icons';
 import { Empty, ErrorBox, LinkButton, useNow } from '@/components/ui';
 import { useApi } from '@/lib/client/api';
 import { CATEGORIES, type MarketList } from '@/lib/client/types';
@@ -36,10 +38,11 @@ export function MarketsView() {
 
   return (
     <div>
-      <JiroHero total={data?.total} />
-      <div className="sticky top-16 z-30 -mx-4 mb-6 flex flex-wrap items-center gap-3 bg-[#0b0b0f]/80 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="flex rounded-full p-1 ring-1 ring-[#8b5cf6]/60 shadow-[0_0_24px_-8px_#8b5cf6]" role="tablist" aria-label="Market status">
-          {VIEWS.map((v) => <button key={v.value} role="tab" aria-selected={status === v.value} onClick={() => set({ status: v.value === 'open' ? null : v.value })} className={clsx('h-9 rounded-full px-4 text-[14px] font-medium transition-colors', status === v.value ? 'bg-[#2a2140] text-white' : 'text-[#a1a1aa] hover:text-white')}>{v.label}</button>)}
+      <PhoneHero total={data?.total} status={status} />
+      <div className="hidden sm:block"><JiroHero total={data?.total} /></div>
+      <div className="mk-bar sticky top-16 z-30 -mx-4 mb-5 flex flex-wrap items-center gap-2.5 px-4 py-3 sm:-mx-6 sm:mb-6 sm:gap-3 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="mk-tabs grid w-full grid-cols-3 rounded-full p-1 sm:flex sm:w-auto" role="tablist" aria-label="Market status">
+          {VIEWS.map((v) => <button key={v.value} role="tab" aria-selected={status === v.value} onClick={() => set({ status: v.value === 'open' ? null : v.value })} className={clsx('relative h-9 rounded-full px-4 text-[14px] font-medium transition-colors', status === v.value ? 'mk-tab-on' : 'mk-tab')}>{v.label}</button>)}
         </div>
         <label className="relative order-3 w-full sm:order-none sm:ml-auto sm:w-72">
           <span className="sr-only">Search questions</span>
@@ -56,14 +59,15 @@ export function MarketsView() {
 
       {error && !data ? <ErrorBox message={error.message} onRetry={reload} /> : null}
       {loading && !data ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{Array.from({ length: 6 }, (_, i) => <MarketCardSkeleton key={i} />)}</div>
+        <><div className="space-y-3 sm:hidden">{Array.from({ length: 3 }, (_, i) => <MarketTicketSkeleton key={i} />)}</div><div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{Array.from({ length: 6 }, (_, i) => <MarketCardSkeleton key={i} />)}</div></>
       ) : data && data.rows.length === 0 ? (
         <Empty icon={<CloudSun className="size-7" />} title={qParam ? 'Nothing matches that search' : status === 'settled' ? 'Nothing settled yet' : 'No open questions here yet'}
           text={qParam ? 'Try fewer words, or pick another topic.' : 'Be the first. Ask a question and the referee will help you lock fair rules.'}
           action={<LinkButton href="/make">Ask a question</LinkButton>} />
       ) : data ? (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{data.rows.map((m, i) => <MarketCard key={m.id} m={m} now={now} i={i} />)}</div>
+          <div className="space-y-3 sm:hidden">{data.rows.map((m) => <MarketTicket key={m.id} m={m} now={now} />)}</div>
+          <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{data.rows.map((m, i) => <MarketCard key={m.id} m={m} now={now} i={i} />)}</div>
           {pages > 1 ? (
             <nav aria-label="Pages" className="mt-8 flex items-center justify-center gap-2">
               <button className="press grid size-11 place-items-center rounded-full border border-line bg-raised disabled:opacity-40" disabled={page <= 1} onClick={() => set({ page: page - 1 })} aria-label="Previous page"><ChevronLeft className="size-5" /></button>
@@ -109,6 +113,29 @@ function JiroHero({ total }: { total?: number }) {
         <p className="mt-1 text-[13px] text-[#8a8a94]">Practice dollars on Solana devnet</p>
         <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[14px] text-[#d4d4d8]">{['Rules locked before any bet', 'Three referees must quote', 'Unclear means refund', 'Receipt on Solana'].map((t) => <li key={t} className="flex items-center gap-2.5"><Check className="size-4 text-[#a78bfa]" />{t}</li>)}</ul>
         <Link href={me ? '/bets' : '/login'} className="mt-6 flex h-12 items-center justify-between rounded-full bg-gradient-to-b from-white to-[#dcd8f0] pl-5 pr-1.5 text-[15px] font-semibold text-black">{me ? 'See my bets' : 'Get $100 to start'}<span className="grid size-9 place-items-center rounded-full bg-black text-white"><ArrowRight className="size-4" glow={false} /></span></Link>
+      </div>
+    </section>
+  );
+}
+
+/* Phones: the copper-glass stage from the market page (Henry's pick), not a squeezed Jiro panel. */
+function PhoneHero({ total, status }: { total?: number; status: string }) {
+  const { me } = useSession();
+  return (
+    <section className="copper on-art relative -mx-1 mb-4 overflow-hidden rounded-[26px] p-4 text-white sm:hidden">
+      <span className="tk-shade pointer-events-none absolute inset-0" aria-hidden />
+      <div className="relative flex items-center gap-2">
+        <span className="inline-flex h-8 items-center gap-2 rounded-full bg-black/25 pl-1 pr-3 text-[12.5px] ring-1 ring-white/15 backdrop-blur"><span className="rounded-full bg-white/15 px-2 py-0.5 num">{total ?? '·'}</span>{status === 'settled' ? 'settled' : status === 'closing' ? 'deciding' : 'open'} · rules locked</span>
+        <Link href={me ? '/me' : '/login'} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-black/25 px-3 text-[12.5px] ring-1 ring-white/15 backdrop-blur"><span className="num font-semibold">${me ? money(me.balance) : '100'}</span><span className="text-white/70">{me ? 'practice' : 'to start'}</span></Link>
+      </div>
+      <h1 className="relative mt-5 text-[34px] font-medium leading-[1.04] tracking-[-0.035em]">Every question.<br /><span className="text-white/60">Rules locked first.</span></h1>
+      <p className="relative mt-2.5 text-[14.5px] text-white/80">Pick a question, bet Yes or No, get the proof.</p>
+      <div className="relative mt-5 grid grid-cols-[1fr_auto] gap-2">
+        <Link href="/make" className="inline-flex h-12 items-center justify-between rounded-full bg-white pl-5 pr-1.5 text-[15px] font-semibold text-black">Ask a question<span className="grid size-9 place-items-center rounded-full bg-black text-white"><PlusCircle className="size-[18px]" glow={false} /></span></Link>
+        <Link href="/how-it-works" className="inline-flex h-12 items-center rounded-full bg-black/25 px-4 text-[14.5px] font-medium ring-1 ring-white/20 backdrop-blur">How it works</Link>
+      </div>
+      <div className="frost relative mt-4 grid grid-cols-3 gap-1 rounded-[20px] p-2">
+        {([[Lock, 'Rules locked'], [Scale, '3 referees'], [Receipt, 'Solana receipt']] as const).map(([Ic, t]) => <div key={t} className="flex flex-col items-center gap-1.5 py-1.5"><IconTile className="!size-9 !rounded-[12px] [&>svg]:!size-[17px]"><Ic /></IconTile><span className="text-[11.5px] font-medium text-white/90">{t}</span></div>)}
       </div>
     </section>
   );

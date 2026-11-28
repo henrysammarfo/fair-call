@@ -14,20 +14,22 @@ import { TideNav } from './TideNav';
 import { SolanaMark, PollarMark, FirecrawlMark, ElevenMark, SupabaseMark, GithubMark, XMark, SITE } from '@/components/site/brands';
 import { Logo, LogoMark } from '@/components/Logo';
 import { art, chance, ease, traceTotal, word, type ProofData } from './shared';
+import { MarketTicket, MarketTicketSkeleton } from './MarketTicket';
 const Shader = dynamic(() => import('./TideShader'), { ssr: false, loading: () => <div className="t-still" aria-hidden /> });
 
 /* ================= 1. HERO — Himanshu "Scrolltide" (Henry's pick C, unchanged) ================= */
 export function TideHero({ start }: { start: string }) {
   return (
-    <section className="relative flex min-h-[100svh] flex-col items-center overflow-hidden bg-[#050507] px-5 pb-10 pt-32 text-center text-white sm:pt-36">
+    <section className="on-art relative flex min-h-[100svh] flex-col items-center overflow-hidden bg-[#050507] px-4 pb-10 pt-[104px] text-center text-white sm:px-5 sm:pt-36">
       <Shader />
       <div className="relative z-10 flex flex-col items-center">
-        <span className="t-eyebrow mb-7"><i className="t-dot" />3 referees · 0 fees · on Solana</span>
-        <h1 className="t-disp text-[clamp(50px,9.2vw,148px)]">Bet on anything.<br />Every call comes<br />with <span className="text-[#4ade80]" style={{ textShadow: '0 0 60px rgb(74 222 128 / .55)' }}>proof.</span></h1>
-        <p className="mt-7 max-w-[560px] text-[17px] leading-[1.5] text-[#d0d0d9] sm:text-[19px]">Rules lock before the first bet. Three AI referees must quote the source. Every verdict is a receipt on Solana.</p>
-        <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"><Link className="t-pill t-pill-w" href={start}>Start with $100 practice<I.ArrowRight className="size-5" /></Link><Link className="t-pill t-pill-g" href="/proof">Watch a market settle</Link></div>
+        <span className="t-eyebrow mb-5 sm:mb-7"><i className="t-dot" />3 referees · 0 fees · on Solana</span>
+        <h1 className="t-disp text-[44px] sm:text-[clamp(50px,9.2vw,148px)]">Bet on anything.<br />Every call comes<br />with <span className="text-[#4ade80]" style={{ textShadow: '0 0 60px rgb(74 222 128 / .55)' }}>proof.</span></h1>
+        <p className="mt-4 max-w-[560px] text-[15.5px] leading-[1.5] text-[#d0d0d9] sm:mt-7 sm:text-[19px]"><span className="sm:hidden">Rules lock first. Three AI referees quote the source. Every verdict is a receipt on Solana.</span><span className="hidden sm:inline">Rules lock before the first bet. Three AI referees must quote the source. Every verdict is a receipt on Solana.</span></p>
+        <div className="mt-6 grid w-full grid-cols-[1fr_auto] gap-2.5 sm:mt-8 sm:flex sm:w-auto sm:flex-row sm:gap-3"><Link className="t-pill t-pill-w max-sm:!px-5" href={start}><span className="sm:hidden">Start with $100</span><span className="hidden sm:inline">Start with $100 practice</span><I.ArrowRight className="size-5" /></Link><Link className="t-pill t-pill-g max-sm:!px-5" href="/proof"><span className="sm:hidden">See proof</span><span className="hidden sm:inline">Watch a market settle</span></Link></div>
       </div>
-      <div className="gp relative z-10 mt-14 w-full max-w-[880px] overflow-hidden p-5 text-left sm:p-7">
+      <HeroTicket />
+      <div className="gp relative z-10 mt-14 hidden w-full max-w-[880px] overflow-hidden p-5 text-left sm:block sm:p-7">
         <div className="grid gap-6 sm:grid-cols-[1.1fr_1fr] sm:items-center">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[.1em] text-[#9a9aa6]">Money · settled</p>
@@ -41,6 +43,21 @@ export function TideHero({ start }: { start: string }) {
         </div>
       </div>
     </section>
+  );
+}
+/* Phones: instead of the wide settled card, a live bet ticket from a real open market (the look Henry picked). */
+function HeroTicket() {
+  const now = useNow(15000);
+  const { data } = useApi<MarketList>('/api/markets?status=open&page=1');
+  const m = data?.rows[0];
+  return (
+    <div className="relative z-10 mt-7 w-full sm:hidden">
+      <div className="mb-2.5 flex items-center justify-between px-1 font-mono text-[10.5px] uppercase tracking-[.12em] text-white/70"><span className="flex items-center gap-2"><i className="t-dot" />Live now</span><Link href="/markets" className="flex items-center gap-1 text-white/85">All markets<I.ChevronRight className="size-3.5" glow={false} /></Link></div>
+      {m ? <MarketTicket m={m} now={now} big /> : <MarketTicketSkeleton />}
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {([[I.Lock, 'Rules locked'], [I.Scale, '3 referees'], [I.Receipt, 'Solana receipt']] as const).map(([Ic, t]) => <div key={t} className="gp flex flex-col items-center gap-1.5 !rounded-[18px] px-1 py-3"><Ic className="size-5 text-white" /><span className="text-[11.5px] font-medium text-white/85">{t}</span></div>)}
+      </div>
+    </div>
   );
 }
 
@@ -60,21 +77,25 @@ export function MarketsViktor() {
         <div className="text-center">
           <h2 id="vk-h" className="font-[family-name:var(--font-archivo)] text-[clamp(44px,8vw,104px)] font-extrabold uppercase leading-[.9] tracking-[-0.01em] text-[#ffe4f2]" style={{ fontVariationSettings: "'wdth' 112", textShadow: '0 0 24px rgb(244 63 160 / .9), 0 0 70px rgb(244 63 160 / .6)' }}>Live right<br />now</h2>
           <p className="mt-4 text-[15px] text-[#e4e4e7]">Real questions, real prices, rules locked.</p>
-          <Link href="/markets" className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-[#f4f4f5] px-6 text-[15px] font-semibold text-[#0a0a0b] shadow-[0_0_0_4px_rgb(255_255_255/.08)]">Browse all markets<I.ArrowRight className="size-4" /></Link>
+          <Link href="/markets" className="mt-6 hidden h-12 items-center gap-2 rounded-full bg-[#f4f4f5] px-6 sm:inline-flex text-[15px] font-semibold text-[#0a0a0b] shadow-[0_0_0_4px_rgb(255_255_255/.08)]">Browse all markets<I.ArrowRight className="size-4" /></Link>
         </div>
         <div className="mt-12 flex flex-wrap items-center gap-3">
-          <div className="flex rounded-full bg-[#141416] p-1 ring-1 ring-white/10" role="tablist" aria-label="Market status">
+          <div className="grid w-full grid-cols-3 rounded-full bg-[#141416] p-1 ring-1 ring-white/10 sm:flex sm:w-auto" role="tablist" aria-label="Market status">
             {VK_TABS.map((t) => <button key={t.v} role="tab" aria-selected={tab === t.v} onClick={() => setTab(t.v)} className={clsx('h-9 rounded-full px-4 text-[14px] font-medium transition-colors', tab === t.v ? 'bg-[#2a2a2e] text-white' : 'text-[#a1a1aa] hover:text-white')}>{t.l}</button>)}
           </div>
           <div className="order-3 -mx-4 flex min-w-0 flex-1 basis-full gap-1 overflow-x-auto rounded-full px-4 sm:order-none sm:mx-0 sm:basis-auto sm:bg-[#141416] sm:p-1 sm:ring-1 sm:ring-white/10" aria-label="Topics">
             {VK_CATS.map((c) => <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)} className={clsx('h-9 shrink-0 rounded-full px-4 text-[14px] font-medium', cat === c ? 'bg-[#2a2a2e] text-white' : 'bg-[#141416] text-[#a1a1aa] ring-1 ring-white/10 hover:text-white sm:bg-transparent sm:ring-0')}>{c}</button>)}
           </div>
-          <Link href="/markets" className="ml-auto inline-flex h-11 items-center gap-1.5 rounded-full bg-[#141416] px-4 text-[14px] text-[#d4d4d8] ring-1 ring-white/10">All<I.ChevronDown className="size-4 -rotate-90" /></Link>
+          <Link href="/markets" className="ml-auto hidden h-11 items-center gap-1.5 rounded-full bg-[#141416] px-4 sm:inline-flex text-[14px] text-[#d4d4d8] ring-1 ring-white/10">All<I.ChevronDown className="size-4 -rotate-90" /></Link>
         </div>
-        <div className="-mx-4 mt-5 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+        <div className="-mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:hidden">
+          {rows ? rows.map((m) => <MarketTicket key={m.id} m={m} now={now} className="w-[86%] shrink-0 snap-center" />) : Array.from({ length: 2 }, (_, i) => <MarketTicketSkeleton key={i} className="w-[86%] shrink-0" />)}
+        </div>
+        {rows && rows.length > 0 ? <Link href="/markets" className="mt-4 flex h-[52px] items-center justify-between rounded-full bg-[#141416] pl-5 pr-1.5 text-[15px] font-medium text-white ring-1 ring-white/10 sm:hidden">See every market<span className="grid size-10 place-items-center rounded-full bg-white text-black"><I.ArrowRight className="size-4" glow={false} /></span></Link> : null}
+        <div className="mt-5 hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4">
           {rows ? rows.map((m) => (
             <Link key={m.id} href={`/markets/${m.slug}`} className="group w-[78%] shrink-0 snap-start sm:w-auto">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] ring-1 ring-white/10" style={{ background: art(m.category) }}>
+              <div className="on-art relative aspect-[16/10] overflow-hidden rounded-[14px] ring-1 ring-white/10" style={{ background: art(m.category) }}>
                 <div className="absolute inset-0 bg-[radial-gradient(transparent_40%,rgb(0_0_0/.45))]" />
                 <span className="absolute left-3 top-3 rounded-full bg-black/40 px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[.08em] text-white/85 backdrop-blur">{m.status === 'settled' ? 'Settled' : timeLeft(m.deadline, now)}</span>
                 <p className="absolute bottom-3 left-4 font-[family-name:var(--font-archivo)] text-[56px] font-extrabold leading-none text-white" style={{ fontVariationSettings: "'wdth' 110" }}>{m.status === 'settled' ? word(m.outcome) : `${chance(m)}%`}</p>
@@ -115,6 +136,7 @@ export function HowKinetics({ start }: { start: string }) {
           <ul className="space-y-0.5">{KSTEPS.map(({ k, t, I: Ic }) => <li key={k} className="flex h-10 items-center gap-3 rounded-lg px-3 text-[13.5px] text-[#b4b4bc]"><Ic className="size-4 text-[#8a8a94]" glow={false} />{t}</li>)}</ul>
         </aside>
         <div className="min-w-0 flex-1 p-5 sm:p-10">
+          <div className="-mx-5 -mt-5 mb-6 flex items-center gap-3 border-b border-white/[.07] px-5 py-3.5 sm:-mx-10 sm:-mt-10 sm:px-10 lg:hidden"><LogoMark className="size-8" /><div className="min-w-0 flex-1"><p className="font-mono text-[10px] uppercase tracking-[.1em] text-[#8a8a94]">Fair Call</p><p className="text-[13.5px] font-bold uppercase text-white">How it works</p></div><span className="rounded-[8px] bg-[#2a1a08] px-2.5 py-1.5 text-[12px] text-white ring-1 ring-[var(--kin)]/40">6 steps</span></div>
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.25fr_1fr] [&>*]:min-w-0">
             <div>
               <p className="font-mono text-[12px] uppercase tracking-[.12em] text-[var(--kin)]">{"// 3 steps · 0 fees"}</p>
@@ -206,11 +228,12 @@ function ParticleGlobe() {
     let t = 0, raf = 0;
     const draw = () => {
       const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (c.width !== w * d) { c.width = w * d; c.height = h * d; }
+      const lt = document.documentElement.dataset.theme === 'light';
       g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); const R = Math.min(w, h) * .42, cx = w / 2, cy = h / 2;
       const a = t * .0025, ca = Math.cos(a), sa = Math.sin(a), tl = .35, ct = Math.cos(tl), st = Math.sin(tl);
       for (const p of pts) { const x = p[0] * ca + p[2] * sa, z0 = -p[0] * sa + p[2] * ca; const y = p[1] * ct - z0 * st, z = p[1] * st + z0 * ct; const k = (z + 1.3) / 2.3;
-        g.fillStyle = `rgba(${255},${Math.round(150 + 80 * (1 - k))},${Math.round(30 * k)},${.15 + .75 * k * k})`; g.fillRect(cx + x * R, cy + y * R, 1.4, 1.4); }
-      for (const [x, y] of bars) { g.fillStyle = y < -.38 && x > 0 ? 'rgba(74,222,128,.95)' : 'rgba(255,214,140,.75)'; g.fillRect(cx + x * R * .9, cy + y * R * .9, 1.3, 1.3); }
+        g.fillStyle = lt ? `rgba(${Math.round(150 + 60 * k)},${Math.round(60 + 40 * (1 - k))},${Math.round(10 * k)},${.25 + .7 * k * k})` : `rgba(${255},${Math.round(150 + 80 * (1 - k))},${Math.round(30 * k)},${.15 + .75 * k * k})`; g.fillRect(cx + x * R, cy + y * R, 1.4, 1.4); }
+      for (const [x, y] of bars) { g.fillStyle = y < -.38 && x > 0 ? (lt ? 'rgba(22,163,74,.95)' : 'rgba(74,222,128,.95)') : (lt ? 'rgba(60,40,20,.7)' : 'rgba(255,214,140,.75)'); g.fillRect(cx + x * R * .9, cy + y * R * .9, 1.3, 1.3); }
       t++; if (!reduce) raf = requestAnimationFrame(draw);
     };
     draw(); return () => cancelAnimationFrame(raf);
@@ -308,9 +331,21 @@ export function FaqThink() {
           {stats.map(([n, l], i) => <div key={l} className={clsx('p-4 sm:p-5', 'border-white/10', i % 2 && 'border-l', i >= 2 && 'border-t', 'sm:border-l sm:[&:nth-child(3n+1)]:border-l-0 lg:border-t-0 lg:[&:nth-child(3n+1)]:border-l lg:first:border-l-0')}><p className="font-mono text-[34px] leading-none text-[#ece6df]">{n}</p><p className="mt-2 font-mono text-[10px] tracking-[.12em] text-[#9b918b]">{l}</p></div>)}
         </div>
         <p className="mt-4 text-[13.5px] text-[#9b918b]">Counted live from the database, not projections. Open <code className="font-mono text-[#ece6df]">/proof</code> and it shows the same numbers.</p>
-        <h2 id="tk-h" className="mt-20 text-[clamp(34px,4.6vw,52px)] font-medium leading-[1.05] tracking-[-0.03em]">Questions, with the<br />answers attached.</h2>
+        <h2 id="tk-h" className="mt-14 text-[clamp(34px,4.6vw,52px)] sm:mt-20 font-medium leading-[1.05] tracking-[-0.03em]">Questions, with the<br />answers attached.</h2>
         <p className="mt-4 max-w-[540px] text-[16px] leading-[1.6] text-[#b5aca6]">A market nobody can check is a market nobody should trust. Here is what people ask first, and where to see it for yourself.</p>
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 space-y-2.5 sm:hidden">
+          {FAQ.map(({ q, a, k, I: Ic }, i) => (
+            <details key={q} className="tk-card group p-0 [&_summary::-webkit-details-marker]:hidden" open={i === 0}>
+              <summary className="flex cursor-pointer list-none items-center gap-3.5 p-4">
+                <span className="fci-tile !size-10 !rounded-[13px] [&>svg]:!size-[18px]"><Ic style={{ ['--icon-accent' as string]: '#f9a8c9' }} /></span>
+                <span className="min-w-0 flex-1 text-[16px] font-medium leading-snug">{q}</span>
+                <I.Plus className="size-5 shrink-0 text-[#b5aca6] transition-transform duration-300 group-open:rotate-45" glow={false} />
+              </summary>
+              <div className="px-4 pb-4 pl-[70px]"><p className="text-[14.5px] leading-[1.6] text-[#b5aca6]">{a}</p><p className="mt-3 font-mono text-[10.5px] tracking-[.08em] text-[#9b918b]">{k}</p></div>
+            </details>
+          ))}
+        </div>
+        <div className="mt-10 hidden grid-cols-1 gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3">
           {FAQ.map(({ q, a, k, I: Ic }, i) => (
             <motion.article key={q} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: .5, delay: (i % 3) * .06, ease }} className="tk-card flex flex-col p-6">
               <Ic className="size-[18px] text-[#e8dcd6]" style={{ ['--icon-accent' as string]: '#f9a8c9' }} />
@@ -329,7 +364,7 @@ export function FaqThink() {
 function MiniShot({ m, className }: { m?: Market; className?: string }) {
   return (
     <div className={clsx('w-[230px] overflow-hidden rounded-[10px] bg-[#0d0d0d] p-2 shadow-[0_30px_60px_-20px_#000] ring-1 ring-white/15', className)}>
-      <div className="relative h-[120px] rounded-[6px]" style={{ background: art(m?.category ?? 'Tech') }}><p className="absolute bottom-2 left-3 font-[family-name:var(--font-archivo)] text-[34px] font-extrabold text-white">{m ? `${chance(m)}%` : '62%'}</p></div>
+      <div className="on-art relative h-[120px] rounded-[6px]" style={{ background: art(m?.category ?? 'Tech') }}><p className="absolute bottom-2 left-3 font-[family-name:var(--font-archivo)] text-[34px] font-extrabold text-white">{m ? `${chance(m)}%` : '62%'}</p></div>
       <p className="mt-2 line-clamp-2 px-1 text-[12px] font-semibold text-white">{m?.question ?? 'Will it rain in Accra on Sunday?'}</p>
       <div className="mt-2 flex gap-1 px-1 pb-1"><span className="flex-1 rounded bg-[#4ade80] py-1 text-center text-[10px] font-bold text-black">Yes</span><span className="flex-1 rounded bg-white/10 py-1 text-center text-[10px] text-white">No</span></div>
     </div>
@@ -348,6 +383,10 @@ export function CtaWatermelon({ start }: { start: string }) {
         <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row"><Link href={start} className="inline-flex h-12 items-center justify-center gap-2 bg-[var(--wm)] px-6 font-mono text-[14px] font-semibold text-black">Start with $100 ↗</Link><Link href="/markets" className="inline-flex h-12 items-center justify-center border border-white/15 bg-[#0d0d0d] px-6 font-mono text-[14px] font-semibold">Browse markets</Link></div>
         <p className="mt-12 font-mono text-[11px] uppercase tracking-[.14em] text-[#71717a]">Live on Solana devnet</p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">{['0 fees', '3 referees', '100% receipts'].map((t) => <span key={t} className="border border-white/10 bg-[#171717] px-3 py-2 font-mono text-[11.5px] uppercase tracking-[.08em] text-[#d4d4d8]">{t}</span>)}</div>
+        <div className="relative mx-auto mt-10 h-[210px] max-w-[340px] sm:hidden" aria-hidden>
+          <MiniShot m={r[1]} className="absolute left-0 top-6 !w-[190px] rotate-[-9deg]" />
+          <MiniShot m={r[0]} className="absolute right-0 top-0 !w-[190px] rotate-[7deg]" />
+        </div>
         <MiniShot m={r[0]} className="absolute bottom-6 left-4 hidden rotate-[-14deg] sm:block" />
         <MiniShot m={r[1]} className="absolute bottom-[-30px] left-[22%] hidden rotate-[-6deg] lg:block" />
         <MiniShot m={r[2]} className="absolute bottom-10 right-4 hidden rotate-[12deg] sm:block" />
@@ -368,10 +407,10 @@ export function FooterGrainient() {
   return (
     <footer className="ref ref-dark r-grain bg-black pb-10 pt-16 text-white">
       <div className="mx-auto max-w-[1280px] px-3 sm:px-5">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
           {FCOL.map(({ t, d, href, bg, I: Ic }) => (
-            <Link key={t} href={href} className="group rounded-[18px] bg-[#141414] p-1.5 pb-5">
-              <div className="relative aspect-[16/9] overflow-hidden rounded-[14px] md:aspect-[1/1.05]" style={{ background: bg }}><span className="absolute left-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-black/35 px-2.5 text-[12px] text-white backdrop-blur"><Ic className="size-3.5" />Featured</span></div>
+            <Link key={t} href={href} className="group w-[80%] shrink-0 snap-center rounded-[18px] bg-[#141414] p-1.5 pb-5 md:w-auto">
+              <div className="on-art relative aspect-[16/9] overflow-hidden rounded-[14px] md:aspect-[1/1.05]" style={{ background: bg }}><span className="absolute left-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-black/35 px-2.5 text-[12px] text-white backdrop-blur"><Ic className="size-3.5" />Featured</span></div>
               <p className="mt-4 px-4 text-[17px] font-medium group-hover:underline">{t}</p><p className="mt-1 px-4 text-[13.5px] text-[#a1a1aa]">{d}</p>
             </Link>
           ))}

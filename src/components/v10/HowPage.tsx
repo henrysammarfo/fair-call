@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import clsx from 'clsx';
 import * as I from '@/components/icons';
 import { IconTile } from '@/components/icons';
-import { MarkTally } from '@/components/brand/Marks';
+import { LogoMark } from '@/components/Logo';
 import { useSession } from '@/lib/client/session';
 import { TideNav } from './TideNav';
 import { FooterGrainient, useLenis } from './Landing';
@@ -48,8 +48,8 @@ export function HowPage() {
           ))}
           <div className="relative">
             <div className="mx-auto mb-8 grid w-[150px] place-items-center">
-              <MarkTally className="relative z-10 size-16 drop-shadow-[0_10px_30px_rgb(74_222_128/.35)]" id="how-m" />
-              <span className="-mt-5 h-8 w-[150px] rounded-[50%] bg-[radial-gradient(closest-side,#3a3a40,#16161a)] shadow-[inset_0_2px_0_rgb(255_255_255/.12),0_14px_30px_-6px_#000]" />
+              <LogoMark className="relative z-10 size-16 drop-shadow-[0_10px_30px_rgb(74_222_128/.35)]" />
+              <span className="ap-pedestal -mt-5 h-8 w-[150px] rounded-[50%] bg-[radial-gradient(closest-side,#3a3a40,#16161a)] shadow-[inset_0_2px_0_rgb(255_255_255/.12),0_14px_30px_-6px_#000]" />
             </div>
             <h1 className="text-[clamp(44px,7.4vw,92px)] font-medium leading-[1] tracking-[-0.04em]">From question to<br />a verdict you can <span className="text-[#f1dcc4]">check.</span></h1>
             <p className="mx-auto mt-6 max-w-[520px] text-[17px] leading-[1.55] text-[#b4b4bc]">The rules lock before betting. Referees read the named pages and must quote them. Every result comes with a receipt.</p>

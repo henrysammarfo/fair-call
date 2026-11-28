@@ -11,6 +11,7 @@ import { Logo } from '@/components/Logo';
 import { Button, ErrorBox } from '@/components/ui';
 import { api } from '@/lib/client/api';
 import { useSession } from '@/lib/client/session';
+import { SideDrawer, MenuButton } from '@/components/v10/SideDrawer';
 
 export function LoginView() {
   const pollar = usePollar();
@@ -21,6 +22,7 @@ export function LoginView() {
   const [err, setErr] = useState('');
   const [finishing, setFinishing] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const [menu, setMenu] = useState(false);
   const wanted = useRef(false);
   const done = useRef(false);
 
@@ -50,7 +52,9 @@ export function LoginView() {
           {[['/markets', 'Markets'], ['/how-it-works', 'How it works'], ['/proof', 'Proof'], ['/about', 'About']].map(([h, l]) => <Link key={h} href={h} className="rounded-[9px] px-3 py-1.5 hover:bg-white hover:text-black">{l}</Link>)}
         </nav>
         <Link href="/markets" className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#18181b] px-3.5 text-[13.5px] font-medium text-white md:ml-0">Browse first<ArrowLeft className="size-3.5 rotate-[135deg]" glow={false} aria-hidden /></Link>
+        <MenuButton onClick={() => setMenu(true)} open={menu} className="md:hidden" />
       </header>
+      <SideDrawer open={menu} onClose={() => setMenu(false)} />
       <main className="p-3 sm:p-4">
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
           className="arc-card flex min-h-[calc(100dvh-96px)] flex-col items-center justify-center rounded-[24px] px-5 py-16 text-center ring-1 ring-black/[.05]">
