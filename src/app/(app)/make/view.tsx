@@ -23,7 +23,7 @@ const toLocalInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() *
 function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return <label className="block"><span className="mb-1.5 block text-[14px] font-semibold text-ink-2">{label}</span>{children}{hint ? <span className="mt-1 block text-[13px] text-muted">{hint}</span> : null}</label>;
 }
-const inputCls = 'w-full rounded-2xl border border-line bg-white px-4 py-3 text-[16px] leading-relaxed outline-none focus:border-accent/50';
+const inputCls = 'w-full rounded-2xl border border-line bg-raised px-4 py-3 text-[16px] leading-relaxed outline-none focus:border-accent/50';
 
 const LOCK_STEPS = ['Saving your rules', 'Writing their fingerprint to Solana', 'Opening the market with 200 practice dollars'];
 
@@ -67,13 +67,13 @@ export function MakeView() {
                   <VoiceButton onText={(t) => setText(t)} />
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {IDEAS.map((i) => <button key={i} onClick={() => setText(i)} className="press min-h-10 rounded-full bg-sky-50 px-3.5 py-2 text-left text-[14px] text-ink-2 hover:bg-[#edf2fb]">{i}</button>)}
+                  {IDEAS.map((i) => <button key={i} onClick={() => setText(i)} className="press min-h-10 rounded-full bg-sky-50 px-3.5 py-2 text-left text-[14px] text-ink-2">{i}</button>)}
                 </div>
                 <h2 className="mb-2 mt-6 text-[15px] font-semibold">When do we find out?</h2>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                   {WHEN.map((w) => (
                     <button key={w.id} onClick={() => setWhen(w.id)} aria-pressed={when === w.id}
-                      className={clsx('press h-12 rounded-2xl border text-[15px] font-medium', when === w.id ? 'border-accent/40 bg-accent-soft text-accent-ink' : 'border-line bg-white text-ink-2 hover:bg-sky-50', w.id === 'pick' && 'col-span-2 sm:col-span-1')}>{w.label}</button>
+                      className={clsx('press h-12 rounded-2xl border text-[15px] font-medium', when === w.id ? 'border-accent/40 bg-accent-soft text-accent-ink' : 'border-line bg-raised text-ink-2 hover:bg-sky-50', w.id === 'pick' && 'col-span-2 sm:col-span-1')}>{w.label}</button>
                   ))}
                 </div>
                 {when === 'pick' ? <input type="datetime-local" value={picked} min={toLocalInput(new Date(Date.now() + 11 * 60e3))} onChange={(e) => setPicked(e.target.value)} className={clsx(inputCls, 'mt-3 h-12')} aria-label="Deadline date and time" /> : null}
@@ -104,7 +104,7 @@ export function MakeView() {
                     {card.sources.map((s, i) => (
                       <div key={i} className="flex gap-2">
                         <input aria-label={`Source ${i + 1} address`} className={clsx(inputCls, 'h-12 py-0 text-[15px]')} value={s.url} onChange={(e) => upd({ sources: card.sources.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)) })} />
-                        <button onClick={() => upd({ sources: card.sources.filter((_, j) => j !== i) })} className="press grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-white text-muted hover:text-no" aria-label={`Remove source ${i + 1}`}><Trash2 className="size-5" /></button>
+                        <button onClick={() => upd({ sources: card.sources.filter((_, j) => j !== i) })} className="press grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-raised text-muted hover:text-no" aria-label={`Remove source ${i + 1}`}><Trash2 className="size-5" /></button>
                       </div>
                     ))}
                     {card.sources.length < 3 ? <button onClick={() => upd({ sources: [...card.sources, { name: '', url: 'https://' }] })} className="press inline-flex h-11 items-center gap-2 rounded-full px-3 text-[15px] font-semibold text-accent hover:bg-accent-soft"><Plus className="size-4" aria-hidden />Add a source</button> : null}
@@ -112,7 +112,7 @@ export function MakeView() {
                 </div>
                 <Field label="If it is unclear"><textarea rows={2} className={clsx(inputCls, 'resize-none')} value={card.unclear_rule} onChange={(e) => upd({ unclear_rule: e.target.value })} /></Field>
                 <Field label="Topic">
-                  <div className="flex flex-wrap gap-2">{CATS.map((c) => <button key={c} onClick={() => upd({ category: c })} aria-pressed={card.category === c} className={clsx('press h-10 rounded-full border px-4 text-[15px] font-medium', card.category === c ? 'border-accent/40 bg-accent-soft text-accent-ink' : 'border-line bg-white text-ink-2')}>{c}</button>)}</div>
+                  <div className="flex flex-wrap gap-2">{CATS.map((c) => <button key={c} onClick={() => upd({ category: c })} aria-pressed={card.category === c} className={clsx('press h-10 rounded-full border px-4 text-[15px] font-medium', card.category === c ? 'border-accent/40 bg-accent-soft text-accent-ink' : 'border-line bg-raised text-ink-2')}>{c}</button>)}</div>
                 </Field>
               </div>
               <div className="sticky bottom-24 mt-5 lg:bottom-6">

@@ -10,7 +10,7 @@ type Row = { slug: string; question: string; category: string; outcome: string |
 type Data = { rows: Row[]; more: boolean; page: number; stats: { markets: string; verdicts: string; locks: string } };
 
 const Receipt = ({ href, icon, label }: { href: string | null; icon: React.ReactNode; label: string }) => href ? (
-  <a href={href} target="_blank" rel="noreferrer noopener" className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-sky-50 px-3.5 text-[14px] font-medium text-ink-2 hover:bg-[#edf2fb]">{icon}{label}<ExternalLink className="size-3.5 text-faint" aria-hidden /></a>
+  <a href={href} target="_blank" rel="noreferrer noopener" className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-sky-50 px-3.5 text-[14px] font-medium text-ink-2">{icon}{label}<ExternalLink className="size-3.5 text-faint" aria-hidden /></a>
 ) : null;
 
 export default function Proof() {
@@ -29,7 +29,7 @@ export default function Proof() {
       </div>
       <div className="card mb-6 flex items-start gap-4 p-5">
         <ShieldCheck className="mt-0.5 size-6 shrink-0 text-accent" aria-hidden />
-        <p className="text-[15px] leading-relaxed text-ink-2">How the referee stays honest: the rules are fingerprinted on Solana before the first bet. Three separate AI referees read the source pages. A vote only counts if its quote really is on the page. Two of three must agree, or a person reviews it.</p>
+        <p className="text-[15px] leading-relaxed text-ink-2">How the referee stays honest: the rules are fingerprinted on Solana before the first bet. Three separate AI referees read the source pages. A vote only counts if its quote really is on the page. Two of three must agree. If they cannot, nobody wins and everyone gets their money back.</p>
       </div>
       {error && !data ? <ErrorBox message={error.message} onRetry={reload} /> : loading && !data ? (
         <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-36 w-full rounded-[24px]" />)}</div>

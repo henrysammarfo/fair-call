@@ -35,7 +35,7 @@ function Row({ p, now, onCollect, busy }: { p: Position; now: number; onCollect:
         <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-yes-soft p-3.5 sm:flex-row sm:items-center">
           <Trophy className="size-6 text-yes" aria-hidden />
           <p className="flex-1 text-[15px] font-medium text-yes">You won <span className="num">${money(won)}</span></p>
-          <Button size="sm" busy={busy} onClick={onCollect} className="!bg-yes !text-white">Collect</Button>
+          <Button size="sm" busy={busy} onClick={onCollect} className="!bg-yes !text-on-accent">Collect</Button>
         </div>
       ) : p.claimed ? <p className="mt-3"><Pill tone="yes">Collected ${money(p.claimed.amount)}</Pill></p> : lost ? <p className="mt-3 text-[14px] text-muted">Not this time. The answer went the other way.</p> : null}
     </li>
@@ -58,10 +58,10 @@ export default function Bets() {
   return (
     <NeedSignIn next="/bets" why="Sign in to see your bets on any device.">
       <PageTitle title="My bets" sub="Everything you have called, and what you can collect." />
-      <div role="tablist" className="mb-5 inline-flex gap-1 rounded-full bg-white/70 p-1">
+      <div role="tablist" className="mb-5 inline-flex gap-1 rounded-full bg-raised p-1">
         {(['active', 'done'] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={clsx('press h-10 rounded-full px-5 text-[15px] font-semibold', tab === t ? 'bg-ink text-white' : 'text-muted')}>
-            {t === 'active' ? 'Active' : 'Settled'}{t === 'done' && toCollect ? <span className="num ml-2 rounded-full bg-yes px-1.5 py-0.5 text-[12px] text-white">{toCollect}</span> : null}
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={clsx('press h-10 rounded-full px-5 text-[15px] font-semibold', tab === t ? 'bg-ink text-on-accent' : 'text-muted')}>
+            {t === 'active' ? 'Active' : 'Settled'}{t === 'done' && toCollect ? <span className="num ml-2 rounded-full bg-yes px-1.5 py-0.5 text-[12px] text-on-accent">{toCollect}</span> : null}
           </button>
         ))}
       </div>

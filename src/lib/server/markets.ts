@@ -59,7 +59,7 @@ export async function listMarkets(opts: { status?: string; category?: string; pa
   const w = where.join(' and ');
   const total = await one<{ n: string }>(`select count(*)::text n from markets where ${w}`, params);
   params.push(per, (page - 1) * per);
-  const rows = await q<Market>(`select * from markets where ${w} order by (status='open' and deadline > now()) desc, is_example desc, volume_micro desc, created_at desc limit $${params.length - 1} offset $${params.length}`, params);
+  const rows = await q<Market>(`select markets.*, (select coalesce(json_agg(s.p order by s.t), '[]'::json) from (select price_after_bps p, created_at t from trades where trades.market_id = markets.id order by created_at desc limit 30) s) spark from markets where ${w} order by (status='open' and deadline > now()) desc, is_example desc, volume_micro desc, created_at desc limit $${params.length - 1} offset $${params.length}`, params);
   return { rows, total: Number(total?.n ?? 0), page, per };
 }
 
@@ -163,20 +163,38 @@ export async function decide(slug: string) {
     const evidence = await gatherEvidence(m.question, m.sources, m.slug);
     const votes = await judge({ ...m, deadline: m.deadline }, evidence);
     const t = tally(votes);
+    if (!t.outcome && votes.filter((x) => (x as { error?: string }).error).length >= 2) throw new Error('The referees are busy right now. Try again in a minute.');
     const evHash = (await import('./crypto')).sha256(evidence.map((e) => e.hash).join(','));
     const memoSig = await chain.memo(`faircall:v1 verdict ${m.slug} ${t.outcome ?? 'review'} agree=${t.agree}/3 rules=${m.rule_hash} evidence=${evHash}`);
     let resolveSig: string | null = null;
     if (t.outcome && !st?.resolved) resolveSig = await chain.resolveOnChain(m.market_pda, t.outcome);
-    const summary = t.outcome ? `${t.agree} of 3 referees answered ${t.outcome === 'yes' ? 'Yes' : 'No'}, each with a quote checked against the page.` : 'The referees did not agree with checked quotes, so a person needs to review this one.';
+    const summary = t.outcome ? `${t.agree} of 3 referees answered ${t.outcome === 'yes' ? 'Yes' : 'No'}, each with a quote checked against the page.` : 'The referees did not agree with checked quotes, so nobody wins and everyone gets back what they put in.';
     const stored = evidence.map(({ text: _text, ...e }) => e);
     await q(`update verdicts set status = $2, outcome = $3, evidence = $4, votes = $5, summary = $6, memo_sig = $7, resolve_sig = $8, finished_at = now() where id = $1`,
       [v!.id, t.outcome ? 'decided' : 'review', t.outcome, JSON.stringify(stored), JSON.stringify(votes), summary, memoSig, resolveSig]);
     await q(`update markets set status = $2, outcome = $3 where id = $1`, [m.id, t.outcome ? 'settled' : 'review', t.outcome]);
+    if (!t.outcome) await refundAll(m.id).catch((e) => console.error('refund', e));
     broadcast(m.slug, { kind: 'verdict', outcome: t.outcome }).catch(() => {});
     return { status: t.outcome ? 'settled' as const : 'review' as const, outcome: t.outcome };
   } catch (e) {
     await q(`update verdicts set status = 'failed', summary = $2, finished_at = now() where id = $1`, [v!.id, String(e).slice(0, 300)]);
     await q(`update markets set status = 'open' where id = $1 and status = 'deciding'`, [m.id]);
     throw e;
+  }
+}
+
+/** When the referees cannot agree, nobody wins: every trader gets back what they put in, minus what they already took out. Paid by the treasury, recorded on chain. */
+export async function refundAll(marketId: string) {
+  const owed = await q<{ user_id: string; seat_pubkey: string; net: string }>(
+    `select t.user_id, u.seat_pubkey, (sum(case when t.action='buy' then t.amount_in else 0 end) - sum(case when t.action='sell' then t.amount_out else 0 end))::text net
+       from trades t join users u on u.id = t.user_id where t.market_id = $1
+        and not exists (select 1 from claims c where c.market_id = t.market_id and c.user_id = t.user_id)
+      group by t.user_id, u.seat_pubkey`, [marketId]);
+  for (const o of owed) {
+    const net = BigInt(o.net);
+    if (net <= 0n) continue;
+    const sig = await chain.mintPractice(new PublicKey(o.seat_pubkey), net);
+    await q('insert into claims (market_id, user_id, amount, sig) values ($1,$2,$3,$4) on conflict do nothing', [marketId, o.user_id, net.toString(), sig]);
+    await q('insert into money_moves(user_id, kind, amount, sig) values ($1,$2,$3,$4)', [o.user_id, 'refund', net.toString(), sig]);
   }
 }

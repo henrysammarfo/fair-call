@@ -54,7 +54,7 @@ export function LoginView() {
             ) : (
               <Button size="lg" full onClick={start} disabled={configBad || pollar.configStatus === 'loading'} busy={pollar.configStatus === 'loading'}>Continue with Google or email</Button>
             )}
-            <p className="mt-4 flex items-center justify-center gap-1.5 text-[13px] text-muted">Secure sign in by <span className="font-semibold text-[#5b3fd6]">Pollar</span></p>
+            <p className="mt-4 flex items-center justify-center gap-1.5 text-[13px] text-muted">Secure sign in by <span className="font-semibold text-[#a993ff]">Pollar</span></p>
           </div>
           {configBad ? <div className="mt-4"><ErrorBox message="Sign in is not reachable right now. Try again in a minute." onRetry={pollar.retryConfig} /></div> : null}
           {err ? <div className="mt-4"><ErrorBox message={err} onRetry={start} /></div> : null}
@@ -67,15 +67,15 @@ export function LoginView() {
         <p className="text-center text-[12px] text-muted">Play money on the Solana test network.</p>
       </div>
       <div className="relative hidden overflow-hidden lg:block">
-        <div className="absolute inset-4 overflow-hidden rounded-[32px] bg-gradient-to-br from-[#dfe9ff] via-[#eef3ff] to-white">
-          <div className="absolute -left-20 top-24 h-72 w-96 rounded-full bg-white blur-3xl" aria-hidden />
-          <div className="absolute bottom-10 right-0 h-64 w-80 rounded-full bg-[#cfe0ff] blur-3xl" aria-hidden />
+        <div className="absolute inset-4 overflow-hidden rounded-[32px] bg-card hairline">
+          <div className="absolute -left-20 top-24 h-72 w-96 rounded-full bg-raised blur-3xl" aria-hidden />
+          <div className="absolute bottom-10 right-0 h-64 w-80 rounded-full bg-accent/25 blur-3xl" aria-hidden />
           <div className="relative flex h-full items-center justify-center p-12">
             <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.6, ease: [0.23, 1, 0.32, 1] }} className="card w-full max-w-sm p-6 shadow-[var(--shadow-lift)]">
               <p className="text-[13px] font-semibold text-muted">Weather</p>
               <p className="mt-1 text-[19px] font-semibold leading-snug">Will it rain in Accra tomorrow?</p>
               <div className="mt-5 flex items-center gap-3"><span className="num text-[32px] font-semibold text-yes">64%</span><span className="text-[14px] text-muted">chance of Yes</span></div>
-              <div className="mt-2 h-2 rounded-full bg-[#edf1f7]"><div className="h-2 w-[64%] rounded-full bg-gradient-to-r from-[#34c38f] to-[#0f9d6b]" /></div>
+              <div className="mt-2 h-2 rounded-full bg-no/25"><div className="h-2 w-[64%] rounded-full bg-yes" /></div>
               <div className="mt-5 rounded-2xl bg-yes-soft p-3.5 text-[14px] text-yes"><b>Rules locked on Solana.</b> Three referees will check the weather service page.</div>
             </motion.div>
           </div>

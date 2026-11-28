@@ -10,7 +10,7 @@ export function VerdictView({ v, links }: { v: Verdict; links: { memo: string | 
   const [speaking, setSpeaking] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
   const yes = v.outcome === 'yes';
-  const headline = v.outcome ? `The answer is ${yes ? 'Yes' : 'No'}` : 'A person will review this one';
+  const headline = v.outcome ? `The answer is ${yes ? 'Yes' : 'No'}` : 'No clear answer, so everyone got their money back';
 
   async function listen() {
     const text = `${headline}. ${v.summary ?? ''}`;
@@ -29,10 +29,10 @@ export function VerdictView({ v, links }: { v: Verdict; links: { memo: string | 
 
   return (
     <section className="card overflow-hidden" aria-labelledby="verdict-h">
-      <div className={clsx('relative px-5 py-6 sm:px-6', v.outcome ? (yes ? 'bg-gradient-to-br from-[#e9f8f1] to-white' : 'bg-gradient-to-br from-[#fdeeed] to-white') : 'bg-gradient-to-br from-[#fff6e3] to-white')}>
+      <div className={clsx('relative px-5 py-6 sm:px-6', v.outcome ? (yes ? 'bg-gradient-to-br from-yes-soft to-transparent' : 'bg-gradient-to-br from-no-soft to-transparent') : 'bg-gradient-to-br from-warn-soft to-transparent')}>
         <div className="flex items-start gap-4">
           <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.4, duration: 0.6 }}
-            className={clsx('grid size-14 shrink-0 place-items-center rounded-2xl', v.outcome ? (yes ? 'bg-yes text-white' : 'bg-no text-white') : 'bg-warn text-white')}>
+            className={clsx('grid size-14 shrink-0 place-items-center rounded-2xl', v.outcome ? (yes ? 'bg-yes text-on-accent' : 'bg-no text-on-accent') : 'bg-warn text-on-accent')}>
             {v.outcome ? (yes ? <CheckCircle2 className="size-8" /> : <XCircle className="size-8" />) : <Scale className="size-7" />}
           </motion.div>
           <div className="min-w-0 flex-1">
@@ -42,11 +42,11 @@ export function VerdictView({ v, links }: { v: Verdict; links: { memo: string | 
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button onClick={listen} disabled={speaking} className="press inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold shadow-[var(--shadow-soft)] disabled:opacity-60">
+          <button onClick={listen} disabled={speaking} className="press inline-flex h-11 items-center gap-2 rounded-full bg-raised px-4 text-[14px] font-semibold shadow-[var(--shadow-soft)] disabled:opacity-60">
             <Volume2 className="size-4" aria-hidden />{speaking ? 'Reading it out' : 'Listen'}
           </button>
-          {links.memo ? <a href={links.memo} target="_blank" rel="noreferrer noopener" className="press inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold shadow-[var(--shadow-soft)]">Verdict on Solana<ExternalLink className="size-4" aria-hidden /></a> : null}
-          {links.resolve ? <a href={links.resolve} target="_blank" rel="noreferrer noopener" className="press inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold shadow-[var(--shadow-soft)]">Market closed on Solana<ExternalLink className="size-4" aria-hidden /></a> : null}
+          {links.memo ? <a href={links.memo} target="_blank" rel="noreferrer noopener" className="press inline-flex h-11 items-center gap-2 rounded-full bg-raised px-4 text-[14px] font-semibold shadow-[var(--shadow-soft)]">Verdict on Solana<ExternalLink className="size-4" aria-hidden /></a> : null}
+          {links.resolve ? <a href={links.resolve} target="_blank" rel="noreferrer noopener" className="press inline-flex h-11 items-center gap-2 rounded-full bg-raised px-4 text-[14px] font-semibold shadow-[var(--shadow-soft)]">Market closed on Solana<ExternalLink className="size-4" aria-hidden /></a> : null}
         </div>
       </div>
 
@@ -80,7 +80,7 @@ export function VerdictView({ v, links }: { v: Verdict; links: { memo: string | 
             <ol className="space-y-2">
               {v.evidence.map((e) => (
                 <li key={e.n} className="flex items-start gap-3 rounded-2xl bg-sky-50 p-3.5">
-                  <span className="num grid size-7 shrink-0 place-items-center rounded-full bg-white text-[13px] font-semibold">{e.n}</span>
+                  <span className="num grid size-7 shrink-0 place-items-center rounded-full bg-raised text-[13px] font-semibold">{e.n}</span>
                   <div className="min-w-0 flex-1">
                     <a href={e.url} target="_blank" rel="noreferrer noopener" className="block truncate text-[15px] font-medium hover:text-accent">{e.title || e.url}</a>
                     <p className="break-anywhere text-[12px] text-muted">Page fingerprint <span className="font-mono">{e.hash.slice(0, 12)}</span></p>

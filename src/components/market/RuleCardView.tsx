@@ -22,7 +22,7 @@ export function RuleCardView({ r, lockLink }: { r: R; lockLink?: string | null }
       <ul className="space-y-2">
         {r.sources.map((s) => (
           <li key={s.url}>
-            <a href={s.url} target="_blank" rel="noreferrer noopener" className="press flex min-h-12 items-center gap-3 rounded-2xl bg-sky-50 px-3.5 py-2.5 hover:bg-[#edf2fb]">
+            <a href={s.url} target="_blank" rel="noreferrer noopener" className="press flex min-h-12 items-center gap-3 rounded-2xl bg-sky-50 px-3.5 py-2.5">
               <Globe className="size-5 shrink-0 text-accent" aria-hidden />
               <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-medium">{s.name || host(s.url)}</span><span className="block truncate text-[13px] text-muted">{host(s.url)}</span></span>
               <ExternalLink className="size-4 shrink-0 text-faint" aria-hidden />

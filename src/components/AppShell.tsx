@@ -6,6 +6,9 @@ import { motion } from 'motion/react';
 import { LayoutGrid, PlusCircle, Ticket, ShieldCheck, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Logo } from './Logo';
+import { Ticker } from './Ticker';
+import { ThemeToggle } from './ThemeToggle';
+import { Avatar } from './Brand';
 import { useSession } from '@/lib/client/session';
 import { money } from '@/lib/client/api';
 
@@ -19,15 +22,14 @@ export const TABS = [
 
 const isActive = (path: string, href: string) => path === href || path.startsWith(href + '/');
 
-function BalanceChip() {
+function Account() {
   const { me, loading } = useSession();
-  if (loading && !me) return <span className="skeleton h-9 w-24 rounded-full" aria-hidden />;
-  if (!me) return <Link href="/login" className="press inline-flex h-10 items-center rounded-full bg-ink px-4 text-[15px] font-semibold text-white">Sign in</Link>;
+  if (loading && !me) return <span className="skeleton h-10 w-28 rounded-full" aria-hidden />;
+  if (!me) return <Link href="/login" className="press inline-flex h-10 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-page">Sign in</Link>;
   return (
-    <Link href="/me" className="press inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white/80 pl-2 pr-3.5 text-[15px] font-semibold">
-      <span className="grid size-6 place-items-center rounded-full bg-yes-soft text-[12px] text-yes" aria-hidden>$</span>
-      <span className="num">{money(me.balance)}</span>
-      <span className="sr-only">practice dollars</span>
+    <Link href="/me" className="press inline-flex h-10 items-center gap-2.5 rounded-full bg-raised pl-3.5 pr-1.5 text-[14px] font-semibold hairline hover:bg-well">
+      <span className="flex flex-col items-end leading-none"><span className="num">${money(me.balance)}</span><span className="mt-0.5 text-[10.5px] font-medium text-muted">practice</span></span>
+      <Avatar name={me.user.name || me.user.email || 'You'} size={28} className="!ring-0" />
     </Link>
   );
 }
@@ -35,41 +37,28 @@ function BalanceChip() {
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[1280px]">
-      {/* Desktop and tablet side rail */}
-      <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col px-5 py-6 lg:flex">
-        <Link href="/" className="mb-8 px-2" aria-label="Fair Call home"><Logo /></Link>
-        <nav aria-label="Main" className="flex flex-col gap-1">
-          {TABS.map(({ href, label, icon: Icon }) => {
-            const on = isActive(path, href);
-            return (
-              <Link key={href} href={href} aria-current={on ? 'page' : undefined}
-                className={clsx('press relative flex h-12 items-center gap-3 rounded-2xl px-3.5 text-[16px] font-medium', on ? 'text-ink' : 'text-muted hover:bg-white/60 hover:text-ink')}>
-                {on ? <motion.span layoutId="rail" className="absolute inset-0 rounded-2xl bg-white shadow-[var(--shadow-soft)]" transition={{ type: 'spring', bounce: 0.15, duration: 0.45 }} /> : null}
-                <Icon className={clsx('relative size-[22px]', on && 'text-accent')} strokeWidth={on ? 2.2 : 1.8} aria-hidden />
-                <span className="relative">{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="mt-auto rounded-2xl bg-white/60 p-4 text-[13px] leading-relaxed text-muted">
-          Play money on the Solana test network. Nothing here is real money.
+    <div className="min-h-dvh">
+      <header className="glass sticky top-0 z-40 border-b border-line">
+        <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-6 px-4 sm:px-6 lg:px-8">
+          <Link href="/" aria-label="Fair Call home" className="shrink-0"><Logo /></Link>
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+            {TABS.slice(0, 4).map(({ href, label }) => {
+              const on = isActive(path, href);
+              return (
+                <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={clsx('press relative h-10 rounded-full px-4 text-[14.5px] font-medium leading-10', on ? 'text-ink' : 'text-muted hover:text-ink')}>
+                  {on ? <motion.span layoutId="topnav" className="absolute inset-0 rounded-full bg-raised hairline" transition={{ type: 'spring', bounce: 0.15, duration: 0.45 }} /> : null}
+                  <span className="relative">{label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="ml-auto flex items-center gap-2"><ThemeToggle /><Account /></div>
         </div>
-      </aside>
+        <div className="hidden sm:block"><Ticker /></div>
+      </header>
+      <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">{children}</main>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass sticky top-0 z-40 border-b border-line/70 lg:border-none lg:bg-transparent lg:backdrop-blur-none">
-          <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:h-20 lg:px-8">
-            <Link href="/" className="lg:hidden" aria-label="Fair Call home"><Logo /></Link>
-            <span className="hidden lg:block" />
-            <BalanceChip />
-          </div>
-        </header>
-        <main id="main" className="flex-1 px-4 pb-32 pt-4 sm:px-6 lg:px-8 lg:pb-16 lg:pt-2">{children}</main>
-      </div>
-
-      {/* Phone tab bar */}
-      <nav aria-label="Main" className="glass safe-bottom fixed inset-x-0 bottom-0 z-50 h-[calc(max(env(safe-area-inset-bottom),10px)+59px)] border-t border-line/70 lg:hidden">
+      <nav aria-label="Main" className="glass-solid safe-bottom fixed inset-x-0 bottom-0 z-50 h-[calc(max(env(safe-area-inset-bottom),10px)+59px)] border-t border-line lg:hidden">
         <ul className="mx-auto grid max-w-lg grid-cols-5 px-2 pt-1.5">
           {TABS.map(({ href, label, icon: Icon }) => {
             const on = isActive(path, href);
@@ -77,8 +66,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               <li key={href}>
                 <Link href={href} aria-current={on ? 'page' : undefined} className="press relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl">
                   {on ? <motion.span layoutId="tab" className="absolute inset-x-2 inset-y-0.5 rounded-2xl bg-accent-soft" transition={{ type: 'spring', bounce: 0.2, duration: 0.45 }} /> : null}
-                  <Icon className={clsx('relative size-[22px]', on ? 'text-accent' : 'text-faint')} strokeWidth={on ? 2.2 : 1.8} aria-hidden />
-                  <span className={clsx('relative text-[11.5px] font-semibold leading-none', on ? 'text-accent-ink' : 'text-muted')}>{label}</span>
+                  <Icon className={clsx('relative size-[21px]', on ? 'text-accent' : 'text-faint')} strokeWidth={on ? 2.2 : 1.8} aria-hidden />
+                  <span className={clsx('relative text-[11px] font-semibold leading-none', on ? 'text-accent-ink' : 'text-muted')}>{label}</span>
                 </Link>
               </li>
             );
@@ -91,10 +80,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 export function PageTitle({ title, sub, right }: { title: string; sub?: string; right?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 lg:mb-7">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-8">
       <div className="min-w-0">
-        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] sm:text-[34px]">{title}</h1>
-        {sub ? <p className="mt-1 text-[15px] text-muted sm:text-[16px]">{sub}</p> : null}
+        <h1 className="display text-[30px] font-semibold leading-[1.05] sm:text-[40px]">{title}</h1>
+        {sub ? <p className="mt-2 text-[15px] text-muted sm:text-[16px]">{sub}</p> : null}
       </div>
       {right}
     </div>

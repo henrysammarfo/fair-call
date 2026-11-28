@@ -13,7 +13,7 @@ async function groqOnce(model: string, system: string, user: string, maxTokens: 
     method: 'POST',
     headers: { Authorization: `Bearer ${env.groqKey}`, 'content-type': 'application/json' },
     body: JSON.stringify({
-      model, temperature: 0, max_tokens: maxTokens + 1500, ...extra, ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
+      model, temperature: 0, max_tokens: maxTokens + 900, ...extra, ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
       messages: [{ role: 'system', content: system + '\nReply with one JSON object only.' }, { role: 'user', content: user }],
     }),
     signal: AbortSignal.timeout(45_000),
@@ -72,7 +72,7 @@ Rules for good rules:
 1. Judge what actually happened by the deadline, as reported after the fact. Never use forecasts or predictions as the answer, unless the question is itself about a forecast.
 2. Replace every vague word (a lot, big, soon, many, popular, good, crash, moon, etc.) with a number or a fact a web page can show, and list each one in flags.
 3. Pick sources that publish the final result: official sites, results pages, records, data pages. Prefer pages whose address will not change.
-4. unclear_rule must say: if the sources disagree, are missing, or do not show the answer, a person reviews it and nobody is paid until then.`;
+4. unclear_rule must say: if the sources disagree, are missing, or do not show the answer, nobody wins and everyone gets back what they put in.`;
 
 export async function draftRuleCard(input: string, deadlineIso: string): Promise<RuleCard> {
   const ask = (id: string) => groqJSON<RuleCard>(id, RULE_SYSTEM,
@@ -83,7 +83,7 @@ export async function draftRuleCard(input: string, deadlineIso: string): Promise
   const clean = (s: unknown, n = 400) => String(s ?? '').replace(/\s*[\u2013\u2014]\s*/g, ', ').slice(0, n).trim();
   return {
     question: clean(card.question, 200),
-    yes_means: clean(card.yes_means), no_means: clean(card.no_means), unclear_rule: clean(card.unclear_rule) || 'If the sources disagree, are missing, or do not show the answer, a person reviews it and nobody is paid until then.',
+    yes_means: clean(card.yes_means), no_means: clean(card.no_means), unclear_rule: clean(card.unclear_rule) || 'If the sources disagree, are missing, or do not show the answer, nobody wins and everyone gets back what they put in.',
     category: ['Money', 'Tech', 'Sport', 'World', 'Weather', 'Culture'].includes(card.category) ? card.category : 'World',
     sources: (Array.isArray(card.sources) ? card.sources : []).filter((s) => /^https:\/\/[^\s]+$/.test(s?.url ?? '')).slice(0, 3)
       .map((s) => ({ name: clean(s.name, 80), url: s.url.slice(0, 300) })),

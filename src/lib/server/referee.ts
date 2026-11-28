@@ -19,6 +19,18 @@ async function firecrawl(path: string, body: unknown) {
 
 const norm = (s: string) => s.toLowerCase().replace(/[*_`#>\[\]()|]/g, ' ').replace(/\s+/g, ' ').trim();
 
+/** Keeps the parts of a page that talk about the question, so the referees get a short, relevant read (free AI tiers have small limits). */
+function focus(md: string, question: string, budget = 2200) {
+  const words = new Set(question.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !['will', 'the', 'and', 'for', 'than', 'with', 'above', 'below', 'before', 'after', 'dollars', 'deadline'].includes(w)));
+  const chunks = md.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\(https?:[^)]+\)/g, '').split(/\n+/).map((c) => c.trim()).filter((c) => c.length > 3);
+  const scored = chunks.map((c, i) => { const lc = c.toLowerCase(); let sc = 0; for (const w of words) if (lc.includes(w)) sc += 2; if (/\d/.test(c)) sc += 1; if (/[$€£]\s?[\d,]+|\d+(\.\d+)?\s?%/.test(c)) sc += 2; if (i < 25) sc += 1; return { c: c.slice(0, 400), i, sc }; });
+  const top = scored.filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc);
+  const keep: typeof scored = []; let used = 0;
+  for (const x of top) { if (used + x.c.length > budget) continue; keep.push(x); used += x.c.length; }
+  if (!keep.length) return md.slice(0, budget);
+  return keep.sort((a, b) => a.i - b.i).map((x) => x.c).join('\n');
+}
+
 export async function gatherEvidence(question: string, sources: { url: string; name: string }[], slug = 'misc'): Promise<Evidence[]> {
   if (!env.firecrawlKey) throw new Error('web reader key missing');
   const pages: { url: string; title: string; markdown: string }[] = [];
@@ -37,10 +49,10 @@ export async function gatherEvidence(question: string, sources: { url: string; n
   })();
   await Promise.all([...scrapes, search]);
   const seen = new Set<string>();
-  const uniq = pages.filter((p) => (seen.has(p.url) ? false : (seen.add(p.url), true))).slice(0, 5);
+  const uniq = pages.filter((p) => (seen.has(p.url) ? false : (seen.add(p.url), true))).slice(0, 4);
   const now = new Date().toISOString();
   return Promise.all(uniq.map(async (p, i) => {
-    const text = p.markdown.slice(0, 7000);
+    const text = focus(p.markdown, question);
     const hash = sha256(p.markdown);
     const [flagged, snapshot] = await Promise.all([looksLikeInjection(text), saveSnapshot(slug, hash, p.url, p.markdown)]);
     return { n: i + 1, url: p.url, title: p.title.slice(0, 140), hash, fetched_at: now, excerpt: text.slice(0, 280), flagged, snapshot, text };
@@ -59,7 +71,7 @@ export async function judge(rules: { question: string; yes_means: string; no_mea
   const user = `LOCKED RULES\nQuestion: ${rules.question}\nYes means: ${rules.yes_means}\nNo means: ${rules.no_means}\nIf unclear: ${rules.unclear_rule}\nDeadline: ${rules.deadline}\nToday: ${new Date().toISOString()}\n\nPAGES\n${pagesText || '(no pages could be read)'}`;
   return Promise.all(MODELS.map(async (m) => {
     try {
-      const r = await groqJSON<{ answer: string; reason: string; quotes: { n: number; text: string }[] }>(m.id, JUDGE_SYSTEM, user, 1500);
+      const r = await groqJSON<{ answer: string; reason: string; quotes: { n: number; text: string }[] }>(m.id, JUDGE_SYSTEM, user, 600);
       const answer = (['yes', 'no', 'unclear'].includes(r.answer) ? r.answer : 'unclear') as Vote['answer'];
       const quotes = (Array.isArray(r.quotes) ? r.quotes : []).slice(0, 3).map((qq) => {
         const page = usable.find((e) => e.n === Number(qq.n));

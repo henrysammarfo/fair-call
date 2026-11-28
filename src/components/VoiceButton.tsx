@@ -32,7 +32,7 @@ export function VoiceButton({ onText }: { onText: (t: string) => void }) {
   return (
     <button type="button" onClick={() => (state === 'rec' ? rec.current?.stop() : state === 'idle' ? start() : null)}
       aria-label={state === 'rec' ? 'Stop recording' : 'Say your question'} aria-pressed={state === 'rec'}
-      className={clsx('press relative grid size-12 shrink-0 place-items-center rounded-full', state === 'rec' ? 'bg-no text-white' : 'bg-accent-soft text-accent hover:bg-[#dfe8ff]')}>
+      className={clsx('press relative grid size-12 shrink-0 place-items-center rounded-full', state === 'rec' ? 'bg-no text-on-accent' : 'bg-accent-soft text-accent')}>
       {state === 'rec' ? <><span className="absolute inset-0 animate-ping rounded-full bg-no/30 motion-reduce:hidden" /><Square className="relative size-4" fill="currentColor" /></> : state === 'busy' ? <Loader2 className="size-5 animate-spin" /> : <Mic className="size-5" />}
     </button>
   );

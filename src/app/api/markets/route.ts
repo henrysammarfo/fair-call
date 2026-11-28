@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     if (card.yes_means.length < 5 || card.no_means.length < 5) return fail('Say what Yes means and what No means.');
     if (!card.sources.length) return fail('Add at least one source web page that will show the answer.');
     if (Number.isNaN(deadline.getTime()) || deadline.getTime() < Date.now() + (MIN_SECONDS - 30) * 1000) return fail('The deadline must be at least 10 minutes away.');
-    const made = await createMarket(user.id, { ...card, unclear_rule: card.unclear_rule || 'If the sources disagree or say nothing, a person reviews it.', deadline });
+    const made = await createMarket(user.id, { ...card, unclear_rule: card.unclear_rule || 'If the sources disagree or say nothing, nobody wins and everyone gets back what they put in.', deadline });
     return ok(made, 201);
   }, { write: true });
 }
