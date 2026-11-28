@@ -54,8 +54,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
           <div className="ml-auto flex items-center gap-2"><ThemeToggle /><Account /></div>
         </div>
-        <div className="hidden sm:block"><Ticker /></div>
       </header>
+      <div className="hidden sm:block"><Ticker /></div>
       <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">{children}</main>
 
       <nav aria-label="Main" className="glass-solid safe-bottom fixed inset-x-0 bottom-0 z-50 h-[calc(max(env(safe-area-inset-bottom),10px)+59px)] border-t border-line lg:hidden">
@@ -82,7 +82,7 @@ export function PageTitle({ title, sub, right }: { title: string; sub?: string; 
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-8">
       <div className="min-w-0">
-        <h1 className="display text-[30px] font-semibold leading-[1.05] sm:text-[40px]">{title}</h1>
+        <h1 className="display text-[32px] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-[44px]">{title}</h1>
         {sub ? <p className="mt-2 text-[15px] text-muted sm:text-[16px]">{sub}</p> : null}
       </div>
       {right}

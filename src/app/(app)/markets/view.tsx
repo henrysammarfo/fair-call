@@ -5,12 +5,13 @@ import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { Search, ChevronLeft, ChevronRight, CloudSun } from 'lucide-react';
 import { PageTitle } from '@/components/AppShell';
+import { Segmented } from '@/components/motion';
 import { MarketCard, MarketCardSkeleton } from '@/components/MarketCard';
 import { Empty, ErrorBox, LinkButton, useNow } from '@/components/ui';
 import { useApi } from '@/lib/client/api';
 import { CATEGORIES, type MarketList } from '@/lib/client/types';
 
-const VIEWS = [{ id: 'open', label: 'Open' }, { id: 'closing', label: 'Waiting for verdict' }, { id: 'settled', label: 'Settled' }];
+const VIEWS = [{ value: 'open', label: 'Open' }, { value: 'closing', label: 'Deciding' }, { value: 'settled', label: 'Settled' }] as const;
 
 export function MarketsView() {
   const sp = useSearchParams(); const router = useRouter(); const path = usePathname();
@@ -33,25 +34,22 @@ export function MarketsView() {
   return (
     <div>
       <PageTitle title="Markets" sub="Questions people are betting on, with rules locked before anyone bets." right={<span className="hidden sm:block"><LinkButton href="/make" size="sm" variant="dark">Ask a question</LinkButton></span>} />
-      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div role="tablist" aria-label="Show" className="flex w-full gap-1 overflow-x-auto rounded-full bg-raised p-1 lg:w-auto">
-          {VIEWS.map((v) => (
-            <button key={v.id} role="tab" aria-selected={status === v.id} onClick={() => set({ status: v.id === 'open' ? null : v.id })}
-              className={clsx('press h-10 flex-1 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold lg:flex-none', status === v.id ? 'bg-ink text-on-accent' : 'text-muted hover:text-ink')}>{v.label}</button>
+      <div className="glass sticky top-16 z-30 -mx-4 mb-6 space-y-3 px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Segmented id="mstatus" value={status as 'open' | 'closing' | 'settled'} onChange={(v) => set({ status: v === 'open' ? null : v })} options={[...VIEWS]} className="self-start" />
+          <label className="relative flex-1 sm:ml-auto sm:max-w-sm">
+            <span className="sr-only">Search questions</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-faint" aria-hidden />
+            <input value={qText} onChange={(e) => setQText(e.target.value)} placeholder="Search questions"
+              className="h-11 w-full rounded-full bg-raised pl-10 pr-4 text-[16px] shadow-[var(--shadow-soft)] outline-none placeholder:text-faint focus-visible:shadow-[inset_0_0_0_1px_var(--c-accent)]" />
+          </label>
+        </div>
+        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Topics">
+          {CATEGORIES.map((c) => (
+            <button key={c} onClick={() => set({ category: c === 'All' ? null : c })} aria-pressed={category === c}
+              className={clsx('press h-9 shrink-0 rounded-full px-3.5 text-[14px] font-medium transition-colors', category === c ? 'bg-ink text-page' : 'bg-raised text-ink-2 hover:text-ink')}>{c}</button>
           ))}
         </div>
-        <label className="relative flex-1 lg:max-w-sm lg:ml-auto">
-          <span className="sr-only">Search questions</span>
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-faint" aria-hidden />
-          <input value={qText} onChange={(e) => setQText(e.target.value)} placeholder="Search questions"
-            className="h-12 w-full rounded-full border border-line bg-raised pl-12 pr-4 text-[16px] outline-none placeholder:text-faint focus:border-accent/50" />
-        </label>
-      </div>
-      <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Topics">
-        {CATEGORIES.map((c) => (
-          <button key={c} onClick={() => set({ category: c === 'All' ? null : c })} aria-pressed={category === c}
-            className={clsx('press h-10 shrink-0 rounded-full border px-4 text-[15px] font-medium', category === c ? 'border-accent/30 bg-accent-soft text-accent-ink' : 'border-line bg-raised text-ink-2 hover:bg-well')}>{c}</button>
-        ))}
       </div>
 
       {error && !data ? <ErrorBox message={error.message} onRetry={reload} /> : null}

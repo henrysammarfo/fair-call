@@ -97,8 +97,8 @@ body {
 .lift { transition: transform 280ms var(--ease-out), box-shadow 280ms var(--ease-out); }
 @media (hover: hover) { .lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); } }
 
-.skeleton { background: linear-gradient(90deg, var(--c-well) 0%, var(--c-raised) 40%, var(--c-well) 80%); background-size: 200% 100%; animation: shimmer 2s linear infinite; border-radius: 12px; }
-@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.skeleton { background: linear-gradient(90deg, var(--c-raised) 0 40%, var(--c-surface-3) 50%, var(--c-raised) 60% 100%) 0 0 / 300% 100%; border-radius: 10px; animation: shimmer 1.6s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 }
 
@@ -152,3 +152,7 @@ body {
   .beam::before, .prism::before, .trace-bar { animation: none; }
   .scan { animation: none; clip-path: none; } .scan::after { display: none; }
 }
+
+.spotlight { position: relative; isolation: isolate; overflow: hidden; }
+.spotlight::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 300ms var(--ease-out); background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--c-accent) 14%, transparent), transparent 60%); }
+@media (hover: hover) { .spotlight:hover::after { opacity: 1; } }

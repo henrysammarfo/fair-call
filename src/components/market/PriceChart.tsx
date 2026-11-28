@@ -42,6 +42,7 @@ export function PriceChart({ history, createdAt, current }: { history: { t: stri
   const candles = buildCandles(pts.map((q, i) => ({ t: i, p: q.p })), Math.min(28, Math.max(8, pts.length)));
   const cw = (W - PADR) / Math.max(1, candles.length);
   const grid = [0.25, 0.5, 0.75].map((f) => lo + (hi - lo) * f);
+  const lead = current >= 5000 ? 'var(--c-yes)' : 'var(--c-no)';
   const hi_ = hover !== null ? Math.max(0, Math.min(pts.length - 1, hover)) : null;
   const hp = hi_ !== null ? pts[hi_] : null;
 
@@ -53,7 +54,7 @@ export function PriceChart({ history, createdAt, current }: { history: { t: stri
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="num text-[13px] text-muted">{hp ? <>{dateTime(new Date(hp.t).toISOString())} · <span className="font-semibold text-ink">{Math.round(hp.p / 100)}% Yes</span></> : 'Chance of Yes, bet by bet'}</p>
+        <p className="num font-mono text-[12px] text-muted">{hp ? <span className="rounded-full bg-well px-2 py-1">{dateTime(new Date(hp.t).toISOString())} · <span className="font-semibold text-ink">{Math.round(hp.p / 100)}% Yes</span></span> : 'Chance of Yes, bet by bet'}</p>
         <div role="tablist" aria-label="Chart style" className="flex rounded-full bg-well p-0.5 hairline">
           {(['line', 'candles'] as const).map((k) => (
             <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)} className={clsx('press h-8 rounded-full px-3 text-[12.5px] font-semibold', mode === k ? 'bg-raised text-ink shadow-[var(--shadow-soft)]' : 'text-muted')}>{k === 'line' ? 'Line' : 'Candles'}</button>
@@ -62,16 +63,12 @@ export function PriceChart({ history, createdAt, current }: { history: { t: stri
       </div>
       <div className="relative">
       <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="h-[200px] w-full touch-none sm:h-[260px]" preserveAspectRatio="none" onPointerMove={move} onPointerLeave={() => setHover(null)} role="img" aria-label="Chart of the chance of Yes over time">
-        <defs><linearGradient id="pc-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--c-accent)" stopOpacity=".28" /><stop offset="100%" stopColor="var(--c-accent)" stopOpacity="0" /></linearGradient></defs>
-        {grid.map((g) => (
-          <g key={g}>
-            <line x1="0" x2={W - PADR} y1={y(g)} y2={y(g)} stroke="var(--c-line)" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
-          </g>
-        ))}
+        <defs><linearGradient id="pc-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={lead} stopOpacity=".12" /><stop offset="100%" stopColor={lead} stopOpacity="0" /></linearGradient></defs>
+        <line x1="0" x2={W - PADR} y1={y(5000)} y2={y(5000)} stroke="var(--c-line-2)" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
         {mode === 'line' ? (
           <>
             <path d={`${d}V${H}H0Z`} fill="url(#pc-fill)" />
-            <motion.path d={d} fill="none" stroke="var(--c-accent)" strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round"
+            <motion.path d={d} fill="none" stroke={lead} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round"
               initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: [0.23, 1, 0.32, 1] }} />
           </>
         ) : candles.map((c, i) => {
@@ -90,9 +87,9 @@ export function PriceChart({ history, createdAt, current }: { history: { t: stri
           </g>
         ) : null}
       </svg>
-      {grid.map((g) => <span key={g} className="num pointer-events-none absolute right-0 -translate-y-1/2 text-[11px] text-faint" style={{ top: `${(y(g) / H) * 100}%` }}>{Math.round(g / 100)}%</span>)}
-      {mode === 'line' ? <span className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2" style={{ left: `${((W - PADR) / W) * 100}%`, top: `${(y(current) / H) * 100}%` }}><span className="live-dot !bg-accent after:!border-accent" /></span> : null}
-      {hp ? <span className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent bg-card" style={{ left: `${(xi(hi_!) / W) * 100}%`, top: `${(y(hp.p) / H) * 100}%` }} /> : null}
+      {grid.map((g) => <span key={g} className="num pointer-events-none absolute right-0 -translate-y-1/2 font-mono text-[11px] text-muted" style={{ top: `${(y(g) / H) * 100}%` }}>{Math.round(g / 100)}%</span>)}
+      {mode === 'line' ? <span className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2" style={{ left: `${((W - PADR) / W) * 100}%`, top: `${(y(current) / H) * 100}%` }}><span className="live-dot" style={{ background: lead }} /></span> : null}
+      {hp ? <span className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-card" style={{ borderColor: lead, left: `${(xi(hi_!) / W) * 100}%`, top: `${(y(hp.p) / H) * 100}%` }} /> : null}
       </div>
     </div>
   );

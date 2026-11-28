@@ -121,10 +121,10 @@ export function MarketView({ slug }: { slug: string }) {
         <button onClick={share} className="press grid size-11 place-items-center rounded-full text-muted hover:bg-raised" aria-label="Share this question"><Share2 className="size-5" /></button>
       </div>
       <div className="mb-8 flex items-start gap-4">
-        <CatTile category={m.category} size={64} className="squircle hidden sm:block" />
+        <CatTile category={m.category} size={64} className="hidden sm:block" />
         <div className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <CatTile category={m.category} size={28} className="squircle sm:hidden" />
+            <CatTile category={m.category} size={28} className="sm:hidden" />
             <span className="eyebrow">{m.category} · {closed ? 'Ended' : 'Ends'} {new Date(m.deadline).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} GMT</span>
             {m.is_example ? <Pill tone="accent">Example</Pill> : null}<StatusPill m={m} now={now} />
           </div>
@@ -140,7 +140,7 @@ export function MarketView({ slug }: { slug: string }) {
                   <p className="eyebrow flex items-center gap-2"><span className="live-dot" aria-hidden />Chance of Yes</p>
                   <div className="mt-2 flex items-center gap-3">
                     <p className="display text-[56px] font-semibold leading-none tracking-[-0.04em]"><RollingNumber value={pct(m.price_yes_bps)} />%</p>
-                    {delta !== null && delta !== 0 ? <span className={`num rounded-full px-2 py-1 font-mono text-[12px] ${delta > 0 ? 'bg-yes-soft text-yes' : 'bg-no-soft text-no'}`}>{delta > 0 ? '▲' : '▼'} {Math.abs(delta)} pts 24h</span> : null}
+                    {delta !== null && delta !== 0 ? <span className={`num rounded-full px-2 py-1 font-mono text-[12px] ${delta > 0 ? 'bg-yes-soft text-yes' : 'bg-no-soft text-no'}`}>{delta > 0 ? '▲' : '▼'} {Math.abs(delta)} {Math.abs(delta) === 1 ? 'pt' : 'pts'} 24h</span> : null}
                   </div>
                 </div>
                 <dl className="num grid grid-cols-2 gap-x-6 gap-y-1.5 text-right">
@@ -165,9 +165,9 @@ export function MarketView({ slug }: { slug: string }) {
           <div className={final ? 'card p-5' : 'squircle card card-glow hidden p-5 lg:block [--r-lg:24px]'}>{panel('yes')}</div>
           {myPos && (Number(myPos.yes) > 0 || Number(myPos.no) > 0) && m.status !== 'settled' ? (
             <div className="card p-5 text-[15px]">
-              <h2 className="mb-2 font-semibold">Your position</h2>
-              {Number(myPos.yes) > 0 ? <p className="flex justify-between"><span className="text-yes">Yes shares</span><span className="num font-medium">{money(myPos.yes)}</span></p> : null}
-              {Number(myPos.no) > 0 ? <p className="flex justify-between"><span className="text-no">No shares</span><span className="num font-medium">{money(myPos.no)}</span></p> : null}
+              <h2 className="eyebrow mb-3">Your bets here</h2>
+              {Number(myPos.yes) > 0 ? <p className="flex justify-between"><span className="text-yes">On Yes</span><span className="num font-medium">{money(myPos.yes)}</span></p> : null}
+              {Number(myPos.no) > 0 ? <p className="flex justify-between"><span className="text-no">On No</span><span className="num font-medium">{money(myPos.no)}</span></p> : null}
               <p className="mt-1 flex justify-between text-muted"><span>You put in</span><span className="num">${money(myPos.paid)}</span></p>
             </div>
           ) : null}
