@@ -69,7 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Phone tab bar */}
-      <nav aria-label="Main" className="glass safe-bottom fixed inset-x-0 bottom-0 z-50 border-t border-line/70 lg:hidden">
+      <nav aria-label="Main" className="glass safe-bottom fixed inset-x-0 bottom-0 z-50 h-[calc(max(env(safe-area-inset-bottom),10px)+59px)] border-t border-line/70 lg:hidden">
         <ul className="mx-auto grid max-w-lg grid-cols-5 px-2 pt-1.5">
           {TABS.map(({ href, label, icon: Icon }) => {
             const on = isActive(path, href);

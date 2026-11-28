@@ -5,6 +5,7 @@ import { sha256 } from './crypto';
 import * as chain from './chain';
 import { seatOf } from './users';
 import { gatherEvidence, judge, tally } from './referee';
+import { broadcast } from './supabase';
 
 export type Market = {
   id: string; slug: string; question: string; category: string; yes_means: string; no_means: string;
@@ -100,6 +101,7 @@ export async function trade(userId: string, slug: string, side: 'yes' | 'no', ac
     [m.id, userId, side, action, amountIn.toString(), (after - before).toString(), bps, sig]);
   await q('update markets set volume_micro = volume_micro + $2, traders = traders + $3 where id = $1',
     [m.id, (action === 'buy' ? amountIn : after - before).toString(), firstTime ? 1 : 0]);
+  broadcast(slug, { kind: 'trade', priceYesBps: bps }).catch(() => {});
   return { sig, received: (after - before).toString(), priceYesBps: bps };
 }
 
@@ -156,8 +158,9 @@ export async function decide(slug: string) {
     v = await one<{ id: string }>(`insert into verdicts (market_id, status) values ($1, 'running') returning id`, [m.id]);
   } catch { return { status: 'deciding' as const }; }
   await q(`update markets set status = 'deciding' where id = $1`, [m.id]);
+  broadcast(m.slug, { kind: 'deciding' }).catch(() => {});
   try {
-    const evidence = await gatherEvidence(m.question, m.sources);
+    const evidence = await gatherEvidence(m.question, m.sources, m.slug);
     const votes = await judge({ ...m, deadline: m.deadline }, evidence);
     const t = tally(votes);
     const evHash = (await import('./crypto')).sha256(evidence.map((e) => e.hash).join(','));
@@ -169,6 +172,7 @@ export async function decide(slug: string) {
     await q(`update verdicts set status = $2, outcome = $3, evidence = $4, votes = $5, summary = $6, memo_sig = $7, resolve_sig = $8, finished_at = now() where id = $1`,
       [v!.id, t.outcome ? 'decided' : 'review', t.outcome, JSON.stringify(stored), JSON.stringify(votes), summary, memoSig, resolveSig]);
     await q(`update markets set status = $2, outcome = $3 where id = $1`, [m.id, t.outcome ? 'settled' : 'review', t.outcome]);
+    broadcast(m.slug, { kind: 'verdict', outcome: t.outcome }).catch(() => {});
     return { status: t.outcome ? 'settled' as const : 'review' as const, outcome: t.outcome };
   } catch (e) {
     await q(`update verdicts set status = 'failed', summary = $2, finished_at = now() where id = $1`, [v!.id, String(e).slice(0, 300)]);

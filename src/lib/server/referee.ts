@@ -1,9 +1,10 @@
 import 'server-only';
 import { env } from './env';
+import { saveSnapshot } from './supabase';
 import { groqJSON, looksLikeInjection, MODELS } from './ai';
 import { sha256 } from './crypto';
 
-export type Evidence = { n: number; url: string; title: string; hash: string; fetched_at: string; excerpt: string; flagged: boolean; text?: string };
+export type Evidence = { n: number; url: string; title: string; hash: string; fetched_at: string; excerpt: string; flagged: boolean; snapshot?: string | null; text?: string };
 export type Vote = { referee: string; model: string; answer: 'yes' | 'no' | 'unclear'; reason: string; quotes: { n: number; text: string; found: boolean }[]; counted: boolean; error?: string };
 
 async function firecrawl(path: string, body: unknown) {
@@ -18,7 +19,7 @@ async function firecrawl(path: string, body: unknown) {
 
 const norm = (s: string) => s.toLowerCase().replace(/[*_`#>\[\]()|]/g, ' ').replace(/\s+/g, ' ').trim();
 
-export async function gatherEvidence(question: string, sources: { url: string; name: string }[]): Promise<Evidence[]> {
+export async function gatherEvidence(question: string, sources: { url: string; name: string }[], slug = 'misc'): Promise<Evidence[]> {
   if (!env.firecrawlKey) throw new Error('web reader key missing');
   const pages: { url: string; title: string; markdown: string }[] = [];
   const scrapes = sources.slice(0, 3).map(async (s) => {
@@ -40,7 +41,9 @@ export async function gatherEvidence(question: string, sources: { url: string; n
   const now = new Date().toISOString();
   return Promise.all(uniq.map(async (p, i) => {
     const text = p.markdown.slice(0, 7000);
-    return { n: i + 1, url: p.url, title: p.title.slice(0, 140), hash: sha256(p.markdown), fetched_at: now, excerpt: text.slice(0, 280), flagged: await looksLikeInjection(text), text };
+    const hash = sha256(p.markdown);
+    const [flagged, snapshot] = await Promise.all([looksLikeInjection(text), saveSnapshot(slug, hash, p.url, p.markdown)]);
+    return { n: i + 1, url: p.url, title: p.title.slice(0, 140), hash, fetched_at: now, excerpt: text.slice(0, 280), flagged, snapshot, text };
   }));
 }
 

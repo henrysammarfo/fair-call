@@ -153,14 +153,14 @@ export function MarketView({ slug }: { slug: string }) {
         </aside>
       </div>
       {/* Phone action bar: the main action stays one tap away */}
-      <div className="fixed inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),10px)+62px)] z-40 px-4 lg:hidden">
+      <div className="glass fixed inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),10px)+59px)] z-40 border-t border-line/70 px-4 pb-1 pt-2.5 lg:hidden">
         {m.status === 'open' && !closed ? (
-          <div className="glass mx-auto grid max-w-lg grid-cols-2 gap-2 rounded-[22px] border border-white p-2 shadow-[var(--shadow-lift)]">
+          <div className="mx-auto grid max-w-lg grid-cols-2 gap-2">
             <button onClick={() => setSheet('yes')} className="press h-12 rounded-2xl bg-yes text-[16px] font-semibold text-white">Bet Yes <span className="num opacity-80">{pct(m.price_yes_bps)}%</span></button>
             <button onClick={() => setSheet('no')} className="press h-12 rounded-2xl bg-no text-[16px] font-semibold text-white">Bet No <span className="num opacity-80">{100 - pct(m.price_yes_bps)}%</span></button>
           </div>
         ) : (m.status !== 'settled' && m.status !== 'review') || (winShares > 0 && !myPos?.claimed) ? (
-          <div className="glass mx-auto max-w-lg rounded-[22px] border border-white p-2 shadow-[var(--shadow-lift)]">
+          <div className="mx-auto max-w-lg">
             {m.status === 'settled' ? <Button full busy={collecting} onClick={collect}>Collect ${money(winShares)}</Button> : <Button full busy={running} onClick={askReferee}>{running ? 'Deciding' : 'Ask the referee'}</Button>}
           </div>
         ) : null}
