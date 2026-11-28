@@ -33,7 +33,7 @@ function Receipt({ r }: { r: Row }) {
   const href = r.links.resolve ?? r.links.memo;
   return (
     <li className="rounded-[20px] bg-card shadow-[var(--shadow-soft)]">
-      <div className="grid gap-3 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.6fr)_90px_minmax(0,1fr)_minmax(0,.8fr)_120px] lg:items-center lg:gap-5">
+      <div className="grid gap-3 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.6fr)_90px_minmax(0,1fr)_minmax(0,.8fr)_170px] lg:items-center lg:gap-5">
         <div className="min-w-0">
           <p className="eyebrow">{r.category}{r.is_example ? ' · Example' : ''}</p>
           <Link href={`/markets/${r.slug}`} className="break-anywhere mt-1.5 line-clamp-2 block text-[15.5px] font-semibold leading-snug hover:text-ink-2">{r.question}</Link>
@@ -94,7 +94,7 @@ export default function Proof() {
           </div>
         ))}
       </div>
-      <div className="mb-3 hidden grid-cols-[minmax(0,1.6fr)_90px_minmax(0,1fr)_minmax(0,.8fr)_120px] gap-5 px-5 lg:grid" aria-hidden>
+      <div className="mb-3 hidden grid-cols-[minmax(0,1.6fr)_90px_minmax(0,1fr)_minmax(0,.8fr)_170px] gap-5 px-5 lg:grid" aria-hidden>
         {['Market', 'Outcome', 'Program tx', 'Rules fingerprint', 'Time'].map((h) => <span key={h} className="eyebrow">{h}</span>)}
       </div>
       {error && !data ? <ErrorBox message={error.message} onRetry={reload} /> : loading && !data ? (

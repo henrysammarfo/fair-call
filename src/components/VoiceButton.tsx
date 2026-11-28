@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import clsx from 'clsx';
-import { Mic, Square, Loader2 } from 'lucide-react';
+import { Mic, Square } from 'lucide-react';
 import { useToast } from './Toast';
 
 /** Tap to talk. Sends the recording to our server, which uses ElevenLabs (Whisper as a backup). */
@@ -32,8 +32,8 @@ export function VoiceButton({ onText }: { onText: (t: string) => void }) {
   return (
     <button type="button" onClick={() => (state === 'rec' ? rec.current?.stop() : state === 'idle' ? start() : null)}
       aria-label={state === 'rec' ? 'Stop recording' : 'Say your question'} aria-pressed={state === 'rec'}
-      className={clsx('press relative grid size-12 shrink-0 place-items-center rounded-full', state === 'rec' ? 'bg-no text-on-accent' : 'bg-accent-soft text-accent')}>
-      {state === 'rec' ? <><span className="absolute inset-0 animate-ping rounded-full bg-no/30 motion-reduce:hidden" /><Square className="relative size-4" fill="currentColor" /></> : state === 'busy' ? <Loader2 className="size-5 animate-spin" /> : <Mic className="size-5" />}
+      className={clsx('press relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-full', state === 'rec' ? 'prism bg-raised text-ink' : 'bg-raised text-ink-2 hover:text-ink')}>
+      {state === 'rec' ? <Square className="relative size-4" fill="currentColor" /> : state === 'busy' ? <span className="relative font-mono text-[10px] uppercase">…</span> : <Mic className="relative size-5" />}
     </button>
   );
 }

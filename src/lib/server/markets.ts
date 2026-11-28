@@ -39,7 +39,7 @@ export async function createMarket(userId: string | null, r: {
     `insert into markets (slug, question, category, yes_means, no_means, sources, unclear_rule, deadline, rule_hash, lock_sig, creator_user_id, status, is_example, market_pda, market_id, create_sig)
      values ($1,$2,$3,$4,$5,$6::text::jsonb,$7,$8,$9,$10,$11,'open',$12,$13,$14,$10) returning id`,
     [slug, r.question, r.category, r.yes_means, r.no_means, JSON.stringify(r.sources), r.unclear_rule, deadlineIso, hash, made.sig, userId, !!r.isExample, made.marketPda, made.marketId]);
-  return { id: row!.id, slug };
+  return { id: row!.id, slug, rule_hash: hash };
 }
 
 export async function listMarkets(opts: { status?: string; category?: string; page?: number; per?: number; search?: string }) {
