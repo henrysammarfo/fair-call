@@ -21,12 +21,12 @@ Scores are honest self-scores out of 100. Bar: 80 to pass, 90 is the target.
 | **Product clarity** | One promise on every page: "Rules first. Proof always. Unclear means refund." Home hero, `/how-it-works`, README "60-second judge path". Plain words, no jargon (BIBLE §2). | 92 |
 | **Real-world impact** | Answers the live dispute problem in prediction markets (README "Why this exists": the July 2026 Polymarket rules lawsuit, Bloomberg's 9-wallet finding). Ghana-first roadmap (cedi, Bank of Ghana, Black Stars, mobile money via Pollar). | 90 |
 | **Demo quality** | `docs/DEMO-SCRIPT.md` (2:45, shows ask by voice, live referee, approval, bet, settled market with quotes, Listen, on-chain verdict, refund). **Open: the video is not recorded yet.** | 90 after recording |
-| **Deployment** | Live app https://faircall-app.vercel.app (Vercel, Supabase). Program `9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo` on devnet. **Open: the v12 build is committed locally and deploys only after Henry approves; then the live end to end test runs.** | 92 after deploy |
+| **Deployment** | Live app https://faircall-app.vercel.app (Vercel, Supabase). Program `9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo` on devnet. v12 is live; the live end to end test passed on devnet. | 93 |
 | **Repo quality** | Typed Next.js 15 app, `npm run typecheck`, ESLint, 38 program attack tests (`program/tests/program.test.mjs`), full end to end script (`scripts/e2e.mjs`), README, BIBLE, demo script, scorecard, MIT licence, `.env.example`, secrets never committed (history scanned for key patterns: clean). | 92 |
 | **Solana / SDK depth** | Own Rust program (`program/src/lib.rs`): `create_market` stores the rules fingerprint before any bet, `bet` moves SPL tokens into a market-owned vault, `settle` stores outcome, agreement count and fingerprints of evidence and AI answers, `claim` pays winners or refunds. Treasury pays fees (users never need SOL). Memo receipts. | 93 |
 | **Stage 2: code inspection** | Clear layout: `src/lib/server/{chain,referee,markets,ai}.ts`, `src/app/api/*`. Security: same-origin check on every write, hashed sessions, AES-256-GCM seat keys, prompt-injection guard, constant-time admin token. | 91 |
 | **Stage 2: founder-market fit** | Student in Accra building for people who want a bet between friends settled fairly; Ghana local questions and mobile money in the roadmap; practice money first, honest custody notes. | 88 |
-| **Stage 2: live demo verification** | Every claim links to a checkable thing: Explorer receipts from market pages, `/proof`, saved page copies in Supabase Storage. Judges can make a market themselves on `/make`. Risk: the app uses the public devnet RPC (see gaps). | 88 |
+| **Stage 2: live demo verification** | Every claim links to a checkable thing: Explorer receipts from market pages, `/proof`, saved page copies in Supabase Storage. Judges can make a market themselves on `/make`. The live app uses a dedicated Helius devnet RPC (server side only), not the public endpoint. | 91 |
 
 ## 2. Submission checklist (FAQ "What do I need to submit?" + hub guidance)
 
@@ -49,7 +49,7 @@ Scores are honest self-scores out of 100. Bar: 80 to pass, 90 is the target.
 | **Solana: Best App Overall** | Same signals as section 1. | Section 1. | 91 |
 | **Solana: DeFi** | Real on-chain money logic. | Market vault PDA owned by the market, pari-mutuel payout `stake × pot ÷ winning pool`, automatic refund when nobody backed the winner, claim-once positions, 38 attack tests on the program. Practice token only. | 88 |
 | **Solana: Agentic** | AI that acts on chain, not a chat feature. | Three AI referees read sources (Firecrawl), vote with quotes that are machine-checked, and the referee key signs `settle` and memo receipts on chain without a human. The Make page referee streams its reasoning and drafts the rules that get locked. Passes the hub test: remove the AI and nothing settles; remove Solana and the rules are no longer locked. | 90 |
-| **Pollar** | Built with Pollar wallets and payments. | Google / email sign in, token verified server side (`src/lib/server/pollar.ts`, `src/app/api/auth/pollar`), Pollar wallet shown on Me, Add money from Pollar (`/api/money/pollar-in`), Send money out (`/api/money/cashout`), See a cash quote (Pollar ramp, test mode). **Gap: Pollar wallet top-ups need Solana switched on in Henry's Pollar dashboard; until then Me says "Not switched on yet".** | 82 now, 90 once Solana is enabled in Pollar |
+| **Pollar** | Built with Pollar wallets and payments. | Google / email sign in, token verified server side (`src/lib/server/pollar.ts`, `src/app/api/auth/pollar`), Google profile photo used as the default avatar, Pollar Solana wallet shown on Me, Add money from Pollar (`/api/money/pollar-in`), Send money out (`/api/money/cashout`), See a cash quote (Pollar ramp, test mode). Solana is enabled for the app in the Pollar dashboard. | 90 |
 | **Firecrawl** | Real use. | Reads the exact source pages named in the locked rules at verdict time, search only as fallback (`src/lib/server/referee.ts`); pages saved to Supabase Storage by fingerprint. | 92 |
 | **ElevenLabs** | Real use. | Speech to text on the Make chat mic (`/api/voice/stt`, Scribe; checked end to end tonight: a spoken "Will it rain in Accra tomorrow?" became the question, the referee answered, the rules locked). Text to speech for verdicts (Listen, `/api/voice/tts`). | 92 |
 | **Supabase** | Real use. | Postgres is the only database (RLS on), Auth identity record per user, Storage for every page the referees read, Realtime pushes bets and verdicts (`src/lib/server/supabase.ts`, `src/lib/client/live.ts`). | 92 |
@@ -62,11 +62,12 @@ Scores are honest self-scores out of 100. Bar: 80 to pass, 90 is the target.
 |---|---|---|
 | Repo is private | Make it public right before submitting (FAQ: mandatory; hubs: private is removed). | Henry |
 | Demo video | Record from `docs/DEMO-SCRIPT.md`, keep under 3:00. | Henry |
-| v12 not on the live site | `npx vercel deploy --prod --yes`, then the browser checklist and `npm run test:e2e` against the live URL, then remove `FC_ADMIN_TOKEN`. | After Henry approves |
-| Public devnet RPC | Set `SOLANA_RPC_URL` on Vercel to a dedicated devnet RPC (free Helius or QuickNode key) before recording and judging. | Henry (needs his account) |
-| Pollar Solana wallet | Enable Solana for the app in the Pollar dashboard. | Henry |
+| Admin token still set | Remove `FC_ADMIN_TOKEN` from Vercel after the final live end to end run, right before submitting. | Henry's final step |
 
 ## 5. Quality checks done for v12
+
+- Avatars: 16 Fair Call faces, photo upload (type and size checked, cropped to 256 px WebP on the server, stored in Supabase Storage), Google photo by default; faces of the people in each market on cards, tickets, the market page and the live ticker.
+- Price chart: drawn at real pixel size with gutters for the % scale and time labels, 5% ticks always including 50%, crosshair and value chip; checked at 390 and 1440 px, dark and light.
 
 - Light mode contrast: automated WCAG audit on every page, phone and desktop (text 4.5:1, icons 3:1). Remaining flags are false positives on gradient buttons, checked by eye in the screenshots. Dark mode re-audited: no regressions, and older dark footer and table text was raised to AA too.
 - Make chat: typed and spoken questions, live streamed referee note, approval card with Edit / Cancel / Approve and lock, lock receipt link; phone and desktop, dark and light.

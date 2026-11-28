@@ -20,10 +20,23 @@ export function AvatarPicker({ current, hasPhoto, onSaved }: { current?: string;
       setVal(j.avatar); onSaved(); toast('Picture saved.');
     } catch (e) { toast((e as Error).message, 'bad'); } finally { setBusy(''); }
   }
-  function upload(f?: File) {
+  // Big phone photos are shrunk in the browser first (longest side 1024 px), so uploads stay small and fast.
+  async function shrink(f: File): Promise<Blob> {
+    if (f.size < 1_500_000 || f.type === 'image/gif') return f;
+    try {
+      const bmp = await createImageBitmap(f);
+      const k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+      return await new Promise<Blob>((res) => c.toBlob((b) => res(b ?? f), 'image/jpeg', 0.88));
+    } catch { return f; }
+  }
+  async function upload(f?: File) {
     if (!f) return;
-    if (f.size > 5_000_000) { toast('That picture is too big. Use one under 5 MB.', 'bad'); return; }
-    const fd = new FormData(); fd.append('file', f); save(fd, false, 'upload');
+    if (!/^image\/(png|jpeg|webp|gif|avif)$/.test(f.type)) { toast('Use a PNG, JPG, WebP, GIF or AVIF picture.', 'bad'); return; }
+    const b = await shrink(f);
+    if (b.size > 4_000_000) { toast('That picture is too big. Use one under 4 MB.', 'bad'); return; }
+    const fd = new FormData(); fd.append('file', b, 'photo'); save(fd, false, 'upload');
   }
   return (
     <div>
@@ -35,7 +48,7 @@ export function AvatarPicker({ current, hasPhoto, onSaved }: { current?: string;
           <input ref={file} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" className="sr-only" aria-label="Upload a profile photo" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
       </div>
-      <p className="mt-3 text-[12.5px] leading-relaxed text-muted">PNG, JPG, WebP, GIF or AVIF, up to 5 MB. We crop it square and shrink it. Or pick one of ours:</p>
+      <p className="mt-3 text-[12.5px] leading-relaxed text-muted">PNG, JPG, WebP, GIF or AVIF. We crop it square and shrink it, and only keep the small copy. Or pick one of ours:</p>
       <div className="mt-4 grid grid-cols-4 gap-2.5 sm:grid-cols-8" role="radiogroup" aria-label="Fair Call faces">
         {PRESETS.map((id) => {
           const on = val === 'p:' + id;

@@ -98,6 +98,12 @@ The Make page is a chat, modelled on a chat composer with approval cards:
 2. `POST /api/rules/chat` (signed in, same-origin) answers as server-sent events: `status` lines, then `delta` chunks of a short plain note from the referee streamed from Groq, then one `card` event with the drafted rules (or `error`), then `done`. The prompt guard runs first and refuses questions that try to give orders.
 3. The rules arrive as an approval card: Question, Yes means, No means, If unclear, Sources, Topic, Deadline. **Edit** makes sources and topic editable, **Cancel** drops it, **Approve and lock** posts to `/api/markets`, which hashes the rules, calls `create_market` on devnet and returns the slug, the rules fingerprint and the transaction. The card then shows the fingerprint, a link to the devnet receipt, and Open market.
 
+## 5c. Avatars (`src/components/Face.tsx`, `src/app/api/me/avatar/route.ts`)
+
+- `users.avatar` holds the choice: `p:<preset>` (one of 16 drawn Fair Call faces) or `u:<url>` (an upload). `users.photo_url` holds the Google photo from the Pollar profile, used when there is no choice. With neither, a face is picked from the user id.
+- Uploads: PNG, JPG, WebP, GIF or AVIF up to 4 MB (the browser shrinks big photos first), decoded and checked with sharp, cropped to 256 by 256 WebP, stored in the public Supabase Storage bucket `avatars` under the user id.
+- Market lists and pages return `faces` (the latest 5 players: avatar and first initial only, never email or ids); `FaceStack` shows them stacked with a +N chip.
+
 ## 6. Design system
 
 - Theme variables `--c-*` live in `src/app/globals.css`. Dark is the default; light is available from the toggle. Both use `@theme inline`.
@@ -140,5 +146,4 @@ The Make page is a chat, modelled on a chat composer with approval cards:
 - The custodial Seat keys are fine for practice money only.
 - There is a single referee key. A challenge window and multiple keys come before real money.
 - Free AI tiers can rate limit the referees. A failed run leaves the market open for a retry.
-- Pollar needs Solana enabled on our app for wallet top-ups. Until then, sign in and the ramp quote (See a cash quote) work, and Add money shows a clear message.
-- The app uses the public devnet RPC unless `SOLANA_RPC_URL` is set. A dedicated devnet RPC (Helius or similar) is safer for a live demo.
+- Production uses a dedicated Helius devnet RPC through `SOLANA_RPC_URL` (server side only; the key never reaches the browser). Without it the app falls back to the public devnet RPC.

@@ -7,7 +7,7 @@ import { isPreset, resolveAvatar } from '@/lib/avatars';
 export const runtime = 'nodejs';
 export const maxDuration = 30;
 
-const MAX = 5_000_000; // 5 MB in
+const MAX = 4_000_000; // 4 MB in (the host caps request bodies at 4.5 MB; the picker shrinks big photos first)
 const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'];
 
 /** Change your profile picture: upload a photo (multipart "file"), pick one of ours ({preset}), or go back to your sign-in photo ({use:'photo'}). */
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
       const form = await req.formData().catch(() => null);
       const f = form?.get('file');
       if (!(f instanceof Blob) || f.size === 0) return fail('Pick a picture first.');
-      if (f.size > MAX) return fail('That picture is too big. Use one under 5 MB.');
+      if (f.size > MAX) return fail('That picture is too big. Use one under 4 MB.');
       if (!TYPES.includes(f.type)) return fail('Use a PNG, JPG, WebP, GIF or AVIF picture.');
       let out: Buffer;
       try {
