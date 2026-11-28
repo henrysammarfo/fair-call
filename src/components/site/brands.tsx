@@ -1,0 +1,26 @@
+import { siSolana, siSupabase, siElevenlabs, siGithub, siX } from 'simple-icons';
+
+type Icon = { path: string; title: string };
+function Simple({ icon, className = 'size-5' }: { icon: Icon; className?: string }) {
+  return <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden><path d={icon.path} /></svg>;
+}
+export const SolanaMark = (p: { className?: string }) => <Simple icon={siSolana} {...p} />;
+export const SupabaseMark = (p: { className?: string }) => <Simple icon={siSupabase} {...p} />;
+export const ElevenMark = (p: { className?: string }) => <Simple icon={siElevenlabs} {...p} />;
+export const GithubMark = (p: { className?: string }) => <Simple icon={siGithub} {...p} />;
+export const XMark = (p: { className?: string }) => <Simple icon={siX} {...p} />;
+/* Firecrawl and Pollar are not in simple-icons: plain monograms, no fake logos. */
+export const FirecrawlMark = ({ className = 'size-5' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden><path d="M12 2c.6 3.2 4.8 5.6 4.8 10.4A4.8 4.8 0 0 1 12 17.2a4.8 4.8 0 0 1-4.8-4.8c0-2 1-3.4 2-4.4.2 1.6 1 2.6 2 2.8C10.6 8 11.4 4.6 12 2Zm-6 15.6h12V20H6z" /></svg>
+);
+export const PollarMark = ({ className = 'size-5' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" /><path d="M9 17V7h4a3 3 0 0 1 0 6H9" fill="none" stroke="var(--c-page)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
+export const SITE = {
+  program: '9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo',
+  programUrl: 'https://explorer.solana.com/address/9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo?cluster=devnet',
+  github: 'https://github.com/henrysammarfo/fair-call',
+  docs: 'https://github.com/henrysammarfo/fair-call#readme',
+  x: 'https://x.com/henrysammarfo',
+};
