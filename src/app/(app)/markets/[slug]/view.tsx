@@ -1,4 +1,5 @@
 'use client';
+import { useLive } from '@/lib/client/live';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -44,6 +45,7 @@ export function MarketView({ slug }: { slug: string }) {
   const { data, error, loading, reload } = useApi<MarketDetail>(`/api/markets/${slug}`, { refreshMs: 15000 });
   const { me, reload: reloadMe } = useSession();
   const pos = useApi<{ positions: Position[] }>(me ? '/api/positions' : null);
+  useLive(`market:${slug}`, () => { reload(); });
   const toast = useToast();
   const now = useNow(5000);
   const [deciding, setDeciding] = useState(false);

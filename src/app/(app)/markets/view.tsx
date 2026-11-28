@@ -1,4 +1,5 @@
 'use client';
+import { useLive } from '@/lib/client/live';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
@@ -26,6 +27,7 @@ export function MarketsView() {
   useEffect(() => { const t = setTimeout(() => { if (qText !== qParam) set({ q: qText || null }); }, 350); return () => clearTimeout(t); });
   const url = `/api/markets?status=${status}&page=${page}${category !== 'All' ? `&category=${category}` : ''}${qParam ? `&q=${encodeURIComponent(qParam)}` : ''}`;
   const { data, error, loading, reload } = useApi<MarketList>(url, { refreshMs: 30000 });
+  useLive('markets', () => { reload(); });
   const pages = data ? Math.max(1, Math.ceil(data.total / data.per)) : 1;
 
   return (
