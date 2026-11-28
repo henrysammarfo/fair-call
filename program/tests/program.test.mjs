@@ -61,6 +61,7 @@ for (const u of [U1, U2, X]) await send([createAssociatedTokenAccountIdempotentI
 const id = BigInt(Date.now()), m = marketPda(id);
 const t0 = await now();
 await expectErr('create with a deadline in the past', () => send([create(R, id + 1n, t0 - 5)], [R]), ERR.DeadlinePassed);
+await expectErr('create with a deadline over a year away', () => send([create(R, id + 2n, t0 + 400 * 86400)], [R]), 6009);
 await expectOk('create market', () => send([create(R, id, t0 + 12)], [R]));
 await expectErr('create the same market id twice', () => send([create(R, id, t0 + 12)], [R]));
 await expectErr('bet on an invalid side', () => send([bet(U1, m, 3, 1_000_000)], [U1]), ERR.BadSide);

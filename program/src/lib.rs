@@ -15,6 +15,8 @@ pub const OPEN: u8 = 0;
 pub const YES: u8 = 1;
 pub const NO: u8 = 2;
 pub const REFUND: u8 = 3;
+/// Longest a market can stay open: one year.
+pub const MAX_DURATION: i64 = 366 * 24 * 60 * 60;
 
 #[program]
 pub mod fair_call {
@@ -22,7 +24,9 @@ pub mod fair_call {
 
     /// Opens a market and locks its rules fingerprint. The signer becomes the referee for it.
     pub fn create_market(ctx: Context<CreateMarket>, id: u64, rule_hash: [u8; 32], deadline: i64) -> Result<()> {
-        require!(deadline > Clock::get()?.unix_timestamp, FcError::DeadlinePassed);
+        let now = Clock::get()?.unix_timestamp;
+        require!(deadline > now, FcError::DeadlinePassed);
+        require!(deadline <= now + MAX_DURATION, FcError::TooFar);
         let m = &mut ctx.accounts.market;
         m.id = id;
         m.authority = ctx.accounts.authority.key();
@@ -101,6 +105,7 @@ pub mod fair_call {
             YES => (p.yes as u128) * total / (m.yes_pool as u128),
             _ => (p.no as u128) * total / (m.no_pool as u128),
         };
+        let payout = u64::try_from(payout).map_err(|_| FcError::Overflow)?;
         require!(payout > 0, FcError::NothingToClaim);
         p.claimed = true;
         let id = m.id.to_le_bytes();
@@ -111,9 +116,9 @@ pub mod fair_call {
                 to: ctx.accounts.owner_token.to_account_info(),
                 authority: ctx.accounts.market.to_account_info(),
             }, &[seeds]),
-            payout as u64,
+            payout,
         )?;
-        emit!(Claimed { market: ctx.accounts.market.key(), owner: p.owner, amount: payout as u64 });
+        emit!(Claimed { market: ctx.accounts.market.key(), owner: p.owner, amount: payout });
         Ok(())
     }
 }
@@ -221,4 +226,5 @@ pub enum FcError {
     #[msg("This market has no verdict yet.")] NotSettled,
     #[msg("Already collected.")] AlreadyClaimed,
     #[msg("Nothing to collect.")] NothingToClaim,
+    #[msg("The deadline is too far away.")] TooFar,
 }
