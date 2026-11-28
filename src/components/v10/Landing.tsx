@@ -428,7 +428,7 @@ export function FooterGrainient() {
           <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="min-w-0 truncate font-mono text-[12px] text-[#a1a1aa] hover:text-white sm:ml-auto">{SITE.program}</a>
           <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="inline-flex h-9 shrink-0 items-center gap-1 self-start rounded-full bg-[#1c1c1c] px-3 text-[13px]">Explorer<I.ArrowUpRight className="size-3.5" /></a>
         </div>
-        <div className="mt-6 flex flex-col gap-1 px-2 font-mono text-[11px] text-[#71717a] sm:flex-row sm:justify-between"><p>Practice money only. Solana devnet, not real funds.</p><p>© 2026 Fair Call · Built in Accra</p></div>
+        <div className="mt-6 flex flex-col gap-3 px-2 font-mono text-[11.5px] text-[#a1a1aa] sm:flex-row sm:items-center sm:justify-between"><p>Practice money only. Solana devnet, not real funds.</p><nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1"><Link href="/terms" className="hover:text-white">Terms</Link><Link href="/privacy" className="hover:text-white">Privacy</Link><Link href="/disclaimer" className="hover:text-white">Practice money</Link><a href={`${SITE.github}/blob/main/LICENSE`} target="_blank" rel="noreferrer" className="hover:text-white">MIT License</a></nav><p>© 2026 Fair Call · Built in Accra</p></div>
       </div>
     </footer>
   );

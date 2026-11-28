@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Segmented } from '@/components/motion';
 import { usePollar } from '@pollar/react';
@@ -81,7 +82,7 @@ export function MeView() {
           </nav>
           <div className="min-w-0">
             <div className="mx-auto mb-8 flex w-fit max-w-full items-center gap-3 rounded-full bg-[#141416] py-1.5 pl-1.5 pr-1.5 ring-1 ring-white/[.06]">
-              <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-[#3a3a42] to-[#141416] text-[13px] font-semibold text-white">{(me.user.name || me.user.email || 'Y')[0]!.toUpperCase()}</span>
+              <span className="on-art grid size-8 place-items-center rounded-full bg-gradient-to-br from-[#3a3a42] to-[#141416] text-[13px] font-semibold text-white">{(me.user.name || me.user.email || 'Y')[0]!.toUpperCase()}</span>
               <h1 className="min-w-0 truncate text-[13.5px] font-medium text-white">{me.user.name || 'You'}</h1>
               <span className="hidden text-[13px] text-[#8a8a94] sm:inline">Accra <Clock24 /></span>
               <button onClick={signOut} className="rounded-full bg-[#4ade80] px-3.5 py-1.5 text-[13px] font-semibold text-black">{busy === 'out' ? '…' : 'Sign out'}</button>
@@ -164,6 +165,7 @@ export function MeView() {
           </Card>
 
           <Button variant="ghost" full className="mt-6" busy={busy === 'out'} onClick={signOut}><LogOut className="size-5" aria-hidden />Sign out</Button>
+          <nav aria-label="Legal" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-muted"><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/disclaimer" className="hover:text-ink">Practice money, not gambling</Link></nav>
           </div>
 
           <Sheet open={!!sheet} onClose={() => setSheet('')} title={sheet === 'in' ? 'Add money' : 'Send to your Pollar wallet'}>

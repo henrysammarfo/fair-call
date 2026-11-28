@@ -79,6 +79,7 @@ export function LoginView() {
           ) : null}
           {err ? <div className="mt-4 w-full max-w-[420px] text-left"><ErrorBox message={err} onRetry={start} /></div> : null}
           <p className="mt-6 flex items-center gap-2 text-[13px] text-[#5c5c64]"><ShieldCheck className="size-4" />Secure sign in by Pollar · play money on Solana devnet</p>
+          <p className="mt-2 text-[12.5px] leading-[1.6] text-[#5c5c64]">By signing in you agree to the <Link href="/terms" className="underline underline-offset-2">Terms</Link> and <Link href="/privacy" className="underline underline-offset-2">Privacy</Link> notice. <Link href="/disclaimer" className="underline underline-offset-2">Practice money only</Link>, not gambling.</p>
           <ul className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-[#52525b]">
             <li className="flex items-center gap-2"><Gift className="size-4" />$100 when you join</li>
             <li className="flex items-center gap-2"><Smartphone className="size-4" />Same account on every device</li>

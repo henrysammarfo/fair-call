@@ -34,13 +34,13 @@ Supabase holds the app data server side, keeps a copy of every page the referees
 
 **Live demo URL:** https://faircall-app.vercel.app
 
-**GitHub repo:** https://github.com/henrysammarfo/fair-call (made public at submit time, after the secret scan)
+**GitHub repo:** https://github.com/henrysammarfo/fair-call (must be public before submitting: Dev3pack says open source is mandatory, and organisers have said private repos are removed. Run the secret scan first.)
 
 **Solana program address (devnet):** 9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo
 
 **Demo video (under 3 minutes):** _paste link_
 
-**How judges can test in 60 seconds:** Open the live URL, press "See a settled market", read the three quotes, press Listen, then press "Verdict saved in our program" to see the on-chain record. To bet, press "Open the app" and sign in with Google or email: you get 100 practice dollars.
+**How judges can test in 60 seconds:** Open the live URL, press Markets, pick the Settled tab and open a market: read the three quotes marked Found on page, press Listen, then press "Verdict saved in our program" to see the on-chain record. To make a market, sign in with Google or email through Pollar (100 practice dollars), open Make, type or say a yes or no question, watch the referee answer live, then press Approve and lock on the rules card: it links to the Solana receipt.
 
 **What was built during the hackathon:** All code: the Next.js app, the server and database, the referee pipeline, the Anchor program, the design and the docs. Before the hackathon there was only idea research. The first version traded through the pm-AMM program; on 28 Nov it was replaced by our own program so that markets, the vault, verdicts and refunds are ours.
 
@@ -62,4 +62,4 @@ Supabase holds the app data server side, keeps a copy of every page the referees
 
 **Team:** Henry Sam Marfo (solo), Accra, Ghana.
 
-**Anything else:** Practice money only, on Solana devnet. Custody is honest and documented: user keys are encrypted server side for the practice version; own-wallet signing comes before any real money.
+**Anything else:** MIT licensed. Terms, Privacy and the practice money notice are at /terms, /privacy and /disclaimer. Practice money only, on Solana devnet. Custody is honest and documented: user keys are encrypted server side for the practice version; own-wallet signing comes before any real money.

@@ -169,3 +169,7 @@
 [data-theme=light] .nav-mute { color: #3f362e; }
 .ref-light .eyebrow { color: var(--c-muted); }
 :root:not([data-theme=light]) .text-\[\#71717a\]:not(.ref-light *) { color: #8f8f98; }
+/* Make composer: the mic reads as "recording" at a glance in both themes */
+.mk-composer button[aria-pressed=true] { background: #e11d48; color: #fff; box-shadow: 0 0 0 0 rgb(225 29 72 / .5); animation: mk-rec 1.4s ease-out infinite; }
+@keyframes mk-rec { 0% { box-shadow: 0 0 0 0 rgb(225 29 72 / .45); } 100% { box-shadow: 0 0 0 12px rgb(225 29 72 / 0); } }
+@media (prefers-reduced-motion: reduce) { .mk-composer button[aria-pressed=true] { animation: none; box-shadow: 0 0 0 4px rgb(225 29 72 / .25); } }

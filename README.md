@@ -12,21 +12,21 @@ Practice money only, on Solana devnet. Built for the Dev3pack Global Hackathon, 
 
 ## The 60-second judge path
 
-No install, no wallet, no seed words.
+No install, no wallet, no seed words. Every page works on a phone and in light or dark (Me → Look).
 
-1. **Open** https://faircall-app.vercel.app. The home page shows live markets and a ticker of real bets.
-2. **Open a settled market** with the **See a settled market** button. You'll see:
-   - the answer;
+1. **Open** https://faircall-app.vercel.app. The home page shows live markets, prices and the latest verdicts, all read from the database.
+2. **See a settled market.** Press **Markets**, pick the **Settled** tab and open any market. You'll see:
+   - the answer and the locked rules it was judged by;
    - how each of the three referees voted;
-   - the exact sentence each one quoted, marked **Found on page** only if it really is on the page.
+   - the exact sentence each one quoted, marked **Found on page** only if it really is on the saved page.
 3. **Press Listen.** ElevenLabs reads the verdict out loud: the answer, why, and the quote it rests on.
-4. **Press Receipt on Solana** or **Verdict saved in our program.** Explorer opens our program's account for that market. It holds:
+4. **Press Verdict saved in our program** (or the Solana receipt link). Explorer opens our program's account for that market. It holds:
    - the rules fingerprint, locked before any bet;
    - the outcome and how many referees agreed;
    - fingerprints of the source pages and of every referee's full answer.
-5. **Open a refunded market** (filter **Settled**, look for **Refunded**). The sources did not settle it, so nobody won and every stake went back, paid by the program from the market vault.
-6. **Try it.** Press **Open the app** and sign in with Google or email through Pollar. You get 100 practice dollars. Pick a market and place a bet: it is a real devnet transaction, and we pay the fees.
-7. **Proof** (bottom tab) lists every verdict with its on-chain receipts.
+5. **Open a refunded market** (Settled tab, look for **Refunded**). The sources did not settle it, so nobody won and every stake went back, paid by the program from the market vault.
+6. **Make a market.** Sign in with Google or email through Pollar (you get 100 practice dollars), then open **Make**. Type a yes or no question, or press the mic and say it (ElevenLabs speech to text). The referee answers live, streamed word by word, then hands you an approval card with the rules: Yes means, No means, If unclear, sources and deadline. **Edit**, **Cancel**, or **Approve and lock**. Approving writes the rules fingerprint to our Solana program and opens the market; the card shows the fingerprint and a link to the devnet transaction.
+7. **Bet.** Pick a market and tap Yes or No: it is a real devnet transaction, and we pay the fees. **My bets** shows your stakes; **Proof** lists every verdict with its on-chain receipts.
 
 ---
 
@@ -52,18 +52,18 @@ Fair Call answers it differently:
 | Partner | Its job in Fair Call |
 |---|---|
 | **Solana** | Our own Rust program holds the money and the truth. It locks each market's rules fingerprint, keeps every stake in a vault owned by the market, stores the referee verdict with fingerprints of the AI outputs, and pays winners or refunds everyone. The treasury pays every fee, so users never need SOL. |
-| **Pollar** | The front door. Google or email sign in with no wallet. We verify the Pollar token on our server and then issue our own secure cookie session. **Add money** sends from your Pollar wallet. **See a quote** shows a bank or mobile money ramp quote in test mode. |
+| **Pollar** | The front door. Google or email sign in with no wallet. We verify the Pollar token on our server and then issue our own secure cookie session. On **Me**, **Add money** moves dollars in from your Pollar wallet, **Send money** moves them back out, and **See a cash quote** opens Pollar's bank or mobile money ramp in test mode. |
 | **Firecrawl** | The referees' eyes. It reads the exact source pages named in the locked rules at verdict time, and searches only if none of those can be read. |
-| **ElevenLabs** | Speak your question instead of typing it (speech to text). Hear the verdict: the answer, the reason and the quote it rests on (text to speech). That helps on a phone, on the move, or for anyone who reads English slowly. |
+| **ElevenLabs** | Speak your question into the Make chat instead of typing it (speech to text, Scribe). Hear the verdict: the answer, the reason and the quote it rests on (text to speech). That helps on a phone, on the move, or for anyone who reads English slowly. |
 | **Supabase** | Postgres is the app's database: users, sessions, markets, bets and verdicts, all server side. Auth keeps an identity record for each Pollar user. Storage keeps a copy of every page the referees read, under its fingerprint, so anyone can check the exact text later. Realtime pushes each bet and verdict to open screens instantly. |
-| **Groq** | Runs the three referee models (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`) and a prompt-attack guard that flags pages trying to give the referees orders. |
+| **Groq** | Runs the three referee models (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`), the rule writer and its live streamed note on the Make page (`/api/rules/chat`, server-sent events), and a prompt-attack guard that refuses questions or pages trying to give the referees orders. |
 
 ---
 
 ## How it works
 
 ```
- Ask ──► AI drafts rules ──► you lock them ──► create_market (rules fingerprint on chain, vault opened, house seeds 50/50)
+ Ask (type or speak) ──► referee streams a note + drafts rules ──► you approve ──► create_market (rules fingerprint on chain, vault opened, house seeds 50/50)
                                                      │
  People bet ───────────────────────────────────────► bet (stake moves into the market vault; odds = share of the pot)
                                                      │
@@ -103,7 +103,7 @@ Events: `MarketOpened`, `BetPlaced`, `Verdict`, `Claimed`.
 
 ## Run it yourself
 
-Needs Node 20+, the Solana CLI (Agave 4.x) and Rust.
+Needs Node 20+, the Solana CLI (Agave 4.x) and Rust. You need your own keys for Pollar, Groq, Firecrawl, ElevenLabs and Supabase (all have free tiers). To judge the product you do not need any of this: the live app above is the same code.
 
 ```bash
 npm install
@@ -151,9 +151,9 @@ TREASURY=<treasury keypair> MINT_KEYPAIR=<mint keypair> npm run test:program   #
 - **Solana Perps and Prediction Markets hackathon (1 to 5 Dec):** markets between friends with invite links, and a market-making agent.
 - **Ghana first:** local questions (cedi rate, Bank of Ghana, Black Stars, Accra weather) with official sources, mobile money ramps through Pollar.
 
-## Licence
+## Licence and legal
 
-MIT
+Code: [MIT](LICENSE). Using the hosted app: [Terms](https://faircall-app.vercel.app/terms), [Privacy](https://faircall-app.vercel.app/privacy) and the [practice money notice](https://faircall-app.vercel.app/disclaimer) (practice dollars on devnet, no cash value, not gambling). All three are linked in the site footer.
 
 ### Running it on Vercel with Supabase
 

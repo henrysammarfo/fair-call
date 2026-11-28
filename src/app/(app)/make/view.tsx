@@ -10,6 +10,8 @@ import { VoiceButton } from '@/components/VoiceButton';
 import { useToast } from '@/components/Toast';
 import { api } from '@/lib/client/api';
 import type { RuleCard } from '@/lib/client/types';
+const CLUSTER = process.env.NEXT_PUBLIC_SOLANA_CLUSTER || 'devnet';
+const txLink = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=${CLUSTER === 'localnet' ? 'custom&customUrl=http%3A%2F%2F127.0.0.1%3A8899' : CLUSTER}`;
 
 /* /make works like Pocket's chat: you type or say a question, the referee answers live (streamed), and the rules
    come back as an approval card you can approve, edit or cancel. Approving locks the rules' fingerprint on Solana. */
@@ -71,7 +73,7 @@ export function MakeView() {
       if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); throw new Error(j.error || 'The referee is busy. Try again.'); }
       let acc = '';
       for await (const { ev, data } of sse(res)) {
-        if (ev === 'delta') { acc += data.text; patch(ref.id, { text: acc }); }
+        if (ev === 'delta') { const first = !acc; acc += data.text; patch(ref.id, first ? { text: acc, status: 'Answering live' } : { text: acc }); }
         else if (ev === 'status') patch(ref.id, { status: data.text });
         else if (ev === 'card') patch(ref.id, { card: data.card as RuleCard, status: 'Rules ready for you' });
         else if (ev === 'error') patch(ref.id, { error: data.message });
@@ -147,7 +149,7 @@ export function MakeView() {
             <textarea id="q" ref={ta} rows={1} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask a yes or no question…"
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text); } }}
               className="max-h-40 min-h-12 flex-1 resize-none bg-transparent px-3 py-3 text-[16.5px] leading-snug text-ink outline-none placeholder:text-faint" />
-            <VoiceButton onText={(t) => send(t, true)} />
+            <VoiceButton onText={(t) => { const v = t.trim(); if (v.length >= 12) send(v, true); else { setText(v); ta.current?.focus(); toast(v ? 'Heard you. Add a little more, then send.' : 'We did not catch that. Try again or type it.', v ? 'ok' : 'bad'); } }} />
             <button type="submit" aria-label="Send" disabled={busy || text.trim().length < 8} className="mk-send press grid size-12 shrink-0 place-items-center rounded-full disabled:opacity-35"><ArrowUp className="size-5" glow={false} /></button>
           </div>
           <p className="px-3 pb-1 pt-1.5 text-[11.5px] text-faint">Practice money on Solana devnet. Nothing is locked until you approve.</p>
@@ -199,7 +201,7 @@ function Approval({ m, onApprove, onEdit, onCancel, onChange, onOpen }: { m: Ext
           <div className="flex flex-wrap items-center gap-3 px-1">
             <span className="mk-chip-ok grid size-10 place-items-center rounded-full"><Lock className="size-5" glow={false} /></span>
             <div className="min-w-0 flex-1"><p className="text-[15px] font-semibold text-ink">Rules locked. Betting is open.</p><p className="truncate font-mono text-[12px] text-muted">fingerprint {m.hash?.slice(0, 18)}…</p></div>
-            {m.sig ? <a href={`https://explorer.solana.com/tx/${m.sig}?cluster=devnet`} target="_blank" rel="noreferrer noopener" className="inline-flex h-10 items-center gap-1 rounded-full bg-well px-3.5 text-[13.5px] font-medium text-ink">Receipt<ArrowUpRight className="size-3.5" glow={false} /></a> : null}
+            {m.sig ? <a href={txLink(m.sig)} target="_blank" rel="noreferrer noopener" className="inline-flex h-10 items-center gap-1 rounded-full bg-well px-3.5 text-[13.5px] font-medium text-ink">Receipt<ArrowUpRight className="size-3.5" glow={false} /></a> : null}
             <button onClick={onOpen} className="mk-send inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold">Open market<ArrowUpRight className="size-4" glow={false} /></button>
           </div>
         ) : m.state === 'locking' ? (
@@ -210,10 +212,10 @@ function Approval({ m, onApprove, onEdit, onCancel, onChange, onOpen }: { m: Ext
         ) : off ? (
           <p className="px-1 py-1 text-[14px] text-muted">Cancelled. Ask another question below.</p>
         ) : (
-          <div className="grid grid-cols-[auto_auto_1fr] gap-2">
-            <button onClick={onCancel} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-well px-4 text-[14.5px] font-medium text-ink-2"><X className="size-4" glow={false} />Cancel</button>
-            <button onClick={onEdit} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-well px-4 text-[14.5px] font-medium text-ink"><Pencil className="size-4" glow={false} />{editing ? 'Done' : 'Edit'}</button>
-            <button onClick={onApprove} className="mk-send inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[14.5px] font-semibold"><Lock className="size-4" glow={false} />Approve and lock</button>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-[auto_auto_1fr]">
+            <button onClick={onCancel} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-well px-4 text-[14.5px] font-medium text-ink-2"><X className="size-4" glow={false} />Cancel</button>
+            <button onClick={onEdit} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-well px-4 text-[14.5px] font-medium text-ink"><Pencil className="size-4" glow={false} />{editing ? 'Done' : 'Edit'}</button>
+            <button onClick={onApprove} className="mk-send order-first col-span-2 inline-flex h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold sm:order-none sm:col-span-1 sm:h-11 sm:text-[14.5px]"><Lock className="size-4" glow={false} />Approve and lock</button>
           </div>
         )}
       </div>

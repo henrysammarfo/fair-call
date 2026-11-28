@@ -1,0 +1,72 @@
+# Fair Call: Dev3pack submission scorecard
+
+Checked Sat 28 Nov 2026, 22:30 Accra (UTC+0). Deadline: **Sun 29 Nov 2026, 07:00 UTC (07:00 Accra)**.
+
+## Sources re-read for this scorecard
+
+- Official FAQ, read from the live site bundle: https://hack.dev3pack.xyz/faq ("How are projects judged?", "What do I need to submit?", "Demo video requirements", "Open source", "Plagiarism and reusing code", "Mainnet or devnet?", "How many tracks").
+- Official site: https://hack.dev3pack.xyz/ (prizes, partners: Solana, Solana Mobile, Firecrawl, ElevenLabs, Supabase, Pollar).
+- Official posts on X: $15k+ prizes, $5,000 Solana track, sponsor prizes from Firecrawl, ElevenLabs, Solana Mobile, Pollar, Supabase, ByteArena, 20 local tracks at $500 (Ghana is one), deadline 7AM UTC.
+- Organiser guidance from local hubs: Chile hub (luma.com/ovbwi0fj): "an app people use, not a landing page", "the repo must be public: private is eliminated", "the README is complete: the judges' AI reads it too", local tracks "judged with the same criteria as the main prize". Superteam Türkiye hub (tr.superteam.fun/dev3pack/en): "if your product still works without the AI, the AI is just a feature; if it runs fine on a normal database without Solana, judges will notice", "use hosted services", "one strong use case", "never demo on a public RPC endpoint".
+- Pollar's own post: "Build with wallets and payments using Pollar and compete for our prize."
+- Not published publicly: separate written rubrics for the Firecrawl, ElevenLabs, Supabase, DeFi and Agentic prizes. The FAQ says judges check that a project really uses each partner it opts into, so each row below shows the real use, with code.
+
+Scores are honest self-scores out of 100. Bar: 80 to pass, 90 is the target.
+
+## 1. Official judging signals (FAQ: Product and Technical rubrics)
+
+| Signal | Evidence | Score |
+|---|---|---|
+| **Eligibility compliance** | Built on Solana (own Anchor program on devnet). Solo student, Accra. MIT `LICENSE`. README section "Built before vs during the hackathon". No forked project. **Open: the GitHub repo is still private; it must be made public before submitting** (FAQ: open source is mandatory). | 90 once public, 0 if left private |
+| **Product clarity** | One promise on every page: "Rules first. Proof always. Unclear means refund." Home hero, `/how-it-works`, README "60-second judge path". Plain words, no jargon (BIBLE §2). | 92 |
+| **Real-world impact** | Answers the live dispute problem in prediction markets (README "Why this exists": the July 2026 Polymarket rules lawsuit, Bloomberg's 9-wallet finding). Ghana-first roadmap (cedi, Bank of Ghana, Black Stars, mobile money via Pollar). | 90 |
+| **Demo quality** | `docs/DEMO-SCRIPT.md` (2:45, shows ask by voice, live referee, approval, bet, settled market with quotes, Listen, on-chain verdict, refund). **Open: the video is not recorded yet.** | 90 after recording |
+| **Deployment** | Live app https://faircall-app.vercel.app (Vercel, Supabase). Program `9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo` on devnet. **Open: the v12 build is committed locally and deploys only after Henry approves; then the live end to end test runs.** | 92 after deploy |
+| **Repo quality** | Typed Next.js 15 app, `npm run typecheck`, ESLint, 38 program attack tests (`program/tests/program.test.mjs`), full end to end script (`scripts/e2e.mjs`), README, BIBLE, demo script, scorecard, MIT licence, `.env.example`, secrets never committed (history scanned for key patterns: clean). | 92 |
+| **Solana / SDK depth** | Own Rust program (`program/src/lib.rs`): `create_market` stores the rules fingerprint before any bet, `bet` moves SPL tokens into a market-owned vault, `settle` stores outcome, agreement count and fingerprints of evidence and AI answers, `claim` pays winners or refunds. Treasury pays fees (users never need SOL). Memo receipts. | 93 |
+| **Stage 2: code inspection** | Clear layout: `src/lib/server/{chain,referee,markets,ai}.ts`, `src/app/api/*`. Security: same-origin check on every write, hashed sessions, AES-256-GCM seat keys, prompt-injection guard, constant-time admin token. | 91 |
+| **Stage 2: founder-market fit** | Student in Accra building for people who want a bet between friends settled fairly; Ghana local questions and mobile money in the roadmap; practice money first, honest custody notes. | 88 |
+| **Stage 2: live demo verification** | Every claim links to a checkable thing: Explorer receipts from market pages, `/proof`, saved page copies in Supabase Storage. Judges can make a market themselves on `/make`. Risk: the app uses the public devnet RPC (see gaps). | 88 |
+
+## 2. Submission checklist (FAQ "What do I need to submit?" + hub guidance)
+
+| Item | Status |
+|---|---|
+| Project name, one-liner, description, category, hub | Drafted in `SUBMIT-FIELDS.md` (hub: Ghana). |
+| Contract / program address | `9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo` (devnet; FAQ accepts devnet). |
+| Images | Use `/workspace/shots/v12/` (phone and desktop, dark and light, Make flow). |
+| Demo video under 3:00, product in action | Script ready; Henry records. |
+| Public repo | **Make public at submit time** (after the secret scan, which is clean). |
+| Live link | https://faircall-app.vercel.app (redeploy v12 after approval). |
+| Complete README (judges' AI reads it) | Judge path, partner jobs, architecture, program instructions, custody, before vs during, run it yourself, tests, roadmap, licence and legal. |
+| An app, not a landing page | Markets, Make (chat), My bets, Proof, Me; real devnet transactions. |
+| Legal | `/terms`, `/privacy`, `/disclaimer` (practice money, not gambling), linked in every footer, on sign in and on Me. |
+
+## 3. Tracks
+
+| Track | What judges check | Evidence | Score |
+|---|---|---|---|
+| **Solana: Best App Overall** | Same signals as section 1. | Section 1. | 91 |
+| **Solana: DeFi** | Real on-chain money logic. | Market vault PDA owned by the market, pari-mutuel payout `stake × pot ÷ winning pool`, automatic refund when nobody backed the winner, claim-once positions, 38 attack tests on the program. Practice token only. | 88 |
+| **Solana: Agentic** | AI that acts on chain, not a chat feature. | Three AI referees read sources (Firecrawl), vote with quotes that are machine-checked, and the referee key signs `settle` and memo receipts on chain without a human. The Make page referee streams its reasoning and drafts the rules that get locked. Passes the hub test: remove the AI and nothing settles; remove Solana and the rules are no longer locked. | 90 |
+| **Pollar** | Built with Pollar wallets and payments. | Google / email sign in, token verified server side (`src/lib/server/pollar.ts`, `src/app/api/auth/pollar`), Pollar wallet shown on Me, Add money from Pollar (`/api/money/pollar-in`), Send money out (`/api/money/cashout`), See a cash quote (Pollar ramp, test mode). **Gap: Pollar wallet top-ups need Solana switched on in Henry's Pollar dashboard; until then Me says "Not switched on yet".** | 82 now, 90 once Solana is enabled in Pollar |
+| **Firecrawl** | Real use. | Reads the exact source pages named in the locked rules at verdict time, search only as fallback (`src/lib/server/referee.ts`); pages saved to Supabase Storage by fingerprint. | 92 |
+| **ElevenLabs** | Real use. | Speech to text on the Make chat mic (`/api/voice/stt`, Scribe; checked end to end tonight: a spoken "Will it rain in Accra tomorrow?" became the question, the referee answered, the rules locked). Text to speech for verdicts (Listen, `/api/voice/tts`). | 92 |
+| **Supabase** | Real use. | Postgres is the only database (RLS on), Auth identity record per user, Storage for every page the referees read, Realtime pushes bets and verdicts (`src/lib/server/supabase.ts`, `src/lib/client/live.ts`). | 92 |
+| **Ghana local track** | Same criteria as the main prize. | Built in Accra, Accra examples in the app (Make ideas, voice demo), Ghana-first roadmap, GMT times. | 90 |
+| Solana Mobile | Mobile app on Solana Mobile. | Not targeted: phone web app only, no Mobile Wallet Adapter. Leave unticked. | n/a |
+
+## 4. Gaps and who closes them
+
+| Gap | Fix | Owner |
+|---|---|---|
+| Repo is private | Make it public right before submitting (FAQ: mandatory; hubs: private is removed). | Henry |
+| Demo video | Record from `docs/DEMO-SCRIPT.md`, keep under 3:00. | Henry |
+| v12 not on the live site | `npx vercel deploy --prod --yes`, then the browser checklist and `npm run test:e2e` against the live URL, then remove `FC_ADMIN_TOKEN`. | After Henry approves |
+| Public devnet RPC | Set `SOLANA_RPC_URL` on Vercel to a dedicated devnet RPC (free Helius or QuickNode key) before recording and judging. | Henry (needs his account) |
+| Pollar Solana wallet | Enable Solana for the app in the Pollar dashboard. | Henry |
+
+## 5. Quality checks done for v12
+
+- Light mode contrast: automated WCAG audit on every page, phone and desktop (text 4.5:1, icons 3:1). Remaining flags are false positives on gradient buttons, checked by eye in the screenshots. Dark mode re-audited: no regressions, and older dark footer and table text was raised to AA too.
+- Make chat: typed and spoken questions, live streamed referee note, approval card with Edit / Cancel / Approve and lock, lock receipt link; phone and desktop, dark and light.
