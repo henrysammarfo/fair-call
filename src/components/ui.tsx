@@ -3,14 +3,14 @@ import clsx from 'clsx';
 import Link from 'next/link';
 import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
 import { type ReactNode, type ButtonHTMLAttributes, useEffect, useId, useState } from 'react';
-import { AlertCircle, RotateCw, ShieldCheck, Loader2 } from 'lucide-react';
+import { AlertCircle, RotateCw, ShieldCheck } from 'lucide-react';
 
 type Variant = 'primary' | 'accent' | 'soft' | 'ghost' | 'yes' | 'no' | 'dark';
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: 'md' | 'lg' | 'sm'; busy?: boolean; full?: boolean };
 const sizes = { lg: 'h-14 px-7 text-[16px]', md: 'h-12 px-5 text-[15px]', sm: 'h-10 px-4 text-[14px]' };
 const variants: Record<Variant, string> = {
   // Inverted ink button: white on dark, near black on light. The calm, premium default.
-  primary: 'bg-ink text-page hover:opacity-90 shadow-[0_8px_24px_-8px_rgba(142,166,255,.45)]',
+  primary: 'bg-ink text-page hover:opacity-90 shadow-[var(--shadow-soft)]',
   dark: 'bg-ink text-page hover:opacity-90',
   accent: 'bg-accent text-on-accent hover:opacity-90',
   soft: 'bg-accent-soft text-accent-ink hover:bg-accent/20',
@@ -24,7 +24,7 @@ export const btnClass = (variant: Variant = 'primary', size: 'md' | 'lg' | 'sm' 
 export function Button({ variant = 'primary', size = 'md', busy, full, className, children, disabled, ...rest }: BtnProps) {
   return (
     <button {...rest} disabled={disabled || busy} className={btnClass(variant, size, clsx(full && 'w-full', className))}>
-      {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
+      {busy ? <span className="inline-flex gap-1" aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-pulse rounded-full bg-current" style={{ animationDelay: `${i * 150}ms` }} />)}</span> : null}
       <span className="inline-flex min-w-0 items-center gap-2 truncate">{children}</span>
     </button>
   );

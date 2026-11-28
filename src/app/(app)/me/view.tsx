@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Segmented } from '@/components/motion';
 import { usePollar } from '@pollar/react';
 import { ArrowDownLeft, ArrowUpRight, Gift, LogOut, Wallet, Landmark, KeyRound, ExternalLink, Copy, Trophy, Receipt, Undo2 } from 'lucide-react';
 import { PageTitle } from '@/components/AppShell';
@@ -76,9 +77,8 @@ export function MeView() {
         <div className="mx-auto max-w-3xl">
           <PageTitle title={me.user.name || 'You'} sub={`${me.user.email ?? 'Signed in'}${me.user.provider ? ` · signed in with ${me.user.provider === 'google' ? 'Google' : me.user.provider === 'email' ? 'email' : me.user.provider}` : ''}`} />
           <Card className="relative overflow-hidden p-6 sm:p-8">
-            <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-accent-soft blur-2xl" aria-hidden />
-            <p className="relative text-[15px] font-medium text-muted">Practice balance</p>
-            <p className="relative mt-1 text-[48px] font-semibold leading-none tracking-[-0.035em] sm:text-[56px]">$<Roll value={money(me.balance)} /></p>
+            <p className="eyebrow">Practice balance</p>
+            <p className="relative mt-1 num mt-2 text-[48px] font-semibold leading-none tracking-[-0.04em] sm:text-[64px]">$<Roll value={money(me.balance)} /></p>
             <p className="relative mt-2 text-[14px] text-muted">Play money on the Solana test network. It has no cash value.</p>
             <div className="relative mt-6 grid grid-cols-2 gap-2.5">
               <Button variant="soft" onClick={() => setSheet('in')}><ArrowDownLeft className="size-5" aria-hidden />Add money</Button>
@@ -113,7 +113,7 @@ export function MeView() {
                   const k = MOVES[mv.kind] ?? { label: mv.kind, icon: <Receipt className="size-5" />, sign: 1 as const };
                   return (
                     <li key={i} className="flex items-center gap-3 py-3">
-                      <span className={`grid size-10 place-items-center rounded-full ${k.sign > 0 ? 'bg-yes-soft text-yes' : 'bg-sky-50 text-ink-2'}`} aria-hidden>{k.icon}</span>
+                      <span className={`grid size-10 place-items-center rounded-full ${k.sign > 0 ? 'bg-yes-soft text-yes' : 'bg-raised text-ink-2'}`} aria-hidden>{k.icon}</span>
                       <div className="min-w-0 flex-1"><p className="text-[15px] font-medium">{k.label}</p><p className="text-[13px] text-muted">{dateTime(mv.created_at)}</p></div>
                       <p className={`num text-[15px] font-semibold ${k.sign > 0 ? 'text-yes' : ''}`}>{k.sign > 0 ? '+' : '−'}${money(mv.amount)}</p>
                     </li>
@@ -131,6 +131,11 @@ export function MeView() {
               <li>Your Pollar wallet is yours. Pollar keeps its key, not us.</li>
             </ul>
             <a href={addrLink(me.user.seat)} target="_blank" rel="noreferrer noopener" className="mt-3 inline-flex h-10 items-center gap-1.5 text-[14px] font-semibold text-accent hover:underline">See your balance account on Solana<ExternalLink className="size-4" aria-hidden /></a>
+          </Card>
+
+          <Card className="mt-4 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:p-6">
+            <div className="flex-1"><h2 className="text-[17px] font-semibold">Look</h2><p className="mt-0.5 text-[14px] text-muted">Saved on this device.</p></div>
+            <LookSwitch />
           </Card>
 
           <Button variant="ghost" full className="mt-6" busy={busy === 'out'} onClick={signOut}><LogOut className="size-5" aria-hidden />Sign out</Button>
@@ -159,4 +164,11 @@ export function MeView() {
       ) : null}
     </NeedSignIn>
   );
+}
+
+function LookSwitch() {
+  const [t, setT] = useState<'dark' | 'light'>('dark');
+  useEffect(() => { setT(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'); }, []);
+  const set = (n: 'dark' | 'light') => { document.documentElement.dataset.theme = n; document.cookie = `fc_theme=${n}; path=/; max-age=31536000; samesite=lax`; setT(n); };
+  return <Segmented id="look" value={t} onChange={set} options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} />;
 }

@@ -162,7 +162,7 @@ export function MarketView({ slug }: { slug: string }) {
         </div>
 
         <aside className={final ? 'order-first' : 'space-y-4 lg:sticky lg:top-24'}>
-          <div className={final ? 'card p-5' : 'squircle card card-glow hidden p-5 lg:block [--r-lg:24px]'}>{panel('yes')}</div>
+          <div className={final ? 'card p-5' : 'squircle card hidden p-5 lg:block [--r-lg:24px]'}>{panel('yes')}</div>
           {myPos && (Number(myPos.yes) > 0 || Number(myPos.no) > 0) && m.status !== 'settled' ? (
             <div className="card p-5 text-[15px]">
               <h2 className="eyebrow mb-3">Your bets here</h2>

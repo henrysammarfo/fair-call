@@ -53,7 +53,7 @@ export function ProofSection() {
                 </div>
                 <p className={clsx('display shrink-0 text-[40px] font-semibold leading-none', tone(row.outcome))}>{word(row.outcome)}</p>
               </div>
-              <div className="mt-7 min-h-[220px]">{seen && steps.length ? <TraceWaterfall steps={steps} /> : seen ? <p className="rounded-[16px] bg-well p-4 text-[14.5px] text-muted">{row.summary ?? 'This verdict was saved before we started timing each step.'}</p> : null}</div>
+              <div className="mt-7 min-h-[150px]">{seen && steps.length ? <TraceWaterfall steps={steps} /> : seen ? <p className="rounded-[16px] bg-well p-4 text-[14.5px] text-muted">{row.summary ?? 'This verdict was saved before we started timing each step.'}</p> : null}</div>
               {link && row.sig ? (
                 <a href={link} target="_blank" rel="noreferrer" className="mt-6 flex items-center gap-3 rounded-[16px] bg-well p-3.5 hover:bg-raised">
                   <SolanaMark className="size-4 shrink-0" />
