@@ -89,7 +89,7 @@ Backup link (GitHub release asset, downloads the same file): https://github.com/
 
 If the form only accepts YouTube or Loom, upload `fair-call-demo.mp4` there as Unlisted and paste that link instead.
 
-**How judges can test in 60 seconds:** Open the live URL, press Markets, pick the Settled tab and open a market: read the three quotes marked Found on page, press Listen, then press "Verdict saved in our program" to see the on-chain record. To make a market, sign in with Google or email through Pollar (100 USDC (devnet test)), open Make, type or say a yes or no question, watch the referee answer live, then press Approve and lock on the rules card: it links to the Solana receipt.
+**How judges can test in 60 seconds:** Open the live URL, press Markets, pick the Settled tab and open a market: read the three quotes marked Found on page, press Listen, then press "Verdict saved in our program" to see the on-chain record. To make a market, sign in with Google or email through Pollar (2 USDC (Circle devnet) welcome while the treasury has it, plus 100 free FCALL from Get on the Me page), open Make, type or say a yes or no question, watch the referee answer live, pick USDC or FCALL, then press Approve and lock on the rules card: it links to the Solana receipt.
 
 **What was built during the hackathon:** All code: the Next.js app, the server and database, the referee pipeline, the Anchor program, the design and the docs. Before the hackathon there was only idea research. The first version traded through the pm-AMM program; on 28 Nov it was replaced by our own program so that markets, the vault, verdicts and refunds are ours.
 
