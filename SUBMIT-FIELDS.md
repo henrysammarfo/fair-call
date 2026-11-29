@@ -27,7 +27,7 @@ Ask any yes or no question in plain words, typed or spoken (ElevenLabs speech to
 
 People bet with one tap in the token each market picked: USDC (Circle devnet) or FCALL, our own Fair Call token. Each bet is a real devnet transfer into the market's vault. Sign in is Google or email through Pollar: no wallet, no seed words, no fees.
 
-After the deadline, Firecrawl reads the exact pages named in the rules. Three different AI models answer on their own, and a vote only counts if its quote is found word for word on the page. Two must agree. The program records the outcome, the agreement count and fingerprints of the pages and every AI answer, then pays winners from the vault. If the referees cannot agree, the program refunds every stake. Press Listen to hear the verdict and the quote it rests on (ElevenLabs text to speech).
+After the deadline, Firecrawl reads the exact pages named in the rules. Three different AI models answer on their own, and a vote only counts if its quote is found word for word on the page. Two must agree. The program records the outcome, the agreement count and fingerprints of the pages and every AI answer, then pays winners from the vault. If the referees cannot agree, the program refunds every stake. Press Listen to hear the verdict and the quote it rests on (ElevenLabs text to speech; the device voice is used only if that call fails).
 
 Supabase holds the data, keeps a copy of every page the referees read, stores profile pictures and pushes every bet and verdict live. Built solo in Accra.
 
@@ -89,7 +89,7 @@ Backup link (GitHub release asset, downloads the same file): https://github.com/
 
 If the form only accepts YouTube or Loom, upload `fair-call-demo.mp4` there as Unlisted and paste that link instead.
 
-**How judges can test in 60 seconds:** Open the live URL, press Markets, pick the Settled tab and open a market: read the three quotes marked Found on page, press Listen, then press "Verdict saved in our program" to see the on-chain record. To make a market, sign in with Google or email through Pollar (2 USDC (Circle devnet) welcome while the treasury has it, plus 100 free FCALL from Get on the Me page), open Make, type or say a yes or no question, watch the referee answer live, pick USDC or FCALL, then press Approve and lock on the rules card: it links to the Solana receipt.
+**How judges can test in 60 seconds:** Open the live URL, press Markets, pick the Settled tab (it includes USDC and FCALL markets, and Refunded cards) and open a market: read the three quotes marked Found on page, press Listen (ElevenLabs text to speech; the device voice is used only if that call fails), then press "Verdict saved in our program" to see the on-chain record. For a refunded example, open https://faircall-app.vercel.app/markets/will-the-accra-metropolitan-assembly-announce-free-7228. To make a market, sign in with Google or email through Pollar (2 USDC (Circle devnet) welcome while the treasury has it, plus 100 free FCALL from Get on the Me page), open Make, type or say a yes or no question, watch the referee answer live, pick USDC or FCALL, then press Approve and lock on the rules card: it links to the Solana receipt.
 
 **What was built during the hackathon:** All code: the Next.js app, the server and database, the referee pipeline, the Anchor program, the design and the docs. Before the hackathon there was only idea research. The first version traded through the pm-AMM program; on 28 Nov it was replaced by our own program so that markets, the vault, verdicts and refunds are ours.
 
@@ -106,7 +106,7 @@ If the form only accepts YouTube or Loom, upload `fair-call-demo.mp4` there as U
 **Partner use, one line each:**
 - **Pollar:** Google or email sign in verified on our server, Pollar wallet top-ups (needs devnet USDC in the Pollar wallet), and a button that opens Pollar's ramp when Pollar has a route open and says so plainly when it does not.
 - **Firecrawl:** reads the exact source pages named in each market's locked rules at verdict time; if they cannot be read, the market refunds.
-- **ElevenLabs:** speak your question; hear the verdict with the quote it rests on.
+- **ElevenLabs:** speak your question (Scribe first, Whisper on Groq if ElevenLabs is down); hear the verdict with the quote it rests on (ElevenLabs text to speech; the device voice is used only if that call fails).
 - **Supabase:** main Postgres database; Auth identity mirror for Pollar users; Storage copies of every page the referees read; Realtime live updates.
 
 **Team:** Henry Sam Marfo (solo), Accra, Ghana.
@@ -131,7 +131,7 @@ Sign in with Google or email through Pollar, verified on our server; the Google 
 Firecrawl is how the referees see the world: at verdict time it scrapes the exact source pages written into the locked rules (no open web search: if they cannot be read the market refunds), and every page copy is saved by fingerprint so anyone can check the quote the verdict rests on.
 
 **ElevenLabs**
-Speech to text: press the mic on /make and say your question; ElevenLabs Scribe turns it into the market question. Text to speech: press Listen on any verdict to hear the answer, the reason and the exact quote. The demo video narration is also ElevenLabs.
+Speech to text: press the mic on /make and say your question; ElevenLabs Scribe turns it into the market question (Whisper on Groq is the backup if ElevenLabs is down). Text to speech: press Listen on any verdict to hear the answer, the reason and the exact quote (ElevenLabs; the device voice is used only if that call fails). The demo video narration is also ElevenLabs.
 
 **Supabase**
 Supabase is the whole backend: Postgres is the only database (RLS on), Auth keeps an identity record for each Pollar user, Storage keeps every page the referees read plus profile pictures (resized to 256 px WebP on the server), and Realtime pushes every bet and verdict to open screens live.
