@@ -11,7 +11,7 @@ export type Market = {
   sources: { name: string; url: string }[]; unclear_rule: string; deadline: string; rule_hash: string;
   lock_sig: string | null; market_pda: string | null; market_id: string | null; create_sig: string | null;
   status: 'open' | 'deciding' | 'settled' | 'review'; outcome: 'yes' | 'no' | null; price_yes_bps: number;
-  volume_micro: string; traders: number; is_example: boolean; created_at: string; creator_user_id: string | null; faces?: { a: string; n: string }[];
+  volume_micro: string; traders: number; is_example: boolean; created_at: string; creator_user_id: string | null; mint?: string | null; token?: 'USDC' | 'FCALL'; faces?: { a: string; n: string }[];
 };
 
 export const ruleHash = (r: { question: string; yes_means: string; no_means: string; sources: { url: string }[]; unclear_rule: string; deadline: string }) =>
@@ -23,7 +23,7 @@ export const MIN_SECONDS = 300;     // 5 minutes, so a question can be asked and
 export const MAX_SECONDS = 90 * 86400;
 
 export async function createMarket(userId: string | null, r: {
-  question: string; yes_means: string; no_means: string; sources: { name: string; url: string }[]; unclear_rule: string; category: string; deadline: Date; isExample?: boolean; liquidityUsd?: number;
+  question: string; yes_means: string; no_means: string; sources: { name: string; url: string }[]; unclear_rule: string; category: string; deadline: Date; isExample?: boolean; liquidityUsd?: number; token?: 'USDC' | 'FCALL';
 }) {
   const now = await chain.chainNow();
   const endTs = Math.floor(r.deadline.getTime() / 1000);
@@ -34,12 +34,12 @@ export async function createMarket(userId: string | null, r: {
   const hash = ruleHash(rules);
   const slug = slugify(r.question);
   // Opening the market in our program locks the rules fingerprint on chain before any bet can exist.
-  const made = await chain.createMarketOnChain({ endTs, ruleHash: hash, seedUsd: (r.liquidityUsd ?? 2) / 2 });
+  const made = await chain.createMarketOnChain({ endTs, ruleHash: hash, seedUsd: (r.liquidityUsd ?? (r.token === 'FCALL' ? 20 : 2)) / 2, token: r.token ?? 'USDC' });
   const row = await one<{ id: string }>(
     `insert into markets (slug, question, category, yes_means, no_means, sources, unclear_rule, deadline, rule_hash, lock_sig, creator_user_id, status, is_example, market_pda, market_id, create_sig, mint)
      values ($1,$2,$3,$4,$5,$6::text::jsonb,$7,$8,$9,$10,$11,'open',$12,$13,$14,$10,$15) returning id`,
-    [slug, r.question, r.category, r.yes_means, r.no_means, JSON.stringify(r.sources), r.unclear_rule, deadlineIso, hash, made.sig, userId, !!r.isExample, made.marketPda, made.marketId, chain.mint().toBase58()]);
-  return { id: row!.id, slug, rule_hash: hash, lock_sig: made.sig as string, market_pda: made.marketPda as string, seed: made.seed };
+    [slug, r.question, r.category, r.yes_means, r.no_means, JSON.stringify(r.sources), r.unclear_rule, deadlineIso, hash, made.sig, userId, !!r.isExample, made.marketPda, made.marketId, chain.mintOf(r.token ?? 'USDC').toBase58()]);
+  return { id: row!.id, slug, rule_hash: hash, lock_sig: made.sig as string, market_pda: made.marketPda as string, seed: made.seed, token: r.token ?? 'USDC' };
 }
 
 export async function listMarkets(opts: { status?: string; category?: string; page?: number; per?: number; search?: string }) {
@@ -47,7 +47,7 @@ export async function listMarkets(opts: { status?: string; category?: string; pa
   const page = Math.max(opts.page ?? 1, 1);
   const where: string[] = ['market_pda is not null'];
   const params: unknown[] = [];
-  if (opts.status === 'open') { params.push(chain.mint().toBase58()); where.push(`status = 'open' and deadline > now() and mint = $${params.length}`); }
+  if (opts.status === 'open') where.push(`status = 'open' and deadline > now()`);
   else if (opts.status === 'settled') where.push(`status in ('settled','review')`);
   else if (opts.status === 'closing') where.push(`status in ('open','deciding') and deadline <= now()`);
   if (opts.category && opts.category !== 'All') { params.push(opts.category); where.push(`category = $${params.length}`); }
@@ -56,10 +56,10 @@ export async function listMarkets(opts: { status?: string; category?: string; pa
   const total = await one<{ n: string }>(`select count(*)::text n from markets where ${w}`, params);
   params.push(per, (page - 1) * per);
   const rows = await q<Market>(`select markets.*, (select coalesce(json_agg(s.p order by s.t), '[]'::json) from (select price_after_bps p, created_at t from trades where trades.market_id = markets.id order by created_at desc limit 30) s) spark, (select coalesce(json_agg(json_build_object('a', f.a, 'n', f.n)), '[]'::json) from (select coalesce(u.avatar, 'u:' || u.photo_url, 's:' || substr(md5(u.id::text), 1, 10)) a, upper(left(coalesce(nullif(u.display_name, ''), 'S'), 1)) n from (select user_id, max(created_at) t from trades where trades.market_id = markets.id and user_id is not null group by user_id order by max(created_at) desc limit 5) tu join users u on u.id = tu.user_id) f) faces from markets where ${w} order by (status='open' and deadline > now()) desc, is_example desc, volume_micro desc, created_at desc limit $${params.length - 1} offset $${params.length}`, params);
-  return { rows, total: Number(total?.n ?? 0), page, per };
+  return { rows: rows.map((r) => ({ ...r, token: chain.tokenOf(r.mint) })), total: Number(total?.n ?? 0), page, per };
 }
 
-export const getMarket = (slug: string) => one<Market>(`select markets.*, (select coalesce(json_agg(json_build_object('a', f.a, 'n', f.n)), '[]'::json) from (select coalesce(u.avatar, 'u:' || u.photo_url, 's:' || substr(md5(u.id::text), 1, 10)) a, upper(left(coalesce(nullif(u.display_name, ''), 'S'), 1)) n from (select user_id, max(created_at) t from trades where trades.market_id = markets.id and user_id is not null group by user_id order by max(created_at) desc limit 5) tu join users u on u.id = tu.user_id) f) faces from markets where slug = $1`, [slug]);
+export const getMarket = async (slug: string) => { const m = await one<Market>(`select markets.*, (select coalesce(json_agg(json_build_object('a', f.a, 'n', f.n)), '[]'::json) from (select coalesce(u.avatar, 'u:' || u.photo_url, 's:' || substr(md5(u.id::text), 1, 10)) a, upper(left(coalesce(nullif(u.display_name, ''), 'S'), 1)) n from (select user_id, max(created_at) t from trades where trades.market_id = markets.id and user_id is not null group by user_id order by max(created_at) desc limit 5) tu join users u on u.id = tu.user_id) f) faces from markets where slug = $1`, [slug]); return m ? { ...m, token: chain.tokenOf(m.mint) } : m; };
 
 export async function priceHistory(marketId: string) {
   return q<{ t: string; p: number }>(`select created_at t, price_after_bps p from trades where market_id = $1 order by created_at asc limit 500`, [marketId]);
@@ -116,9 +116,10 @@ export async function collect(userId: string, slug: string) {
   const pos = await chain.position(seat.publicKey, m.market_pda!);
   const winning = m.outcome === 'yes' ? pos.yes : pos.no;
   if (winning <= 0n) throw new Error('You have nothing to collect on this one.');
-  const before = await chain.tokenBalance(seat.publicKey);
+  const mm = await chain.marketMint(m.market_pda!);
+  const before = await chain.tokenBalance(seat.publicKey, mm);
   const sig = await chain.claim(seat, m.market_pda!);
-  const after = await chain.tokenBalance(seat.publicKey);
+  const after = await chain.tokenBalance(seat.publicKey, mm);
   await q('insert into claims (market_id, user_id, amount, sig) values ($1,$2,$3,$4) on conflict do nothing', [m.id, userId, (after - before).toString(), sig]);
   await q('insert into money_moves(user_id, kind, amount, sig) values ($1,$2,$3,$4)', [userId, 'win', (after - before).toString(), sig]);
   return { sig, amount: (after - before).toString() };

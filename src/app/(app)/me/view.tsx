@@ -32,7 +32,7 @@ export function MeView() {
   const { me, reload } = useSession();
   const pollar = usePollar();
   const toast = useToast();
-  const [sheet, setSheet] = useState<'' | 'in' | 'out' | 'face' | 'usdc'>('');
+  const [sheet, setSheet] = useState<'' | 'in' | 'out' | 'face' | 'usdc' | 'fcall'>('');
   const [amt, setAmt] = useState('10');
   const [busy, setBusy] = useState('');
   const [rampNote, setRampNote] = useState('');
@@ -49,6 +49,16 @@ export function MeView() {
     catch (e) { toast((e as Error).message, 'bad'); } finally { setBusy(''); }
   }
   // Pollar lists the cash routes our app has turned on. If none fits, say so in plain words instead of opening an empty window.
+  const [fcNote, setFcNote] = useState('');
+  async function getFcall() {
+    setBusy('fcall'); setFcNote('');
+    try {
+      const r = await api<{ explorer: string }>('/api/faucet/fcall', { method: 'POST', json: {} });
+      setFcNote('100 FCALL sent. It is in your balance now.'); toast('100 FCALL added', 'ok', { href: r.explorer, label: 'View receipt' }); await reload();
+    } catch (e) { setFcNote(e instanceof Error ? e.message : 'Could not send FCALL. Try again.'); }
+    finally { setBusy(''); }
+  }
+  useEffect(() => { const a = new URLSearchParams(window.location.search).get('add'); if (a === 'fcall' || a === 'usdc') setSheet(a); }, []);
   async function seeQuote() {
     setBusy('quote'); setRampNote('');
     try {
@@ -100,10 +110,12 @@ export function MeView() {
                 </div>
               </div>
               <div className="an-tile p-6">
-                <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">TEST USDC BALANCE</p>
-                <p className="num mt-8 text-[44px] font-medium leading-none tracking-[-0.03em] text-white">$<Roll value={money(me.balance)} /></p>
-                <p className="mt-2 text-[17px] text-[#a1a1aa]">Play money on devnet</p>
-                <p className="text-[17px] text-[#a1a1aa]">No cash value</p>
+                <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">BALANCES</p>
+                <div className="mt-5 space-y-3">
+                  <div className="flex items-center gap-3"><img src="/tokens/usdc.svg" alt="" className="size-9 shrink-0" /><div className="min-w-0 flex-1"><p className="num text-[30px] font-medium leading-none tracking-[-0.03em] text-white"><Roll value={money(me.balance)} /> <span className="text-[15px] text-[#a1a1aa]">USDC</span></p><p className="mt-1 text-[12.5px] text-[#a1a1aa]">Circle devnet</p></div><button onClick={() => setSheet('usdc')} className="h-8 shrink-0 rounded-full bg-white/10 px-3 text-[12.5px] font-semibold text-white">Add</button></div>
+                  <div className="flex items-center gap-3"><img src="/tokens/fcall.png" alt="" className="size-9 shrink-0" /><div className="min-w-0 flex-1"><p className="num text-[30px] font-medium leading-none tracking-[-0.03em] text-white"><Roll value={money(me.fcall ?? '0')} /> <span className="text-[15px] text-[#a1a1aa]">FCALL</span></p><p className="mt-1 text-[12.5px] text-[#a1a1aa]">Fair Call token</p></div><button onClick={() => setSheet('fcall')} className="h-8 shrink-0 rounded-full bg-white/10 px-3 text-[12.5px] font-semibold text-white">Get</button></div>
+                </div>
+                <p className="mt-4 text-[12.5px] text-[#a1a1aa]">Both are devnet test tokens with no cash value.</p>
               </div>
               <div className="an-tile relative min-h-[190px] overflow-hidden p-6">
                 <div className="me-map absolute inset-0 opacity-50 [background-image:linear-gradient(115deg,transparent_48%,#2a2a30_49%,#2a2a30_51%,transparent_52%),linear-gradient(25deg,transparent_48%,#232328_49%,#232328_51%,transparent_52%)] [background-size:90px_70px,60px_80px]" aria-hidden />
@@ -170,8 +182,14 @@ export function MeView() {
           <nav aria-label="Legal" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-muted"><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/disclaimer" className="hover:text-ink">Test money, not gambling</Link></nav>
           </div>
 
-          <Sheet open={!!sheet} onClose={() => setSheet('')} title={sheet === 'face' ? 'Your picture' : sheet === 'usdc' ? 'Add USDC (Circle devnet)' : sheet === 'in' ? 'Add money' : 'Send to your Pollar wallet'}>
-            {sheet === 'face' ? <AvatarPicker current={me.user.avatar} hasPhoto={me.user.hasPhoto} onSaved={reload} /> : sheet === 'usdc' ? (
+          <Sheet open={!!sheet} onClose={() => setSheet('')} title={sheet === 'face' ? 'Your picture' : sheet === 'usdc' ? 'Add USDC (Circle devnet)' : sheet === 'fcall' ? 'Get free FCALL' : sheet === 'in' ? 'Add money' : 'Send to your Pollar wallet'}>
+            {sheet === 'face' ? <AvatarPicker current={me.user.avatar} hasPhoto={me.user.hasPhoto} onSaved={reload} /> : sheet === 'fcall' ? (
+              <div>
+                <div className="flex items-center gap-3"><img src="/tokens/fcall.png" alt="" className="size-12" /><p className="text-[14px] leading-relaxed text-muted">FCALL is Fair Call's own devnet token. Get 100 FCALL free once every 24 hours for each account and wallet. No cash value.</p></div>
+                <button disabled={busy === 'fcall'} onClick={getFcall} className="press mt-5 flex h-12 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-page disabled:opacity-50">{busy === 'fcall' ? 'Sending…' : 'Get 100 FCALL'}</button>
+                {fcNote ? <p className="mt-3 text-[13px] leading-relaxed text-muted" role="status">{fcNote}</p> : null}
+              </div>
+            ) : sheet === 'usdc' ? (
               <div>
                 <p className="text-[14px] leading-relaxed text-muted">Circle gives free devnet USDC. Copy your Fair Call address, open Circle's faucet, pick USDC and Solana Devnet, paste it and press Send. It arrives in seconds.</p>
                 <div className="mt-4 flex items-center gap-2 rounded-[14px] bg-well p-3"><span className="min-w-0 flex-1 break-all font-mono text-[13px]">{me.user.seat}</span><button onClick={() => copy(me.user.seat)} className="press h-9 shrink-0 rounded-full bg-raised px-3.5 text-[13px] font-semibold">Copy</button></div>

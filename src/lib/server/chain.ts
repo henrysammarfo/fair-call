@@ -5,8 +5,7 @@ import {
 } from '@solana/web3.js';
 import {
   createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync,
-  createTransferCheckedInstruction, getAccount, TOKEN_PROGRAM_ID,
-} from '@solana/spl-token';
+  createTransferCheckedInstruction, getAccount, TOKEN_PROGRAM_ID, createMintToInstruction } from '@solana/spl-token';
 import { createHash } from 'node:crypto';
 import bs58 from 'bs58';
 import { env } from './env';
@@ -28,6 +27,12 @@ let _t: Keypair | null = null, _r: Keypair | null = null;
 export const treasury = () => (_t ??= kpFrom(env.treasurySecret));
 export const referee = () => (_r ??= kpFrom(env.refereeSecret));
 export const mint = () => new PublicKey(env.mint);
+/** Our own token, FCALL ("Fair Call"). The treasury is its mint authority, so the FCALL faucet and FCALL market seeds are minted. */
+export const FCALL_MINT = process.env.FCALL_MINT || '8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53';
+export const fcallMint = () => new PublicKey(FCALL_MINT);
+export type Tok = 'USDC' | 'FCALL';
+export const tokenOf = (m: string | null | undefined): Tok => (m && m === env.mint ? 'USDC' : 'FCALL');
+export const mintOf = (t: Tok) => (t === 'FCALL' ? fcallMint() : mint());
 export const ata = (owner: PublicKey, m: PublicKey = mint()) => getAssociatedTokenAddressSync(m, owner, true);
 
 
@@ -87,6 +92,10 @@ export async function fundFromTreasury(owner: PublicKey, micro: bigint): Promise
   if ((await tokenBalance(treasury().publicKey)) < micro) return null;
   return send([ensureAta(owner), createTransferCheckedInstruction(ata(treasury().publicKey), mint(), ata(owner), treasury().publicKey, micro, DECIMALS)], []);
 }
+export async function mintFcall(owner: PublicKey, micro: bigint): Promise<string> {
+  const m = fcallMint();
+  return send([ensureAta(owner, m), createMintToInstruction(m, ata(owner, m), treasury().publicKey, micro)], []);
+}
 export const treasuryBalance = () => tokenBalance(treasury().publicKey);
 /** Each market stores the token it was opened with. Old markets keep settling in their own token. */
 const _mints = new Map<string, PublicKey>();
@@ -132,19 +141,22 @@ function betIx(owner: PublicKey, market: PublicKey, side: 'yes' | 'no', amount: 
 }
 
 /** Opens a market in our own Fair Call program: rules fingerprint locked, vault created, and the house seeds both sides equally so the odds start at 50/50. */
-export async function createMarketOnChain(opts: { endTs: number; ruleHash: string; seedUsd: number }) {
+export async function createMarketOnChain(opts: { endTs: number; ruleHash: string; seedUsd: number; token?: Tok }) {
   const ref = referee(), t = treasury();
   const id = BigInt(Math.floor(Math.random() * 2 ** 48));
   const market = marketPda(id);
+  const m = mintOf(opts.token ?? 'USDC'); const fc = opts.token === 'FCALL';
   let seed = BigInt(Math.round(opts.seedUsd * MICRO));
-  if (seed > 0n && (await tokenBalance(t.publicKey)) < seed * 2n) seed = 0n; // house too low: open at 50/50 with no seed
+  if (!fc && seed > 0n && (await tokenBalance(t.publicKey, m)) < seed * 2n) seed = 0n; // house too low: open at 50/50 with no seed
   const create = new TransactionInstruction({
     programId: PROGRAM_ID,
-    keys: [acct(ref.publicKey, true), acct(t.publicKey, true, true), acct(mint()), acct(market, false, true), acct(vaultPda(market), false, true), acct(SystemProgram.programId), acct(TOKEN)],
+    keys: [acct(ref.publicKey, true), acct(t.publicKey, true, true), acct(m), acct(market, false, true), acct(vaultPda(market), false, true), acct(SystemProgram.programId), acct(TOKEN)],
     data: Buffer.concat([disc('global:create_market'), u64(id), hex32(opts.ruleHash), i64(opts.endTs)]),
   });
   const ixs = [create];
-  if (seed > 0n) ixs.push(betIx(t.publicKey, market, 'yes', seed), betIx(t.publicKey, market, 'no', seed));
+  if (fc && seed > 0n) ixs.unshift(ensureAta(t.publicKey, m), createMintToInstruction(m, ata(t.publicKey, m), t.publicKey, seed * 2n));
+  if (seed > 0n) ixs.push(betIx(t.publicKey, market, 'yes', seed, m), betIx(t.publicKey, market, 'no', seed, m));
+  _mints.set(market.toBase58(), m);
   const sig = await send(ixs, [ref]);
   return { marketId: id.toString(), marketPda: market.toBase58(), sig, seed: seed.toString() };
 }

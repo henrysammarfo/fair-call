@@ -10,7 +10,7 @@ import { api, money, pct } from '@/lib/client/api';
 import { useSession } from '@/lib/client/session';
 import type { Market, Position } from '@/lib/client/types';
 
-const ADD = [1, 2, 5];
+const ADD_USDC = [1, 2, 5], ADD_FCALL = [5, 10, 25];
 
 /** The bet ticket: pick a side, set an amount, see what you could win, place it. Every state says what is happening. */
 export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?: Position | undefined; onDone: () => void; initialSide?: 'yes' | 'no' }) {
@@ -27,8 +27,9 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
   const mine = side === 'yes' ? py : pn;
   const price = Math.min(0.99, Math.max(0.01, side === 'yes' ? m.price_yes_bps / 10000 : 1 - m.price_yes_bps / 10000));
   const payout = n <= 0 ? 0 : py + pn > 0 ? (n * (py + pn + n)) / (mine + n) : n / price;
-  const bal = me ? Number(me.balance) / 1e6 : 0;
-  const reason = n <= 0 ? 'Enter an amount' : n < 1 ? 'The smallest bet is $1' : n > bal ? 'Not enough USDC' : n > 1000 ? 'The largest bet is $1,000' : '';
+  const fc = m.token === 'FCALL'; const T = fc ? 'FCALL' : 'USDC'; const ADD = fc ? ADD_FCALL : ADD_USDC;
+  const bal = me ? Number(fc ? me.fcall ?? '0' : me.balance) / 1e6 : 0;
+  const reason = n <= 0 ? 'Enter an amount' : n < 1 ? `The smallest bet is 1 ${T}` : n > bal ? `Not enough ${T}` : n > 1000 ? `The largest bet is 1,000 ${T}` : '';
   const sideWord = side === 'yes' ? 'Yes' : 'No';
 
   async function run() {
@@ -37,7 +38,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
     try {
       const r = await api<{ link?: string }>(`/api/markets/${m.slug}/trade`, { method: 'POST', json: { side, action: 'buy', amount: n } });
       setState('done');
-      toast(`You bet $${n} on ${sideWord}`, 'ok', r.link ? { href: r.link, label: 'View receipt' } : undefined);
+      toast(`You bet ${n} ${T} on ${sideWord}`, 'ok', r.link ? { href: r.link, label: 'View receipt' } : undefined);
       await Promise.all([reload(), onDone()]);
       setTimeout(() => setState('idle'), 1800);
     } catch (e) { setState('error'); setErr((e as Error).message || 'That bet did not go through. Try again.'); setTimeout(() => setState('idle'), 1600); }
@@ -56,7 +57,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
     <div>
       <div className="mb-4 flex items-center justify-between">
         <p className="eyebrow">Place a bet</p>
-        <p className="font-mono text-[11px] text-muted">Balance <span className="num text-ink-2">${money(me.balance)}</span></p>
+        <p className="font-mono text-[11px] text-muted">Balance <span className="num text-ink-2">{money(fc ? me.fcall ?? '0' : me.balance)} {T}</span></p>
       </div>
 
       <div role="radiogroup" aria-label="Your answer" className="grid grid-cols-2 gap-1 rounded-[18px] bg-well p-1">
@@ -75,7 +76,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
       <div className="mt-3 rounded-[18px] bg-well p-4 focus-within:shadow-[inset_0_0_0_1px_var(--c-accent)]">
         <label htmlFor="amt" className="eyebrow">Amount</label>
         <div className="mt-2 flex items-baseline">
-          <span className="num text-[40px] font-semibold leading-none text-faint">$</span>
+          <span className="num mr-2 text-[16px] font-semibold leading-none text-faint">{T}</span>
           <input id="amt" inputMode="decimal" autoComplete="off" value={amount} aria-describedby="amt-hint"
             onChange={(e) => { setErr(''); setAmount(e.target.value.replace(/[^0-9.]/g, '').slice(0, 7)); }}
             className="num w-full min-w-0 bg-transparent pl-1 text-[40px] font-semibold leading-none tracking-[-0.03em] outline-none" />
@@ -88,16 +89,16 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
 
       <div className="mt-3 flex items-baseline justify-between px-1">
         <span className="text-[14px] text-muted">To win</span>
-        <span className={clsx('display text-[28px] font-semibold tracking-[-0.03em]', side === 'yes' ? 'text-yes' : 'text-no')}>$<RollingNumber value={payout} format={(x) => x.toFixed(2)} /></span>
+        <span className={clsx('display text-[28px] font-semibold tracking-[-0.03em]', side === 'yes' ? 'text-yes' : 'text-no')}><RollingNumber value={payout} format={(x) => x.toFixed(2)} /> <span className="text-[15px]">{T}</span></span>
       </div>
       <p id="amt-hint" className="px-1 text-[12.5px] text-muted">{n > 0 && payout > 0 ? `If ${sideWord} is right and nobody else bets. Winners share the pot.` : 'Winners share the pot in proportion to what they put in.'}</p>
 
       {bal < 1 ? (
-        <Link href="/me#add" className="press mt-4 flex h-14 w-full items-center justify-center rounded-full bg-ink text-[16px] font-semibold text-page">Add USDC</Link>
+        <Link href={fc ? '/me?add=fcall' : '/me?add=usdc'} className="press mt-4 flex h-14 w-full items-center justify-center rounded-full bg-ink text-[16px] font-semibold text-page">{fc ? 'Get free FCALL' : 'Add USDC'}</Link>
       ) : <MorphButton state={state} tone={side} disabled={!!reason} onClick={run} className="mt-4 h-14 w-full rounded-full text-[16px]"
-        labels={{ idle: reason || `Bet ${sideWord} · $${n}`, loading: 'Placing…', done: '✓ Bet placed', error: 'Not placed' }} />}
+        labels={{ idle: reason || `Bet ${sideWord} · ${n} ${T}`, loading: 'Placing…', done: '✓ Bet placed', error: 'Not placed' }} />}
       {err ? <p role="alert" className="mt-2 text-center text-[13.5px] font-medium text-no">{err}</p> : null}
-      <p className="mt-3 text-center font-mono text-[11px] text-muted">USDC (Circle devnet) on Solana · no fees · bets stay in until the verdict</p>
+      <p className="mt-3 text-center font-mono text-[11px] text-muted">{fc ? 'FCALL, the Fair Call devnet token' : 'USDC (Circle devnet)'} on Solana · no fees · bets stay in until the verdict</p>
     </div>
   );
 }

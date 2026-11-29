@@ -41,7 +41,7 @@ export function MarketCard({ m, now, i = 0 }: { m: Market & { spark?: number[] }
             {final
               ? <p className={clsx('font-[family-name:var(--font-archivo)] text-[30px] font-extrabold leading-none', m.status === 'review' ? 'text-amber-300' : m.outcome === 'yes' ? 'text-[#4ade80]' : 'text-[#fb7185]')}>{word}</p>
               : <p className="num font-[family-name:var(--font-archivo)] text-[34px] font-extrabold leading-none"><Roll value={`${yes}%`} /><span className="ml-1.5 font-sans text-[11px] font-medium uppercase tracking-[.06em] text-white/75">yes</span></p>}
-            <div className="flex shrink-0 flex-col items-end gap-1"><FaceStack faces={m.faces} total={m.traders} size={20} /><p className="num text-right font-mono text-[11px] text-white/80">${money(m.volume_micro)} · {m.traders} {m.traders === 1 ? 'person' : 'people'}</p></div>
+            <div className="flex shrink-0 flex-col items-end gap-1"><FaceStack faces={m.faces} total={m.traders} size={20} /><p className="num text-right font-mono text-[11px] text-white/80">{money(m.volume_micro)} {m.token ?? 'USDC'} · {m.traders} {m.traders === 1 ? 'person' : 'people'}</p></div>
           </div>
         </div>
       </Link>

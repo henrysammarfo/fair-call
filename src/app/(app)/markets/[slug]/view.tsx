@@ -79,7 +79,7 @@ export function MarketView({ slug }: { slug: string }) {
   }
   async function collect() {
     setCollecting(true);
-    try { const r = await api<{ amount: string }>(`/api/markets/${slug}/collect`, { method: 'POST' }); toast(`You collected $${money(r.amount)}`); await Promise.all([pos.reload(), reloadMe()]); }
+    try { const r = await api<{ amount: string }>(`/api/markets/${slug}/collect`, { method: 'POST' }); toast(`You collected ${money(r.amount)} ${m?.token ?? 'USDC'}`); await Promise.all([pos.reload(), reloadMe()]); }
     catch (e) { toast((e as Error).message, 'bad'); } finally { setCollecting(false); }
   }
   async function share() {
@@ -127,7 +127,7 @@ export function MarketView({ slug }: { slug: string }) {
             <p className="inline-flex h-8 items-center gap-2 rounded-full bg-black/25 pl-1.5 pr-3 text-[12.5px] ring-1 ring-white/15 backdrop-blur"><span className="rounded-full bg-white/15 px-2 py-0.5">{m.category}</span>{closed ? 'Ended' : 'Ends'} {new Date(m.deadline).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} GMT</p>
             <h1 className="break-anywhere mt-5 text-[clamp(30px,4vw,50px)] font-medium leading-[1.05] tracking-[-0.035em]">{(() => { const w = m.question.split(' '); const h = Math.ceil(w.length / 2); return <>{w.slice(0, h).join(' ')} <span className="text-white/60">{w.slice(h).join(' ')}</span></>; })()}</h1>
             <div className="mt-5 flex flex-wrap items-center gap-2">{m.is_example ? <Pill tone="accent">Example</Pill> : null}<StatusPill m={m} now={now} /></div>
-            <div className="mt-6 flex items-center gap-3 text-[13.5px] text-white/85"><FaceStack faces={m.faces} total={m.traders} size={28} ring="ring-black/30" /><span className="num">{m.traders} {m.traders === 1 ? 'person' : 'people'} · ${money(m.volume_micro)} in play · rules locked on Solana</span></div>
+            <div className="mt-6 flex items-center gap-3 text-[13.5px] text-white/85"><FaceStack faces={m.faces} total={m.traders} size={28} ring="ring-black/30" /><span className="num">{m.traders} {m.traders === 1 ? 'person' : 'people'} · {money(m.volume_micro)} {m.token ?? 'USDC'} in play · rules locked on Solana</span></div>
           </div>
           <div className={final ? 'be-frost rounded-[18px] p-5 text-white' : 'be-frost hidden rounded-[18px] p-5 text-white lg:block'}>
             <div className="mb-4 flex items-center gap-1 text-[12.5px]"><span className="rounded-full bg-white px-3 py-1 font-medium text-black">Bet</span><span className="rounded-full px-3 py-1 text-white/75">Rules below</span><span className="ml-auto text-white/70">No fees</span></div>
@@ -148,7 +148,7 @@ export function MarketView({ slug }: { slug: string }) {
                   </div>
                 </div>
                 <dl className="num grid grid-cols-2 gap-x-6 gap-y-1.5 text-right">
-                  <dt className="eyebrow self-center">Volume</dt><dd className="text-[15px] font-semibold">${money(m.volume_micro)}</dd>
+                  <dt className="eyebrow self-center">Volume</dt><dd className="text-[15px] font-semibold">{money(m.volume_micro)} {m.token ?? 'USDC'}</dd>
                   <dt className="eyebrow self-center">People</dt><dd className="flex items-center justify-end gap-2 text-[15px] font-semibold"><FaceStack faces={m.faces} total={m.traders} size={22} ring="ring-[var(--c-card,#141416)]" />{m.traders}</dd>
                 </dl>
               </div>
