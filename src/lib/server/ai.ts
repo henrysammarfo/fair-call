@@ -1,4 +1,5 @@
 import 'server-only';
+import { sourceAllowed } from '@/lib/rules';
 import { env } from './env';
 
 export const MODELS = [
@@ -39,7 +40,7 @@ export async function groqJSON<T>(model: string, system: string, user: string, m
 
 /** Llama Prompt Guard 2: flags text that tries to give orders to an AI. */
 export async function looksLikeInjection(text: string): Promise<boolean> {
-  if (!env.groqKey) return false;
+  if (!env.groqKey) return true; // fail closed: an unchecked page is not used
   try {
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
@@ -47,11 +48,12 @@ export async function looksLikeInjection(text: string): Promise<boolean> {
       body: JSON.stringify({ model: 'meta-llama/llama-prompt-guard-2-86m', messages: [{ role: 'user', content: text.slice(0, 2000) }] }),
       signal: AbortSignal.timeout(15_000),
     });
+    if (!res.ok) return true;
     const body = await res.json();
     const out = String(body?.choices?.[0]?.message?.content ?? '');
     const score = parseFloat(out);
     return Number.isFinite(score) ? score > 0.8 : /malicious|injection|jailbreak/i.test(out);
-  } catch { return false; }
+  } catch { return true; }
 }
 
 export type RuleCard = {
@@ -71,7 +73,7 @@ The deadline is given separately; refer to it as "the deadline".
 Rules for good rules:
 1. Judge what actually happened by the deadline, as reported after the fact. Never use forecasts or predictions as the answer, unless the question is itself about a forecast.
 2. Replace every vague word (a lot, big, soon, many, popular, good, crash, moon, etc.) with a number or a fact a web page can show, and list each one in flags.
-3. Pick sources that publish the final result: official sites, results pages, records, data pages. Prefer pages whose address will not change.
+3. Pick sources that publish the final result: official sites, results pages, records, data pages. Prefer pages whose address will not change. Only use these trusted sites or official government sites: coingecko.com, coinmarketcap.com, coinbase.com, binance.com, finance.yahoo.com, reuters.com, apnews.com, bbc.com, espn.com, premierleague.com, fifa.com, uefa.com, cafonline.com, nba.com, solana.com, bog.gov.gh, myjoyonline.com, graphic.com.gh. For a price question, say the price AT the deadline settles it.
 4. unclear_rule must say: if the sources disagree, are missing, or do not show the answer, nobody wins and everyone gets back what they put in.`;
 
 export async function draftRuleCard(input: string, deadlineIso: string): Promise<RuleCard> {
@@ -85,7 +87,7 @@ export async function draftRuleCard(input: string, deadlineIso: string): Promise
     question: clean(card.question, 200),
     yes_means: clean(card.yes_means), no_means: clean(card.no_means), unclear_rule: clean(card.unclear_rule) || 'If the sources disagree, are missing, or do not show the answer, nobody wins and everyone gets back what they put in.',
     category: ['Money', 'Tech', 'Sport', 'World', 'Weather', 'Culture'].includes(card.category) ? card.category : 'World',
-    sources: (Array.isArray(card.sources) ? card.sources : []).filter((s) => /^https:\/\/[^\s]+$/.test(s?.url ?? '')).slice(0, 3)
+    sources: (Array.isArray(card.sources) ? card.sources : []).filter((s) => /^https:\/\/[^\s]+$/.test(s?.url ?? '') && sourceAllowed(s.url)).slice(0, 3)
       .map((s) => ({ name: clean(s.name, 80), url: s.url.slice(0, 300) })),
     flags: (Array.isArray(card.flags) ? card.flags : []).slice(0, 3).map((f) => ({ words: clean(f.words, 80), why: clean(f.why, 200), better: clean(f.better, 200) })),
   };

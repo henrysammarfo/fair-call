@@ -9,6 +9,7 @@ import { MorphButton, RollingNumber, springSnappy, type MorphState } from '@/com
 import { api, money, pct } from '@/lib/client/api';
 import { useSession } from '@/lib/client/session';
 import type { Market, Position } from '@/lib/client/types';
+import { bettingClosesAt, MIN_BET } from '@/lib/rules';
 
 const ADD_USDC = [1, 2, 5], ADD_FCALL = [5, 10, 25];
 
@@ -29,7 +30,9 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
   const payout = n <= 0 ? 0 : py + pn > 0 ? (n * (py + pn + n)) / (mine + n) : n / price;
   const fc = m.token === 'FCALL'; const T = fc ? 'FCALL' : 'USDC'; const ADD = fc ? ADD_FCALL : ADD_USDC;
   const bal = me ? Number(fc ? me.fcall ?? '0' : me.balance) / 1e6 : 0;
-  const reason = n <= 0 ? 'Enter an amount' : n < 1 ? `The smallest bet is 1 ${T}` : n > bal ? `Not enough ${T}` : n > 1000 ? `The largest bet is 1,000 ${T}` : '';
+  const closesAt = bettingClosesAt(m.created_at, m.deadline); const closed = Date.now() >= closesAt;
+  const closeTxt = new Date(closesAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const reason = closed ? 'Betting has closed' : n <= 0 ? 'Enter an amount' : n < MIN_BET ? `The smallest bet is ${MIN_BET} ${T}` : n > bal ? `Not enough ${T}` : n > 1000 ? `The largest bet is 1,000 ${T}` : '';
   const sideWord = side === 'yes' ? 'Yes' : 'No';
 
   async function run() {
@@ -99,6 +102,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
         labels={{ idle: reason || `Bet ${sideWord} · ${n} ${T}`, loading: 'Placing…', done: '✓ Bet placed', error: 'Not placed' }} />}
       {err ? <p role="alert" className="mt-2 text-center text-[13.5px] font-medium text-no">{err}</p> : null}
       <p className="mt-3 text-center font-mono text-[11px] text-muted">{fc ? 'FCALL, the Fair Call devnet token' : 'USDC (Circle devnet)'} on Solana · no fees · bets stay in until the verdict</p>
+      <p className="mt-1 text-center font-mono text-[11px] text-muted">{closed ? 'Betting has closed. The referees decide after the deadline.' : `Betting closes at ${closeTxt}, before the deadline, so nobody can bet on a known answer.`}</p>
     </div>
   );
 }

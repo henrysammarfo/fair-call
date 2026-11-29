@@ -5,6 +5,7 @@ import * as chain from './chain';
 import { seatOf } from './users';
 import { gatherEvidence, judge, tally } from './referee';
 import { broadcast } from './supabase';
+import { bettingClosesAt, MIN_BET } from '@/lib/rules';
 
 export type Market = {
   id: string; slug: string; question: string; category: string; yes_means: string; no_means: string;
@@ -79,6 +80,8 @@ export async function trade(userId: string, slug: string, side: 'yes' | 'no', ac
   if (action === 'sell') throw new Error('Bets stay in until the verdict.');
   if (m.status !== 'open' || new Date(m.deadline).getTime() <= Date.now()) throw new Error('This question has closed. No more bets.');
   if (amountMicro <= 0n) throw new Error('Pick an amount first.');
+  if (amountMicro < BigInt(MIN_BET * chain.MICRO)) throw new Error(`The smallest bet is ${MIN_BET}.`);
+  if (Date.now() >= bettingClosesAt(m.created_at, m.deadline)) throw new Error('Betting has closed for this question. The referees decide after the deadline.');
   const seat = await seatOf(userId);
   const amountIn = amountMicro;
   const sig = await chain.bet(seat, m.market_pda, side, amountIn);
@@ -138,6 +141,13 @@ export async function decide(slug: string) {
   if (new Date(m.deadline).getTime() > Date.now()) throw new Error('The deadline has not passed yet.');
   const st = await chain.marketState(m.market_pda);
   if (st && st.endTs > (await chain.chainNow())) throw new Error('The deadline has not passed on chain yet. Try in a few seconds.');
+  if (st && st.status !== 0) {
+    // Already settled in the program (a retry after a crash): the chain is the truth, never run a new verdict.
+    const outcome = st.status === 1 ? 'yes' : st.status === 2 ? 'no' : null;
+    await q(`update markets set status = $2, outcome = $3 where id = $1`, [m.id, outcome ? 'settled' : 'review', outcome]);
+    if (!outcome) await refundAll(m.id).catch((e) => console.error('refund', e));
+    return { status: outcome ? 'settled' as const : 'review' as const, outcome, fromChain: true };
+  }
   let v: { id: string } | null;
   try {
     await q(`update verdicts set status = 'failed', finished_at = now() where market_id = $1 and status = 'running' and started_at < now() - interval '3 minutes'`, [m.id]);
@@ -147,7 +157,7 @@ export async function decide(slug: string) {
   broadcast(m.slug, { kind: 'deciding' }).catch(() => {});
   try {
     const T0 = Date.now();
-    const evidence = await gatherEvidence(m.question, m.sources, m.slug);
+    const evidence = await gatherEvidence(m.question, m.sources, m.slug, m.deadline);
     const readMs = Date.now() - T0;
     const votes = await judge({ ...m, deadline: m.deadline }, evidence);
     const judgedAt = Date.now() - T0;

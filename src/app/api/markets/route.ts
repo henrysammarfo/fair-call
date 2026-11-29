@@ -1,3 +1,4 @@
+import { sourceAllowed } from '@/lib/rules';
 import { withUser, ok, fail, handle } from '@/lib/server/api';
 import { createMarket, listMarkets, MIN_SECONDS } from '@/lib/server/markets';
 export const runtime = 'nodejs';
@@ -26,6 +27,8 @@ export async function POST(req: Request) {
     if (card.question.length < 8 || !card.question.endsWith('?')) return fail('The question should be a full sentence that ends with a question mark.');
     if (card.yes_means.length < 5 || card.no_means.length < 5) return fail('Say what Yes means and what No means.');
     if (!card.sources.length) return fail('Add at least one source web page that will show the answer.');
+    const bad = card.sources.filter((x: { url: string }) => !sourceAllowed(x.url));
+    if (bad.length) return fail(`Use trusted sources only (for example CoinGecko, CoinMarketCap, Coinbase, Binance, Yahoo Finance, Reuters, BBC, ESPN or an official site). Not allowed: ${bad.map((x: { url: string }) => new URL(x.url).hostname).join(', ')}.`);
     if (Number.isNaN(deadline.getTime()) || deadline.getTime() < Date.now() + (MIN_SECONDS - 30) * 1000) return fail('The deadline must be at least 5 minutes away.');
     const made = await createMarket(user.id, { ...card, token: b?.token === 'FCALL' ? 'FCALL' : 'USDC', unclear_rule: card.unclear_rule || 'If the sources disagree or say nothing, nobody wins and everyone gets back what they put in.', deadline });
     return ok(made, 201);

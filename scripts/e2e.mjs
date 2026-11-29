@@ -37,14 +37,20 @@ if (only.includes('FCALL')) {
   ok(fb >= 10_000_000n, `user holds FCALL (${Number(fb) / 1e6})`);
 }
 
+// Audit fixes: trusted sources only, and the API enforces the smallest bet.
+{
+  const bad = await a('/api/markets', { question: 'Will this random blog say yes at the deadline?', category: 'World', yes_means: 'The blog says yes.', no_means: 'The blog says no.',
+    sources: [{ name: 'Random blog', url: 'https://random-blog.example.net/post' }], unclear_rule: 'Refund.', deadline: new Date(Date.now() + 20 * 60e3).toISOString() });
+  ok(bad.status === 400 && /trusted sources/i.test(bad.j.error ?? ''), 'a source outside the trusted list is refused');
+}
 async function market(token) {
   const big = token === 'FCALL' ? 10_000_000n : 2_000_000n, small = big / 2n;
   const L = (x) => `[${token}] ${x}`;
   const deadline = new Date(Date.now() + 5 * 60e3 + 20e3).toISOString();
   const made = await a('/api/markets', {
     question: 'Will Bitcoin trade above 50,000 US dollars on CoinGecko at the deadline?', category: 'Money', token,
-    yes_means: 'The CoinGecko Bitcoin page shows a price above 50,000 US dollars when the referee checks after the deadline.',
-    no_means: 'The CoinGecko Bitcoin page shows a price of 50,000 US dollars or less.',
+    yes_means: 'The CoinGecko Bitcoin price at the deadline (the recorded price nearest the deadline time) is above 50,000 US dollars.',
+    no_means: 'The CoinGecko Bitcoin price at the deadline is 50,000 US dollars or less.',
     sources: [{ name: 'CoinGecko Bitcoin', url: 'https://www.coingecko.com/en/coins/bitcoin' }],
     unclear_rule: 'If the sources disagree, are missing, or do not show the answer, nobody wins and everyone gets back what they put in.', deadline,
   });
@@ -56,10 +62,17 @@ async function market(token) {
   ok((await a(`/api/markets/${slug}/trade`, { side: 'yes', action: 'buy', amount: Number(big) / 1e6 })).status === 200, L(`Yes bet placed (${Number(big) / 1e6})`));
   ok((await b(`/api/markets/${slug}/trade`, { side: 'no', action: 'buy', amount: Number(small) / 1e6 })).status === 200, L(`No bet placed (${Number(small) / 1e6})`));
   ok((await a(`/api/markets/${slug}/trade`, { side: 'yes', action: 'sell', amount: 1 })).status >= 400, L('selling is refused: bets stay in'));
+  ok((await a(`/api/markets/${slug}/trade`, { side: 'yes', action: 'buy', amount: 0.5 })).status === 400, L('a bet under the minimum is refused'));
   ok((await a(`/api/markets/${slug}/decide`, {})).status >= 400, L('referee refuses before the deadline'));
   m = (await a(`/api/markets/${slug}`)).j;
   const seed = BigInt(made.j.seed ?? 0);
   ok(BigInt(m.market.pool_yes) === seed + big && BigInt(m.market.pool_no) === seed + small, L(`vault pools add up (house seed ${Number(seed) / 1e6} each side + bets)`));
+  // Betting cutoff: short markets stop taking bets in their last third, long ones 10 minutes before the deadline.
+  const created = new Date(m.market.created_at).getTime(), dl = new Date(m.market.deadline).getTime();
+  const closes = dl - Math.min(600e3, (dl - created) / 3);
+  await new Promise((r) => setTimeout(r, Math.max(0, closes - Date.now() + 4000)));
+  const late = await a(`/api/markets/${slug}/trade`, { side: 'yes', action: 'buy', amount: 1 });
+  ok(Date.now() < dl && late.status === 400 && /closed/i.test(late.j.error ?? ''), L('bets refused in the cutoff before the deadline'));
   const wait = new Date(deadline).getTime() - Date.now() + 8000;
   console.log(L(`waiting ${Math.round(wait / 1000)} s for the deadline...`));
   await new Promise((r) => setTimeout(r, Math.max(0, wait)));
@@ -68,6 +81,9 @@ async function market(token) {
   console.log(L('verdict'), JSON.stringify(d.j));
   ok(d.j.status === 'settled' && d.j.outcome === 'yes', L('three referees settle it Yes with checked quotes'));
   m = (await a(`/api/markets/${slug}`)).j;
+  ok((m.verdict?.evidence ?? []).some((e) => /price at the deadline \(/i.test(e.title)), L('referees read the recorded price at the deadline, not the live price'));
+  const again = await a(`/api/markets/${slug}/decide`, {});
+  ok(again.j.status === 'settled' && (again.j.outcome ?? 'yes') === 'yes', L('deciding again keeps the saved verdict'));
   ok(m.onchain.status === 1 && /^[0-9a-f]{64}$/.test(m.onchain.votesHash) && !/^0+$/.test(m.onchain.votesHash), L('verdict and referee answer fingerprint stored in the program'));
   const c1 = await a(`/api/markets/${slug}/collect`, {});
   ok(c1.status === 200 && BigInt(c1.j.amount) > big, L(`winner collects more than they put in (${c1.j.amount}) ${c1.j.link ?? c1.j.sig ?? ''}`));
