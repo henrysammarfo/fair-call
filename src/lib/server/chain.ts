@@ -82,8 +82,10 @@ const ensureAta = (owner: PublicKey, m: PublicKey = mint()) =>
   createAssociatedTokenAccountIdempotentInstruction(treasury().publicKey, ata(owner, m), owner, m);
 
 export async function chainNow(): Promise<number> {
+  // RPC nodes sometimes do not have the newest block yet: step back a few slots, then fall back to the clock.
   const slot = await conn().getSlot('confirmed');
-  return (await conn().getBlockTime(slot)) ?? Math.floor(Date.now() / 1000);
+  for (const back of [0, 2, 8]) { try { const t = await conn().getBlockTime(slot - back); if (t) return t; } catch { /* try an older slot */ } }
+  return Math.floor(Date.now() / 1000);
 }
 
 /** Circle devnet USDC cannot be minted by us: new money comes from the treasury's balance (funded from Circle's faucet
