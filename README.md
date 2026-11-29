@@ -2,10 +2,11 @@
 
 **Bet on anything with friends. The rules are locked before the first bet, and three AI referees settle it with quotes you can check. If they can't agree, everyone gets their money back.**
 
-Practice money only, on Solana devnet. Built for the Dev3pack Global Hackathon, 27 to 29 November 2026, by Henry Sam Marfo, a student in Accra.
+Bets use USDC (devnet test): our own 6 decimal SPL token on Solana devnet, named on chain, not Circle's USDC and with no cash value. Built for the Dev3pack Global Hackathon, 27 to 29 November 2026, by Henry Sam Marfo, a student in Accra.
 
 **Live app:** https://faircall-app.vercel.app
 **Our Solana program (devnet):** [`9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo`](https://explorer.solana.com/address/9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo?cluster=devnet)
+**USDC (devnet test) mint:** [`8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53`](https://explorer.solana.com/address/8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53?cluster=devnet) (our own SPL token, 6 decimals; not Circle's USDC)
 **Demo video (2:05, with voiceover):** https://faircall-app.vercel.app/demo/fair-call-demo.mp4 (also attached to the [v1.0-dev3pack release](https://github.com/henrysammarfo/fair-call/releases/tag/v1.0-dev3pack))
 **Source code:** https://github.com/henrysammarfo/fair-call (MIT)
 
@@ -26,7 +27,7 @@ No install, no wallet, no seed words. Every page works on a phone and in light o
    - the outcome and how many referees agreed;
    - fingerprints of the source pages and of every referee's full answer.
 5. **Open a refunded market** (Settled tab, look for **Refunded**). The sources did not settle it, so nobody won and every stake went back, paid by the program from the market vault.
-6. **Make a market.** Sign in with Google or email through Pollar (you get 100 practice dollars), then open **Make**. Type a yes or no question, or press the mic and say it (ElevenLabs speech to text). The referee answers live, streamed word by word, then hands you an approval card with the rules: Yes means, No means, If unclear, sources and deadline. **Edit**, **Cancel**, or **Approve and lock**. Approving writes the rules fingerprint to our Solana program and opens the market; the card shows the fingerprint and a link to the devnet transaction.
+6. **Make a market.** Sign in with Google or email through Pollar (you get 100 USDC (devnet test)), then open **Make**. Type a yes or no question, or press the mic and say it (ElevenLabs speech to text). The referee answers live, streamed word by word, then hands you an approval card with the rules: Yes means, No means, If unclear, sources and deadline. **Edit**, **Cancel**, or **Approve and lock**. Approving writes the rules fingerprint to our Solana program and opens the market; the card shows the fingerprint and a link to the devnet transaction.
 7. **Bet.** Pick a market and tap Yes or No: it is a real devnet transaction, and we pay the fees. **My bets** shows your stakes; **Proof** lists every verdict with its on-chain receipts.
 
 ---
@@ -59,6 +60,19 @@ Fair Call answers it differently:
 | **Supabase** | Postgres is the app's database: users, sessions, markets, bets and verdicts, all server side. Storage also holds profile photos (cropped to 256 px WebP on our server). Auth keeps an identity record for each Pollar user. Storage keeps a copy of every page the referees read, under its fingerprint, so anyone can check the exact text later. Realtime pushes each bet and verdict to open screens instantly. |
 | **Groq** | Runs the three referee models (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`), the rule writer and its live streamed note on the Make page (`/api/rules/chat`, server-sent events), and a prompt-attack guard that refuses questions or pages trying to give the referees orders. |
 
+## How Pollar is integrated
+
+**Product idea.** Fair Call is a prediction market for friends where the rules lock before the first bet and three AI referees settle it with quotes you can check. Pollar is what lets anyone join without knowing what a wallet is.
+
+**User flow with Pollar.**
+1. Press **Sign in** and pick Google or email. The Pollar modal runs the login (`@pollar/react`, `PollarProvider` in `src/components/PollarShell.tsx`, `usePollar()` in `src/app/login/view.tsx`).
+2. The browser sends the Pollar access token to `POST /api/auth/pollar`. Our server verifies it with Pollar's Server API (`POST https://server.api.pollar.xyz/v3/tokens/verify`, `src/lib/server/pollar.ts`) using our secret key, never trusting the client.
+3. On first sign in we store the Pollar user id, email, name, Pollar Solana wallet address and Google photo (`src/lib/server/users.ts`), create the user's Fair Call account on Solana devnet and fund it with 100 USDC (devnet test). Then we issue our own httpOnly session cookie.
+4. On **Me** the user sees their Pollar Solana wallet. **Add money** sends USDC (devnet test) from the Pollar wallet with the Pollar SDK (`pollar.sendPayment({ chain: 'SOLANA', ... })`), and `POST /api/money/pollar-in` reads that transaction from the chain and credits it only if it really went from that Pollar wallet to that user's Fair Call account. **Send money** (`POST /api/money/cashout`) moves it back to the Pollar wallet; we pay the fee.
+5. **See a cash quote** opens Pollar's bank or mobile money ramp in test mode (`pollar.openRampModal()`), which is the path to Ghana cedis and mobile money for a real money version.
+
+**Why it matters.** No seed words, no browser extension, no SOL for fees: a first time user in Accra signs in with Google and places a bet in under a minute. Solana is enabled for the app in the Pollar dashboard.
+
 ---
 
 ## How it works
@@ -79,7 +93,7 @@ Fair Call answers it differently:
 | Instruction | Who signs | What it does |
 |---|---|---|
 | `create_market(id, rule_hash, deadline)` | referee key, treasury pays | Creates the market account with the rules fingerprint and deadline, plus a token vault owned by the market. |
-| `bet(side, amount)` | the user's account key, treasury pays | Moves practice dollars into the vault and records the stake in a position account. Refused after the deadline. |
+| `bet(side, amount)` | the user's account key, treasury pays | Moves USDC (devnet test) into the vault and records the stake in a position account. Refused after the deadline. |
 | `settle(outcome, agree, evidence_hash, votes_hash)` | referee key only | After the deadline: records Yes, No or refund, the number of referees that agreed, and the two fingerprints. If nobody backed the winning side it turns into a refund on its own. |
 | `claim()` | the user's account key | Pays a winner `stake × pot ÷ winning side` from the vault, or returns the full stake on a refund. Can't be claimed twice. |
 
@@ -87,9 +101,9 @@ Events: `MarketOpened`, `BetPlaced`, `Verdict`, `Claimed`.
 
 ### Keys and custody (honest version)
 
-- Each user gets a Solana account key ("Seat") made on our server, encrypted with AES-256-GCM, and stored in the database. The server signs bets and claims for the user, so nobody has to manage a wallet. That is custodial, which is fine for practice money on devnet, and it is the first thing that changes before real money (see Roadmap).
+- Each user gets a Solana account key ("Seat") made on our server, encrypted with AES-256-GCM, and stored in the database. The server signs bets and claims for the user, so nobody has to manage a wallet. That is custodial, which is fine for test USDC on devnet, and it is the first thing that changes before real money (see Roadmap).
 - Pollar handles identity and the user's own Pollar wallet. Pollar cannot sign calls into a custom Solana program, which is why the Seat exists.
-- The referee key is the only key that can settle a market. The treasury pays fees and is the practice-dollar mint authority.
+- The referee key is the only key that can settle a market. The treasury pays fees and is the mint authority of the USDC (devnet test) token.
 
 ---
 
@@ -154,7 +168,7 @@ TREASURY=<treasury keypair> MINT_KEYPAIR=<mint keypair> npm run test:program   #
 
 ## Licence and legal
 
-Code: [MIT](LICENSE). Using the hosted app: [Terms](https://faircall-app.vercel.app/terms), [Privacy](https://faircall-app.vercel.app/privacy) and the [practice money notice](https://faircall-app.vercel.app/disclaimer) (practice dollars on devnet, no cash value, not gambling). All three are linked in the site footer.
+Code: [MIT](LICENSE). Using the hosted app: [Terms](https://faircall-app.vercel.app/terms), [Privacy](https://faircall-app.vercel.app/privacy) and the [test USDC notice](https://faircall-app.vercel.app/disclaimer) (USDC (devnet test) on devnet, no cash value, not gambling). All three are linked in the site footer.
 
 ### Running it on Vercel with Supabase
 

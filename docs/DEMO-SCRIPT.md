@@ -8,7 +8,7 @@ Record on the live site, https://faircall-app.vercel.app. Use one laptop browser
 | Time | Screen | Say (plain, your own words are fine) |
 |---|---|---|
 | 0:00 to 0:15 | Home page, laptop | "Prediction markets have a trust problem. This year Polymarket traders sued, saying rules changed after they bet. Fair Call fixes who decides. I'm Henry, a student in Accra." |
-| 0:15 to 0:35 | Scroll to **Open right now**, click a market. Point at the ticker and odds. | "Anyone can bet on anything, with practice money on Solana devnet. No wallet, no seed words: you sign in with Google through Pollar and get 100 practice dollars." |
+| 0:15 to 0:35 | Scroll to **Open right now**, click a market. Point at the ticker and odds. | "Anyone can bet on anything, with test USDC on Solana devnet. No wallet, no seed words: you sign in with Google through Pollar and get 100 USDC (devnet test)." |
 | 0:35 to 1:05 | **Make** tab: press the mic and say "Will Bitcoin trade above 50,000 dollars on CoinGecko in 5 minutes?" (ElevenLabs turns it into text), or type it and press send. The referee answers live, then the **Market rules** card arrives: Yes means, No means, sources, If unclear. Press **Approve and lock**, then point at the fingerprint and **Receipt**. | "I ask in plain words. The referee answers live and writes the rules first: what counts as Yes, what counts as No, which page decides it, and if it's unclear, everyone gets refunded. I approve, and their fingerprint goes into our own Solana program before anyone can bet." |
 | 1:05 to 1:25 | Phone window: open the market, **Bet Yes**, the ticket slides up, press **Bet $10 on Yes**, success animation. | "Betting is one tap. Every bet is a real devnet transaction into the market's vault. We pay the fees." |
 | 1:25 to 2:05 | Laptop: open the **settled** market. Show the three referee cards with their quotes and **Found on page**. Press **Listen**. | "After the deadline, Firecrawl reads the named page. Three different AI referees answer on their own, and a vote only counts if its quote really is on the page. Two must agree." (Let the voice play: answer, reason, the quote.) |
@@ -24,5 +24,5 @@ Record on the live site, https://faircall-app.vercel.app. Use one laptop browser
 ## Checks before uploading
 
 - Length under 3:00.
-- "practice money" and "devnet" are said out loud once and visible on screen.
+- "test USDC" and "devnet" are said out loud once and visible on screen.
 - No keys, emails or tokens visible in the address bar or dev tools.

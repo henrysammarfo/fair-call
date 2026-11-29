@@ -25,7 +25,7 @@ Scores are honest self-scores out of 100. Bar: 80 to pass, 90 is the target.
 | **Repo quality** | Typed Next.js 15 app, `npm run typecheck`, ESLint, 38 program attack tests (`program/tests/program.test.mjs`), full end to end script (`scripts/e2e.mjs`), README, BIBLE, demo script, scorecard, MIT licence, `.env.example`, secrets never committed (history scanned for key patterns: clean). | 92 |
 | **Solana / SDK depth** | Own Rust program (`program/src/lib.rs`): `create_market` stores the rules fingerprint before any bet, `bet` moves SPL tokens into a market-owned vault, `settle` stores outcome, agreement count and fingerprints of evidence and AI answers, `claim` pays winners or refunds. Treasury pays fees (users never need SOL). Memo receipts. | 93 |
 | **Stage 2: code inspection** | Clear layout: `src/lib/server/{chain,referee,markets,ai}.ts`, `src/app/api/*`. Security: same-origin check on every write, hashed sessions, AES-256-GCM seat keys, prompt-injection guard, constant-time admin token. | 91 |
-| **Stage 2: founder-market fit** | Student in Accra building for people who want a bet between friends settled fairly; Ghana local questions and mobile money in the roadmap; practice money first, honest custody notes. | 88 |
+| **Stage 2: founder-market fit** | Student in Accra building for people who want a bet between friends settled fairly; Ghana local questions and mobile money in the roadmap; test USDC first, honest custody notes. | 88 |
 | **Stage 2: live demo verification** | Every claim links to a checkable thing: Explorer receipts from market pages, `/proof`, saved page copies in Supabase Storage. Judges can make a market themselves on `/make`. The live app uses a dedicated Helius devnet RPC (server side only), not the public endpoint. | 91 |
 
 ## 2. Submission checklist (FAQ "What do I need to submit?" + hub guidance)
@@ -40,7 +40,7 @@ Scores are honest self-scores out of 100. Bar: 80 to pass, 90 is the target.
 | Live link | https://faircall-app.vercel.app (redeploy v12 after approval). |
 | Complete README (judges' AI reads it) | Judge path, partner jobs, architecture, program instructions, custody, before vs during, run it yourself, tests, roadmap, licence and legal. |
 | An app, not a landing page | Markets, Make (chat), My bets, Proof, Me; real devnet transactions. |
-| Legal | `/terms`, `/privacy`, `/disclaimer` (practice money, not gambling), linked in every footer, on sign in and on Me. |
+| Legal | `/terms`, `/privacy`, `/disclaimer` (test USDC, not gambling), linked in every footer, on sign in and on Me. |
 
 ## 3. Tracks
 

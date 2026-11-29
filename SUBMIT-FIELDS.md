@@ -2,6 +2,45 @@
 
 Everything below is final copy. Repo is public, video is live, site is live. Paste field by field.
 
+## Step 1 of the app.dev3pack.xyz form (exact values)
+
+**Project Name** (50 max): Fair Call
+
+**One-liner** (120 max): Bet on anything in USDC on Solana: rules lock first, three AI referees quote the source, unclear means refund.
+
+**Partner tracks to tick:** Best App Overall on Solana; Best DeFi App on Solana; Best Agentic App on Solana; Best Solana app using Firecrawl; Best Solana app built with ElevenLabs; Best Solana app powered by Pollar; Best Solana app using Supabase. Do NOT tick Best Seeker Mobile App or Byte.
+
+**Category:** DeFi
+
+**Have you vibecoded your project using NoahAI?** No
+
+**When did you build this project?** I built this project during the hackathon
+
+**Smart Contract / Program Address:** 9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo
+
+**Submitting from a local hub?** Accra / Ghana if listed (else leave empty; the Ghana local track is judged from the hub)
+
+**Description** (300 words max, this is about 260):
+Prediction markets break on one question: who decides what happened? This year Polymarket traders sued over rules they say changed after bets were placed, and a handful of wallets control the votes that settle disputes. Fair Call fixes the referee.
+
+Ask any yes or no question in plain words, typed or spoken (ElevenLabs speech to text). An AI referee answers live and writes the rules: what counts as Yes, what counts as No, which pages decide it, and what happens if it is unclear. You approve, and our own Anchor program on Solana devnet stores the rules fingerprint and opens a vault for the market before anyone can bet.
+
+People bet USDC (devnet test, our own SPL mint) with one tap. Each bet is a real devnet transfer into the market's vault. Sign in is Google or email through Pollar: no wallet, no seed words, no fees.
+
+After the deadline, Firecrawl reads the exact pages named in the rules. Three different AI models answer on their own, and a vote only counts if its quote is found word for word on the page. Two must agree. The program records the outcome, the agreement count and fingerprints of the pages and every AI answer, then pays winners from the vault. If the referees cannot agree, the program refunds every stake. Press Listen to hear the verdict and the quote it rests on (ElevenLabs text to speech).
+
+Supabase holds the data, keeps a copy of every page the referees read, stores profile pictures and pushes every bet and verdict live. Built solo in Accra.
+
+**Tech Stack** (multi select; pick whichever of these appear): Solana, Rust, Anchor, TypeScript, Next.js, React, Node.js, Tailwind CSS, Supabase, PostgreSQL, Vercel, Pollar, Firecrawl, ElevenLabs, Groq, OpenAI (gpt-oss models via Groq)
+
+**Per track integration answers** (if a track opens its own "Describe your integration" and "Code snippet / GitHub link" boxes): use the matching paragraph in "Per track answers" below; for the code link use the file named there, e.g. https://github.com/henrysammarfo/fair-call/blob/master/src/lib/server/referee.ts for Firecrawl.
+
+**Steps 3 to 5 (links, video, team):** Live demo https://faircall-app.vercel.app, repo https://github.com/henrysammarfo/fair-call, video link below, team Henry Sam Marfo (solo).
+
+---
+
+## Longer copy (for any extra boxes)
+
 **Project name:** Fair Call
 
 **One-liner (job first):** Bet on anything with friends: the rules are locked before the first bet, three AI referees settle it with quotes you can check, and if they can't agree everyone gets their money back.
@@ -16,7 +55,7 @@ Fair Call fixes the referee.
 
 1. Ask any yes or no question in plain words, typed or spoken (ElevenLabs).
 2. An AI writes the rules: what counts as Yes, what counts as No, which pages decide it, and what happens if it's unclear. You edit them, then lock them. Our own Rust program on Solana stores the rules fingerprint and opens a vault for the market before any bet can exist.
-3. People bet practice dollars with one tap. Each bet is a real devnet transaction into the vault. Sign in is Google or email through Pollar: no wallet, no seed words, no fees.
+3. People bet USDC (devnet test) with one tap. Each bet is a real devnet transaction into the vault. Sign in is Google or email through Pollar: no wallet, no seed words, no fees.
 4. After the deadline, Firecrawl reads the pages named in the rules. Three different AI models answer on their own. A vote only counts if its quote is found word for word on the page. Two counted votes must agree.
 5. The program records the verdict: the outcome, how many referees agreed, and fingerprints of the pages and of every AI answer. Winners claim their share of the pot from the vault. If the referees can't agree, the program refunds every stake.
 6. Press Listen to hear the verdict, the reason, and the exact quote it rests on.
@@ -32,7 +71,7 @@ Supabase holds the app data server side, keeps a copy of every page the referees
 - ElevenLabs
 - Supabase
 - Ghana local track (Ghana hub)
-- Solana Mobile: leave unticked (phone web app only, no Mobile Wallet Adapter)
+- Solana Mobile (Seeker): leave unticked; it needs a native Android APK with Mobile Wallet Adapter
 
 **Hub / region:** Ghana (Accra)
 
@@ -50,7 +89,7 @@ Backup link (GitHub release asset, downloads the same file): https://github.com/
 
 If the form only accepts YouTube or Loom, upload `fair-call-demo.mp4` there as Unlisted and paste that link instead.
 
-**How judges can test in 60 seconds:** Open the live URL, press Markets, pick the Settled tab and open a market: read the three quotes marked Found on page, press Listen, then press "Verdict saved in our program" to see the on-chain record. To make a market, sign in with Google or email through Pollar (100 practice dollars), open Make, type or say a yes or no question, watch the referee answer live, then press Approve and lock on the rules card: it links to the Solana receipt.
+**How judges can test in 60 seconds:** Open the live URL, press Markets, pick the Settled tab and open a market: read the three quotes marked Found on page, press Listen, then press "Verdict saved in our program" to see the on-chain record. To make a market, sign in with Google or email through Pollar (100 USDC (devnet test)), open Make, type or say a yes or no question, watch the referee answer live, then press Approve and lock on the rules card: it links to the Solana receipt.
 
 **What was built during the hackathon:** All code: the Next.js app, the server and database, the referee pipeline, the Anchor program, the design and the docs. Before the hackathon there was only idea research. The first version traded through the pm-AMM program; on 28 Nov it was replaced by our own program so that markets, the vault, verdicts and refunds are ours.
 
@@ -72,7 +111,7 @@ If the form only accepts YouTube or Loom, upload `fair-call-demo.mp4` there as U
 
 **Team:** Henry Sam Marfo (solo), Accra, Ghana.
 
-**Anything else:** MIT licensed. Terms, Privacy and the practice money notice are at /terms, /privacy and /disclaimer. Practice money only, on Solana devnet. Custody is honest and documented: user keys are encrypted server side for the practice version; own-wallet signing comes before any real money.
+**Anything else:** MIT licensed. Terms, Privacy and the test USDC notice are at /terms, /privacy and /disclaimer. Bets use USDC (devnet test): our own 6 decimal SPL token on Solana devnet, named on chain, not Circle's USDC and with no cash value. Custody is honest and documented: user keys are encrypted server side for the practice version; own-wallet signing comes before any real money.
 
 ## Per track answers (paste where the form asks "how does your project use this track" or similar)
 
