@@ -2,6 +2,7 @@
 // the market must close before the referees can decide it.
 // Usage: BASE=http://localhost:3000 node scripts/e2e.mjs
 const BASE = process.env.BASE || 'http://localhost:3000';
+if (process.env.VERCEL_BYPASS) (await import('./vercel-fetch.mjs')).install();
 let fails = 0;
 const ok = (cond, what) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${what}`); if (!cond) fails++; };
 async function login(who, name) {
@@ -15,7 +16,7 @@ async function login(who, name) {
 const t0 = Date.now();
 const a = await login('e2ea', 'Test Ama'), b = await login('e2eb', 'Test Kofi');
 const balA0 = BigInt((await a('/api/me')).j.balance ?? 0);
-ok(balA0 > 0n, 'signed in user has practice dollars');
+ok(balA0 > 0n, 'signed in user has USDC (devnet test)');
 
 const blocked = await fetch(BASE + '/api/markets', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://evil.example' }, body: '{}' });
 ok(blocked.status === 403, 'write from another site is refused');
