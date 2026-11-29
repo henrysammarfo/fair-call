@@ -105,7 +105,7 @@ If the form only accepts YouTube or Loom, upload `fair-call-demo.mp4` there as U
 
 **Partner use, one line each:**
 - **Pollar:** Google or email sign in verified on our server, Pollar wallet top-ups, and a bank or mobile money ramp quote in test mode.
-- **Firecrawl:** reads the exact source pages named in each market's locked rules at verdict time; search only as a fallback.
+- **Firecrawl:** reads the exact source pages named in each market's locked rules at verdict time; if they cannot be read, the market refunds.
 - **ElevenLabs:** speak your question; hear the verdict with the quote it rests on.
 - **Supabase:** main Postgres database; Auth identity mirror for Pollar users; Storage copies of every page the referees read; Realtime live updates.
 
@@ -128,7 +128,7 @@ AI agents do the settling on chain without a human. Firecrawl reads the exact pa
 Sign in with Google or email through Pollar, verified on our server; the Google profile photo becomes the default avatar; each user gets a Pollar Solana wallet shown on Me; Add money and Send money flows plus a bank or mobile money ramp quote (test mode) for Ghana.
 
 **Firecrawl**
-Firecrawl is how the referees see the world: at verdict time it scrapes the exact source pages written into the locked rules (search only as a fallback), and every page copy is saved by fingerprint so anyone can check the quote the verdict rests on.
+Firecrawl is how the referees see the world: at verdict time it scrapes the exact source pages written into the locked rules (no open web search: if they cannot be read the market refunds), and every page copy is saved by fingerprint so anyone can check the quote the verdict rests on.
 
 **ElevenLabs**
 Speech to text: press the mic on /make and say your question; ElevenLabs Scribe turns it into the market question. Text to speech: press Listen on any verdict to hear the answer, the reason and the exact quote. The demo video narration is also ElevenLabs.
