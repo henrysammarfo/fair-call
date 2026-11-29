@@ -15,7 +15,7 @@ async function login(who, name) {
   };
 }
 const t0 = Date.now();
-const a = await login('e2ea', 'Test Ama'), b = await login('e2eb', 'Test Kofi');
+const a = await login(process.env.E2E_A || 'e2ea', 'Test Ama'), b = await login(process.env.E2E_B || 'e2eb', 'Test Kofi');
 const balA0 = BigInt((await a('/api/me')).j.balance ?? 0);
 ok(balA0 > 0n, 'signed in user has USDC (Circle devnet)');
 
@@ -45,7 +45,8 @@ if (only.includes('FCALL')) {
   ok(bad.status === 400 && /trusted sources/i.test(bad.j.error ?? ''), 'a source outside the trusted list is refused');
 }
 async function market(token) {
-  const big = token === 'FCALL' ? 10_000_000n : 2_000_000n, small = big / 2n;
+  // Circle devnet USDC is scarce (faucet only), so USDC markets use the 1 USDC minimum on both sides.
+  const big = token === 'FCALL' ? 10_000_000n : 1_000_000n, small = token === 'FCALL' ? 5_000_000n : 1_000_000n;
   const L = (x) => `[${token}] ${x}`;
   const deadline = new Date(Date.now() + 5 * 60e3 + 20e3).toISOString();
   const made = await a('/api/markets', {
