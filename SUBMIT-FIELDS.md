@@ -25,7 +25,7 @@ Prediction markets break on one question: who decides what happened? This year P
 
 Ask any yes or no question in plain words, typed or spoken (ElevenLabs speech to text). An AI referee answers live and writes the rules: what counts as Yes, what counts as No, which pages decide it, and what happens if it is unclear. You approve, and our own Anchor program on Solana devnet stores the rules fingerprint and opens a vault for the market before anyone can bet.
 
-People bet USDC (devnet test, our own SPL mint) with one tap. Each bet is a real devnet transfer into the market's vault. Sign in is Google or email through Pollar: no wallet, no seed words, no fees.
+People bet with one tap in the token each market picked: USDC (Circle devnet) or FCALL, our own Fair Call token. Each bet is a real devnet transfer into the market's vault. Sign in is Google or email through Pollar: no wallet, no seed words, no fees.
 
 After the deadline, Firecrawl reads the exact pages named in the rules. Three different AI models answer on their own, and a vote only counts if its quote is found word for word on the page. Two must agree. The program records the outcome, the agreement count and fingerprints of the pages and every AI answer, then pays winners from the vault. If the referees cannot agree, the program refunds every stake. Press Listen to hear the verdict and the quote it rests on (ElevenLabs text to speech).
 
@@ -55,7 +55,7 @@ Fair Call fixes the referee.
 
 1. Ask any yes or no question in plain words, typed or spoken (ElevenLabs).
 2. An AI writes the rules: what counts as Yes, what counts as No, which pages decide it, and what happens if it's unclear. You edit them, then lock them. Our own Rust program on Solana stores the rules fingerprint and opens a vault for the market before any bet can exist.
-3. People bet USDC (devnet test) with one tap. Each bet is a real devnet transaction into the vault. Sign in is Google or email through Pollar: no wallet, no seed words, no fees.
+3. People bet USDC (Circle devnet) or FCALL with one tap. Each bet is a real devnet transaction into the vault. Sign in is Google or email through Pollar: no wallet, no seed words, no fees.
 4. After the deadline, Firecrawl reads the pages named in the rules. Three different AI models answer on their own. A vote only counts if its quote is found word for word on the page. Two counted votes must agree.
 5. The program records the verdict: the outcome, how many referees agreed, and fingerprints of the pages and of every AI answer. Winners claim their share of the pot from the vault. If the referees can't agree, the program refunds every stake.
 6. Press Listen to hear the verdict, the reason, and the exact quote it rests on.
@@ -111,7 +111,7 @@ If the form only accepts YouTube or Loom, upload `fair-call-demo.mp4` there as U
 
 **Team:** Henry Sam Marfo (solo), Accra, Ghana.
 
-**Anything else:** MIT licensed. Terms, Privacy and the test USDC notice are at /terms, /privacy and /disclaimer. Bets use USDC (devnet test): our own 6 decimal SPL token on Solana devnet, named on chain, not Circle's USDC and with no cash value. Custody is honest and documented: user keys are encrypted server side for the practice version; own-wallet signing comes before any real money.
+**Anything else:** MIT licensed. Terms, Privacy and the test USDC notice are at /terms, /privacy and /disclaimer. Each market bets in USDC (Circle devnet, mint 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU) or FCALL (our own Fair Call token, mint 8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53, free from a rate limited faucet). Both have no cash value. Settlement safeguards (betting cutoff, price at the deadline, trusted sources only, named sources only, fail closed injection guard) are listed in the README under How markets settle. Custody is honest and documented: user keys are encrypted server side for the devnet version; own-wallet signing comes before any real money.
 
 ## Per track answers (paste where the form asks "how does your project use this track" or similar)
 

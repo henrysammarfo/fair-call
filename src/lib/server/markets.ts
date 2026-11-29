@@ -81,7 +81,7 @@ export async function trade(userId: string, slug: string, side: 'yes' | 'no', ac
   if (m.status !== 'open' || new Date(m.deadline).getTime() <= Date.now()) throw new Error('This question has closed. No more bets.');
   if (amountMicro <= 0n) throw new Error('Pick an amount first.');
   if (amountMicro < BigInt(MIN_BET * chain.MICRO)) throw new Error(`The smallest bet is ${MIN_BET}.`);
-  if (Date.now() >= bettingClosesAt(m.created_at, m.deadline)) throw new Error('Betting has closed for this question. The referees decide after the deadline.');
+  if (Date.now() >= bettingClosesAt(m.created_at, m.deadline)) throw new Error('This question is closed for bets. Betting stops shortly before the deadline, and the referees decide after it.');
   const seat = await seatOf(userId);
   const amountIn = amountMicro;
   const sig = await chain.bet(seat, m.market_pda, side, amountIn);

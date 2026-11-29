@@ -9,7 +9,8 @@ async function login(who, name) {
   const r = await fetch(BASE + '/api/dev/login', { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, ...(process.env.ADMIN_TOKEN ? { 'x-admin-token': process.env.ADMIN_TOKEN } : {}) }, body: JSON.stringify({ who, name }) });
   const c = r.headers.getSetCookie().map((x) => x.split(';')[0]).join('; ');
   return async (path, body) => {
-    const x = await fetch(BASE + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', origin: BASE, cookie: c }, body: body ? JSON.stringify(body) : undefined });
+    const go = () => fetch(BASE + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', origin: BASE, cookie: c }, body: body ? JSON.stringify(body) : undefined });
+    let x; for (let i = 0; ; i++) { try { x = await go(); break; } catch (e) { if (body || i >= 3) throw e; await new Promise((r) => setTimeout(r, 1500)); } } // reads retry on a dropped socket
     return { status: x.status, j: await x.json().catch(() => ({})) };
   };
 }
@@ -72,7 +73,7 @@ async function market(token) {
   const closes = dl - Math.min(600e3, (dl - created) / 3);
   await new Promise((r) => setTimeout(r, Math.max(0, closes - Date.now() + 4000)));
   const late = await a(`/api/markets/${slug}/trade`, { side: 'yes', action: 'buy', amount: 1 });
-  ok(Date.now() < dl && late.status === 400 && /closed/i.test(late.j.error ?? ''), L('bets refused in the cutoff before the deadline'));
+  ok(Date.now() < dl && late.status === 400 && /closed/i.test(late.j.error ?? ''), L(`bets refused in the cutoff before the deadline (${late.status} ${late.j.error ?? ''} ${Math.round((dl - Date.now()) / 1000)} s left)`));
   const wait = new Date(deadline).getTime() - Date.now() + 8000;
   console.log(L(`waiting ${Math.round(wait / 1000)} s for the deadline...`));
   await new Promise((r) => setTimeout(r, Math.max(0, wait)));
