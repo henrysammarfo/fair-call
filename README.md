@@ -7,7 +7,7 @@ Bets use USDC (devnet test): our own 6 decimal SPL token on Solana devnet, named
 **Live app:** https://faircall-app.vercel.app
 **Our Solana program (devnet):** [`9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo`](https://explorer.solana.com/address/9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo?cluster=devnet)
 **USDC (devnet test) mint:** [`8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53`](https://explorer.solana.com/address/8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53?cluster=devnet) (our own SPL token, 6 decimals; not Circle's USDC)
-**Demo video (2:05, with voiceover):** https://faircall-app.vercel.app/demo/fair-call-demo.mp4 (also attached to the [v1.0-dev3pack release](https://github.com/henrysammarfo/fair-call/releases/tag/v1.0-dev3pack))
+**Demo video (1:37, with voiceover):** https://faircall-app.vercel.app/demo/fair-call-demo.mp4 (also attached to the [v1.0-dev3pack release](https://github.com/henrysammarfo/fair-call/releases/tag/v1.0-dev3pack))
 **Source code:** https://github.com/henrysammarfo/fair-call (MIT)
 
 ---
