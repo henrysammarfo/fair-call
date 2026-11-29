@@ -2,7 +2,7 @@
 
 The single source of truth for how Fair Call works, why it is built this way, and the rules we keep. If code and this file disagree, fix one of them.
 
-Repo: https://github.com/henrysammarfo/fair-call (public, MIT). Live app: https://faircall-app.vercel.app. Demo video: https://faircall-app.vercel.app/demo/fair-call-demo.mp4 (backup: https://github.com/henrysammarfo/fair-call/releases/download/v1.0-dev3pack/fair-call-demo.mp4).
+Repo: https://github.com/henrysammarfo/fair-call (public, MIT). Live app: https://faircall-app.vercel.app. Demo video (1:49): https://faircall-app.vercel.app/demo/fair-call-demo.mp4 (backup: https://github.com/henrysammarfo/fair-call/releases/download/v1.0-dev3pack/fair-call-demo.mp4).
 
 ## 1. Promise
 
@@ -15,7 +15,7 @@ A person must be able to repeat that after ten seconds on the home page.
 1. Rules are locked on chain before the first bet. No edit after lock, ever.
 2. A referee vote counts only if its quote is found word for word on a page it was given.
 3. Two of three counted votes must agree. Otherwise the market is refunded on chain.
-4. Test money only on devnet: USDC (devnet test), our own SPL mint. "USDC" and "devnet" are visible wherever money shows.
+4. Test money only on devnet. Each market picks one token: USDC (Circle devnet), Circle's official devnet USDC (mint 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU), or FCALL, our own Fair Call token (mint 8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53). Neither has cash value. The token name and "devnet" are visible wherever money shows.
 5. Plain English in the UI, with:
    - no dashes as punctuation;
    - no jargon (no "wallet address", "shares" or "oracle" in user copy);
@@ -39,12 +39,13 @@ Next.js route handlers on Vercel (Node runtime)
   ├─ Supabase Storage: snapshots/<market>/<sha256>.md for every page read
   ├─ Supabase Realtime: broadcast market:<slug> and markets after bets and verdicts
   ├─ Supabase Auth: identity record per Pollar user (users.supabase_user_id)
-  ├─ Firecrawl: scrape named sources; search only if none readable
+  ├─ Firecrawl: scrape only the named sources; never searches the open web (none readable means refund)
   ├─ Groq: rule drafting + streamed referee note (/api/rules/chat, SSE); 3 referee models; prompt guard
   ├─ ElevenLabs: speech to text for asking; text to speech for verdicts
   └─ Solana devnet
        ├─ Fair Call program 9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo
-       ├─ USDC (devnet test) mint 8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53 (6 decimals, treasury is mint authority)
+       ├─ USDC (Circle devnet) mint 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU (Circle's, 6 decimals, we cannot mint it)
+       ├─ FCALL (Fair Call token) mint 8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53 (6 decimals, treasury is mint authority)
        └─ Memo program (readable verdict receipts)
 ```
 
@@ -52,9 +53,9 @@ Next.js route handlers on Vercel (Node runtime)
 
 | Key | Public address | Role |
 |---|---|---|
-| Treasury | GLZhSjzZAEkvbi6vYY5bergZjQK25NPmAv86N44KP9gT | Pays every fee and rent. Mint authority for pUSD. Program upgrade authority. Seeds 100 pUSD on each side of new markets. |
+| Treasury | GLZhSjzZAEkvbi6vYY5bergZjQK25NPmAv86N44KP9gT | Pays every fee and rent. Holds the Circle devnet USDC for the 2 USDC welcome and the 1 USDC seed per side. Mint authority for FCALL (100 FCALL faucet, 10 FCALL seed per side). Program upgrade authority. |
 | Referee | 544G4javN4X7ryCTRDigY8T2ESA8wnuEiLJ9drJKPfLq | Market authority. Only key that can call `settle`. Signs memo receipts. |
-| Seats | one per user | Encrypted with AES-256-GCM (SEAT_ENC_KEY) in `users.seat_secret_enc`. The server signs `bet` and `claim` for the user. Custodial by design for test USDC. |
+| Seats | one per user | Encrypted with AES-256-GCM (SEAT_ENC_KEY) in `users.seat_secret_enc`. The server signs `bet` and `claim` for the user. Custodial by design for devnet test tokens. |
 
 Secret files live outside the repo in `../.fc-secrets/`. They are never printed or committed.
 
@@ -85,7 +86,7 @@ Anyone can recompute all three from the API (`/api/markets/<slug>`).
 
 ## 5. Referee pipeline (`src/lib/server/referee.ts`)
 
-1. Firecrawl scrapes up to 3 named sources and keeps pages longer than 200 characters. It searches the web only if none of them could be read.
+1. Firecrawl scrapes up to 3 named sources (trusted list only, `src/lib/rules.ts`) and keeps pages longer than 200 characters. It never searches the open web: if none can be read there is no evidence and the market refunds. For a CoinGecko price question the referees also get the recorded price nearest the deadline (CoinGecko history, Coinbase candles as backup).
 2. Each page is trimmed to about 2,200 characters of the most relevant lines. Lines get extra weight for question words, numbers, prices and percentages, and for being near the top of the page. This keeps requests inside the free AI tier limits.
 3. The prompt guard checks each page. Flagged pages are dropped.
 4. Three models answer in parallel with JSON `{answer, reason, quotes}`. Quotes are checked against the page text after normalising case, spaces and markdown. Table cells are checked piece by piece, and every piece must be present. Short quotes need at least 4 characters and a digit.
@@ -110,7 +111,7 @@ The Make page is a chat, modelled on a chat composer with approval cards:
 
 - Theme variables `--c-*` live in `src/app/globals.css`. Dark is the default; light is available from the toggle. Both use `@theme inline`.
 - Light theme for the dark reference sections: `src/styles/light.css` (hand written) plus `src/styles/light-auto.css`, generated by `python3 tools/gen-light.py` from the colour classes in the code. Painted surfaces (`.on-art`) keep their dark colours. Contrast target: WCAG AA (4.5:1 text, 3:1 icons), checked in both themes on phone and desktop.
-- Legal pages: `/terms`, `/privacy`, `/disclaimer` (test USDC, not gambling), linked from every footer, the sign in page and Me. Code licence: MIT (`LICENSE`).
+- Legal pages: `/terms`, `/privacy`, `/disclaimer` (devnet test tokens, not gambling), linked from every footer, the sign in page and Me. Code licence: MIT (`LICENSE`).
 - Type:
   - Geist for display;
   - Inter for body;
@@ -146,7 +147,7 @@ The Make page is a chat, modelled on a chat composer with approval cards:
 
 ## 8. Known limits (say them, don't hide them)
 
-- The custodial Seat keys are fine for test USDC only.
+- The custodial Seat keys are fine for devnet test tokens only.
 - There is a single referee key. A challenge window and multiple keys come before real money.
 - Free AI tiers can rate limit the referees. A failed run leaves the market open for a retry.
 - Production uses a dedicated Helius devnet RPC through `SOLANA_RPC_URL` (server side only; the key never reaches the browser). Without it the app falls back to the public devnet RPC.
