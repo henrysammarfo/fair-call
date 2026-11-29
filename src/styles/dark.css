@@ -16,7 +16,7 @@
 [data-theme=dark] .r-gh { --c-page: #0d1117; --c-card: #0d1117; --c-accent: #58a6ff; --gh-line: #30363d; --gh-bg: #161b22; }
 /* page wrappers painted with a fixed light colour */
 [data-theme=dark] .ref-light.r-arc.bg-white, [data-theme=dark] .ref-light.r-board.bg-white, [data-theme=dark] .ref-light.r-mdx { background-color: var(--c-page) !important; color: var(--c-ink); }
-[data-theme=dark] .r-60 .fps-giant { color: #1c1c1f; }
+[data-theme=dark] .r-60 .fps-giant { color: #18181b; }
 [data-theme=dark] .r-board .bd-w { background: #141416; }
 [data-theme=dark] .r-board .bd-in { background: #1c1c1f; }
 [data-theme=dark] .r-arc .arc-card { background: radial-gradient(40% 50% at 95% 5%, rgb(90 120 220 / .35), transparent 70%), radial-gradient(45% 45% at 0% 100%, rgb(220 110 130 / .25), transparent 70%), radial-gradient(40% 40% at 55% 105%, rgb(220 180 100 / .2), transparent 70%), #121214; }

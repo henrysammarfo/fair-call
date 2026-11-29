@@ -314,7 +314,7 @@ export function BuiltLibraries({ start }: { start: string }) {
 
 /* ================= 7. FAQ — Dionis Selami "ThinkUI" ================= */
 const FAQ = [
-  { q: 'Is this real money?', a: 'No. You play with test USDC on Solana devnet, a test network. Nothing here can cost you real money.', k: 'PRACTICE_ONLY', I: I.Wallet },
+  { q: 'Is this real money?', a: 'No. You play with test USDC on Solana devnet, a test network. Nothing here can cost you real money.', k: 'TEST_USDC_ONLY', I: I.Wallet },
   { q: 'Who decides the result?', a: 'Three AI referees, each on its own. They read the pages the rules name and must quote the line that backs their answer. Two of three must agree.', k: 'THREE_REFEREES', I: I.Gavel },
   { q: 'What if it is unclear?', a: 'Nobody wins on a guess. If the referees disagree or the pages say nothing, everyone gets back what they put in.', k: 'REFUND_RULE', I: I.Undo2 },
   { q: 'Can the rules change?', a: 'No. A fingerprint of the rules goes on Solana before the first bet. Anyone can check the rules used at the end are the same.', k: 'RULE_LOCK', I: I.Lock },

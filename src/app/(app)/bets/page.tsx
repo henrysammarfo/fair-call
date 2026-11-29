@@ -105,7 +105,7 @@ export default function Bets() {
         <p className="fps-giant select-none text-center text-[clamp(84px,21vw,300px)]" aria-hidden>MYBETS</p>
         <h1 className="sr-only">My bets</h1>
         <div className="flex items-center justify-between border-b border-black/[.08] pb-3 pt-1">
-          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[.12em] text-[#5c5c64]"><span className="grid size-6 place-items-center rounded-[7px] bg-black font-[family-name:var(--font-archivo)] text-[10px] font-extrabold text-white">FC</span>Practice · devnet</span>
+          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[.12em] text-[#5c5c64]"><span className="grid size-6 place-items-center rounded-[7px] bg-black font-[family-name:var(--font-archivo)] text-[10px] font-extrabold text-white">FC</span>USDC · devnet</span>
           <span className="flex items-center gap-1.5">{[['/markets', 'Markets'], ['/proof', 'Proof']].map(([h, l]) => <Link key={h} href={h} className="inline-flex h-8 items-center gap-1 rounded-full bg-white px-3 text-[13px] font-medium text-[#18181b] ring-1 ring-black/[.08] hover:ring-black/25">{l}<ArrowUpRight className="size-3.5" glow={false} /></Link>)}</span>
         </div>
         <dl className="mt-3 grid grid-cols-3 gap-2">

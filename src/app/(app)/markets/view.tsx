@@ -126,7 +126,7 @@ function PhoneHero({ total, status }: { total?: number; status: string }) {
       <span className="tk-shade pointer-events-none absolute inset-0" aria-hidden />
       <div className="relative flex items-center gap-2">
         <span className="inline-flex h-8 items-center gap-2 rounded-full bg-black/25 pl-1 pr-3 text-[12.5px] ring-1 ring-white/15 backdrop-blur"><span className="rounded-full bg-white/15 px-2 py-0.5 num">{total ?? '·'}</span>{status === 'settled' ? 'settled' : status === 'closing' ? 'deciding' : 'open'} · rules locked</span>
-        <Link href={me ? '/me' : '/login'} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-black/25 px-3 text-[12.5px] ring-1 ring-white/15 backdrop-blur"><span className="num font-semibold">${me ? money(me.balance) : '100'}</span><span className="text-white/70">{me ? 'practice' : 'to start'}</span></Link>
+        <Link href={me ? '/me' : '/login'} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-black/25 px-3 text-[12.5px] ring-1 ring-white/15 backdrop-blur"><span className="num font-semibold">${me ? money(me.balance) : '100'}</span><span className="text-white/70">{me ? 'USDC' : 'to start'}</span></Link>
       </div>
       <h1 className="relative mt-5 text-[34px] font-medium leading-[1.04] tracking-[-0.035em]">Every question.<br /><span className="text-white/60">Rules locked first.</span></h1>
       <p className="relative mt-2.5 text-[14.5px] text-white/80">Pick a question, bet Yes or No, get the proof.</p>
