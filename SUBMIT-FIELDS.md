@@ -83,7 +83,7 @@ Supabase holds the app data server side, keeps a copy of every page the referees
 
 **Solana program address (devnet):** 9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo
 
-**Demo video (1:36, 720p, voiceover):** https://faircall-app.vercel.app/demo/fair-call-demo.mp4
+**Demo video (1:49, 720p, voiceover):** https://faircall-app.vercel.app/demo/fair-call-demo.mp4
 
 Backup link (GitHub release asset, downloads the same file): https://github.com/henrysammarfo/fair-call/releases/download/v1.0-dev3pack/fair-call-demo.mp4
 

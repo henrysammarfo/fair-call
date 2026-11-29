@@ -8,7 +8,7 @@ Every market picks its token when it is made: **USDC (Circle devnet)**, Circle's
 **Our Solana program (devnet):** [`9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo`](https://explorer.solana.com/address/9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo?cluster=devnet)
 **USDC (Circle devnet) mint:** [`4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`](https://explorer.solana.com/address/4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU?cluster=devnet) (Circle's official devnet USDC, free from [faucet.circle.com](https://faucet.circle.com))  
 **FCALL (Fair Call token) mint:** [`8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53`](https://explorer.solana.com/address/8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53?cluster=devnet) (our own SPL token, 6 decimals, Metaplex name "Fair Call", symbol FCALL, [logo](https://faircall-app.vercel.app/tokens/fcall.png), [metadata](https://faircall-app.vercel.app/tokens/fcall.json))
-**Demo video (1:36, with voiceover):** https://faircall-app.vercel.app/demo/fair-call-demo.mp4 (also attached to the [v1.0-dev3pack release](https://github.com/henrysammarfo/fair-call/releases/tag/v1.0-dev3pack))
+**Demo video (1:49, with voiceover):** https://faircall-app.vercel.app/demo/fair-call-demo.mp4 (also attached to the [v1.0-dev3pack release](https://github.com/henrysammarfo/fair-call/releases/tag/v1.0-dev3pack))
 **Source code:** https://github.com/henrysammarfo/fair-call (MIT)
 
 ---

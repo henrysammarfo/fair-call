@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { useApi, money } from '@/lib/client/api';
 import { Face, FaceStack } from '@/components/Face';
 
-type Row = { face?: string; side: 'yes' | 'no'; action: string; amount: string; who: string; slug: string; question: string };
+type Row = { face?: string; side: 'yes' | 'no'; action: string; amount: string; who: string; slug: string; question: string; token?: string };
 
 /** Live strip of the latest bets, like an exchange tape. Pauses on hover; still under reduced motion. */
 export function Ticker() {
@@ -22,7 +22,7 @@ export function Ticker() {
             <Face value={r.face} seed={r.who} size={16} />
             <span className="text-ink-2">{r.who}</span>
             <span className="text-muted">{r.action === 'buy' ? 'bet' : 'sold'}</span>
-            <span className={clsx('num font-semibold', r.side === 'yes' ? 'text-yes' : 'text-no')}>{r.side === 'yes' ? 'Yes' : 'No'} ${money(r.amount)}</span>
+            <span className={clsx('num font-semibold', r.side === 'yes' ? 'text-yes' : 'text-no')}>{r.side === 'yes' ? 'Yes' : 'No'} {money(r.amount)} {r.token ?? 'USDC'}</span>
             <span className="text-muted">on</span>
             <Link href={`/markets/${r.slug}`} className="max-w-[260px] truncate text-ink-2 hover:text-ink" tabIndex={i >= rows.length ? -1 : 0}>{r.question}</Link>
           </li>
