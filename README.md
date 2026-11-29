@@ -46,6 +46,7 @@ No install, no wallet, no seed words. Every page works on a phone, in light or d
 5. **Open a refunded market** (Settled tab, look for **Refunded**). The sources did not settle it, so nobody won and the program paid every stake back from the market's vault.
 6. **Make a market.** Sign in with Google or email through Pollar. New accounts get 2 USDC (Circle devnet) while the treasury holds some (it is refilled from Circle's faucet, so the welcome can pause), and **Get** on the Me page gives 100 free FCALL at any time. Open **Make**, type a yes or no question or press the mic and say it. The AI referee answers live, word by word, then shows a card with the rules: what Yes means, what No means, what happens if it is unclear, the sources and the deadline. Pick **Bet with: USDC or FCALL**, then press **Approve and lock**. The card links to the Solana transaction that locked the rules.
 7. **Bet.** Open a market and tap Yes or No. It is a real devnet transaction and we pay the fees. **My bets** shows your stakes; **Proof** lists every verdict with its on chain receipts.
+8. **Win.** When a market you bet on settles your way, the next time you open the app a **You won** card shows once, on any device (seen is saved in the database), with Collect, Share on X and a share image (`src/components/WinCelebration.tsx`, `src/app/api/og/win/[id]/route.tsx`). A refund shows a calm "You got your stake back" card instead.
 
 ---
 
