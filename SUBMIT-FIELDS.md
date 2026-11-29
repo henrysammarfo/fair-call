@@ -1,4 +1,6 @@
-# Dev3pack submission fields (draft for Henry to paste; do not submit from here)
+# Dev3pack submission fields (ready to paste into app.dev3pack.xyz)
+
+Everything below is final copy. Repo is public, video is live, site is live. Paste field by field.
 
 **Project name:** Fair Call
 
@@ -30,15 +32,23 @@ Supabase holds the app data server side, keeps a copy of every page the referees
 - ElevenLabs
 - Supabase
 - Ghana local track (Ghana hub)
-- Solana Mobile: only if the PWA plus Mobile Wallet Adapter step gets done; otherwise leave it unticked
+- Solana Mobile: leave unticked (phone web app only, no Mobile Wallet Adapter)
+
+**Hub / region:** Ghana (Accra)
+
+**Category:** DeFi / Consumer (prediction markets)
 
 **Live demo URL:** https://faircall-app.vercel.app
 
-**GitHub repo:** https://github.com/henrysammarfo/fair-call (must be public before submitting: Dev3pack says open source is mandatory, and organisers have said private repos are removed. Run the secret scan first.)
+**GitHub repo:** https://github.com/henrysammarfo/fair-call (public, MIT, secret scan clean with gitleaks over all history and the working tree)
 
 **Solana program address (devnet):** 9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo
 
-**Demo video (under 3 minutes):** _paste link_
+**Demo video (2:05, 720p, voiceover):** https://faircall-app.vercel.app/demo/fair-call-demo.mp4
+
+Backup link (GitHub release asset, downloads the same file): https://github.com/henrysammarfo/fair-call/releases/download/v1.0-dev3pack/fair-call-demo.mp4
+
+If the form only accepts YouTube or Loom, upload `fair-call-demo.mp4` there as Unlisted and paste that link instead.
 
 **How judges can test in 60 seconds:** Open the live URL, press Markets, pick the Settled tab and open a market: read the three quotes marked Found on page, press Listen, then press "Verdict saved in our program" to see the on-chain record. To make a market, sign in with Google or email through Pollar (100 practice dollars), open Make, type or say a yes or no question, watch the referee answer live, then press Approve and lock on the rules card: it links to the Solana receipt.
 
@@ -63,3 +73,29 @@ Supabase holds the app data server side, keeps a copy of every page the referees
 **Team:** Henry Sam Marfo (solo), Accra, Ghana.
 
 **Anything else:** MIT licensed. Terms, Privacy and the practice money notice are at /terms, /privacy and /disclaimer. Practice money only, on Solana devnet. Custody is honest and documented: user keys are encrypted server side for the practice version; own-wallet signing comes before any real money.
+
+## Per track answers (paste where the form asks "how does your project use this track" or similar)
+
+**Solana: Best App Overall**
+Fair Call is a working consumer app on Solana devnet: our own Anchor program (9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo) locks each market's rules fingerprint, holds every stake in a per market vault, records the referee verdict, pays winners and refunds everyone when the referees can't agree. Every bet, lock and verdict links to Solana Explorer from the page it happened on, and /proof lists them all.
+
+**Solana: Best DeFi App**
+Each market is an on chain escrow: bets are SPL token transfers into a program owned vault, the program alone settles payouts pro rata from the pot, and an unclear result triggers a program enforced full refund. Rules are locked by hash before the first bet, so nobody (us included) can change them after money is in.
+
+**Solana: Best Agentic App**
+AI agents do the settling on chain without a human. Firecrawl reads the exact pages named in the locked rules, three different AI referees vote on their own, a vote counts only if its quote is found word for word on the page, and the referee key signs the settle instruction with fingerprints of the pages and every AI answer. On /make an AI referee streams its reasoning live and drafts the rules that get locked on chain. Remove the AI and nothing settles; remove Solana and the rules are no longer locked.
+
+**Pollar**
+Sign in with Google or email through Pollar, verified on our server; the Google profile photo becomes the default avatar; each user gets a Pollar Solana wallet shown on Me; Add money and Send money flows plus a bank or mobile money ramp quote (test mode) for Ghana.
+
+**Firecrawl**
+Firecrawl is how the referees see the world: at verdict time it scrapes the exact source pages written into the locked rules (search only as a fallback), and every page copy is saved by fingerprint so anyone can check the quote the verdict rests on.
+
+**ElevenLabs**
+Speech to text: press the mic on /make and say your question; ElevenLabs Scribe turns it into the market question. Text to speech: press Listen on any verdict to hear the answer, the reason and the exact quote. The demo video narration is also ElevenLabs.
+
+**Supabase**
+Supabase is the whole backend: Postgres is the only database (RLS on), Auth keeps an identity record for each Pollar user, Storage keeps every page the referees read plus profile pictures (resized to 256 px WebP on the server), and Realtime pushes every bet and verdict to open screens live.
+
+**Ghana local track**
+Built solo in Accra by a student. Ghana questions ship in the app (Accra weather, Black Stars, Bank of Ghana inflation, Accra Metropolitan Assembly), times are GMT, and the roadmap is Ghana first: cedi pricing and mobile money in and out through Pollar's ramp before any real money.

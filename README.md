@@ -6,7 +6,8 @@ Practice money only, on Solana devnet. Built for the Dev3pack Global Hackathon, 
 
 **Live app:** https://faircall-app.vercel.app
 **Our Solana program (devnet):** [`9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo`](https://explorer.solana.com/address/9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo?cluster=devnet)
-**Demo video (under 3 minutes):** _link added at submit_
+**Demo video (2:05, with voiceover):** https://faircall-app.vercel.app/demo/fair-call-demo.mp4 (also attached to the [v1.0-dev3pack release](https://github.com/henrysammarfo/fair-call/releases/tag/v1.0-dev3pack))
+**Source code:** https://github.com/henrysammarfo/fair-call (MIT)
 
 ---
 

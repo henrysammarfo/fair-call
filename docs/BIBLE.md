@@ -2,6 +2,8 @@
 
 The single source of truth for how Fair Call works, why it is built this way, and the rules we keep. If code and this file disagree, fix one of them.
 
+Repo: https://github.com/henrysammarfo/fair-call (public, MIT). Live app: https://faircall-app.vercel.app. Demo video: https://faircall-app.vercel.app/demo/fair-call-demo.mp4 (backup: https://github.com/henrysammarfo/fair-call/releases/download/v1.0-dev3pack/fair-call-demo.mp4).
+
 ## 1. Promise
 
 **Rules first. Proof always. Unclear means refund.**
@@ -140,6 +142,7 @@ The Make page is a chat, modelled on a chat composer with approval cards:
 | Program tests | `TREASURY=... MINT_KEYPAIR=... npm run test:program` (38 checks on a local validator) |
 | Live end to end | `ADMIN_TOKEN=... BASE=https://faircall-app.vercel.app npm run test:e2e`; remove `FC_ADMIN_TOKEN` from Vercel afterwards |
 | Deploy web | `npx vercel deploy --prod --yes`; the alias `faircall-app.vercel.app` follows production |
+| Demo video | recorded from the live site with Playwright, narration by ElevenLabs, muxed with ffmpeg; served from `public/demo/fair-call-demo.mp4` and attached to the GitHub release |
 
 ## 8. Known limits (say them, don't hide them)
 
