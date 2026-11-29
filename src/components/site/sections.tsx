@@ -122,7 +122,7 @@ export function BuiltOn() {
 }
 
 export const FAQ = [
-  ['Is this real money?', 'No. You play with test USDC on Solana devnet, a test network. Nothing you do here can cost you real money.'],
+  ['Is this real money?', 'No. You play with USDC (Circle devnet) on Solana devnet, a test network. Nothing you do here can cost you real money.'],
   ['Who decides the result?', 'Three AI referees, each working on its own. They read the web pages named in the rules and must quote the line that backs their answer. Two of three must agree.'],
   ['What if the answer is unclear?', 'Then nobody wins. If the referees disagree, or the pages do not say, everyone gets back what they put in, and the reason is saved with the verdict.'],
   ['Can the rules change after people bet?', 'No. A fingerprint of the rules goes on Solana before the first bet. Anyone can check that the rules used at the end are the same ones.'],
@@ -161,11 +161,11 @@ export function FinalCta({ href }: { href: string }) {
   return (
     <section className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8">
       <div className="grain relative overflow-hidden rounded-[32px] bg-well px-6 py-20 text-center sm:px-12 sm:py-28">
-        <p className="eyebrow mb-5">100 test USDC · 0 fees</p>
+        <p className="eyebrow mb-5">2 USDC (Circle devnet) · 0 fees</p>
         <h2 className="display text-[44px] font-semibold sm:text-[80px]">Make your first call.</h2>
         <p className="mx-auto mt-4 max-w-md text-[17px] text-muted">Sign in with Google or email. It takes ten seconds.</p>
         <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-          <LinkButton href={href} size="lg">Start with 100 test USDC<ArrowRight className="size-5" aria-hidden /></LinkButton>
+          <LinkButton href={href} size="lg">Start with 2 free USDC<ArrowRight className="size-5" aria-hidden /></LinkButton>
           <LinkButton href="/markets" size="lg" variant="ghost">Browse markets</LinkButton>
         </div>
       </div>

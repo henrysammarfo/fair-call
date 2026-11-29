@@ -4,7 +4,7 @@ import {
   LAMPORTS_PER_SOL, SendTransactionError,
 } from '@solana/web3.js';
 import {
-  createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync, createMintToInstruction,
+  createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync,
   createTransferCheckedInstruction, getAccount, TOKEN_PROGRAM_ID,
 } from '@solana/spl-token';
 import { createHash } from 'node:crypto';
@@ -37,7 +37,7 @@ export class ChainError extends Error {
 
 /** Plain words for the errors people can actually hit. Everything else is "network busy". */
 function friendly(detail: string): string {
-  if (/InsufficientFunds|insufficient funds|0x1\b/.test(detail)) return 'You do not have enough test USDC for that.';
+  if (/InsufficientFunds|insufficient funds|0x1\b/.test(detail)) return 'You do not have enough USDC for that. Add USDC with Pollar on Me.';
   if (/DeadlinePassed|NotOpen|0x1771|0x1770/i.test(detail)) return 'This question has closed. No more trades.';
   if (/Slippage|MinOutput|slippage/i.test(detail)) return 'The price moved while you were deciding. Try again.';
   if (/blockhash|Blockhash|timed out|429|fetch failed|ECONN/i.test(detail)) return 'The network is busy. Try again in a moment.';
@@ -81,9 +81,20 @@ export async function chainNow(): Promise<number> {
   return (await conn().getBlockTime(slot)) ?? Math.floor(Date.now() / 1000);
 }
 
-/** Mint test USDC to any owner. Treasury is the mint authority and pays. */
-export async function mintPractice(owner: PublicKey, micro: bigint): Promise<string> {
-  return send([ensureAta(owner), createMintToInstruction(mint(), ata(owner), treasury().publicKey, micro)], []);
+/** Circle devnet USDC cannot be minted by us: new money comes from the treasury's balance (funded from Circle's faucet
+ *  and the Pollar Sandbox ramp). Returns null when the treasury is too low; the app then points people to Add USDC with Pollar. */
+export async function fundFromTreasury(owner: PublicKey, micro: bigint): Promise<string | null> {
+  if ((await tokenBalance(treasury().publicKey)) < micro) return null;
+  return send([ensureAta(owner), createTransferCheckedInstruction(ata(treasury().publicKey), mint(), ata(owner), treasury().publicKey, micro, DECIMALS)], []);
+}
+export const treasuryBalance = () => tokenBalance(treasury().publicKey);
+/** Each market stores the token it was opened with. Old markets keep settling in their own token. */
+const _mints = new Map<string, PublicKey>();
+export async function marketMint(marketAddr: string): Promise<PublicKey> {
+  const hit = _mints.get(marketAddr); if (hit) return hit;
+  const info = await conn().getAccountInfo(new PublicKey(marketAddr), 'confirmed');
+  if (!info) throw new ChainError('This market is not on chain.', 'no market account');
+  const m = new PublicKey(info.data.subarray(48, 80)); _mints.set(marketAddr, m); return m;
 }
 
 export async function memo(text: string): Promise<string> {
@@ -111,10 +122,10 @@ export const vaultPda = (market: PublicKey) => PublicKey.findProgramAddressSync(
 export const positionPda = (market: PublicKey, owner: PublicKey) => PublicKey.findProgramAddressSync([Buffer.from('pos'), market.toBuffer(), owner.toBuffer()], PROGRAM_ID)[0];
 const acct = (pubkey: PublicKey, isSigner = false, isWritable = false) => ({ pubkey, isSigner, isWritable });
 
-function betIx(owner: PublicKey, market: PublicKey, side: 'yes' | 'no', amount: bigint) {
+function betIx(owner: PublicKey, market: PublicKey, side: 'yes' | 'no', amount: bigint, m: PublicKey = mint()) {
   return new TransactionInstruction({
     programId: PROGRAM_ID,
-    keys: [acct(owner, true), acct(treasury().publicKey, true, true), acct(market, false, true), acct(vaultPda(market), false, true), acct(ata(owner), false, true),
+    keys: [acct(owner, true), acct(treasury().publicKey, true, true), acct(market, false, true), acct(vaultPda(market), false, true), acct(ata(owner, m), false, true),
       acct(positionPda(market, owner), false, true), acct(SystemProgram.programId), acct(TOKEN)],
     data: Buffer.concat([disc('global:bet'), Buffer.from([SIDE[side]]), u64(amount)]),
   });
@@ -125,20 +136,22 @@ export async function createMarketOnChain(opts: { endTs: number; ruleHash: strin
   const ref = referee(), t = treasury();
   const id = BigInt(Math.floor(Math.random() * 2 ** 48));
   const market = marketPda(id);
-  const seed = BigInt(Math.round(opts.seedUsd * MICRO));
+  let seed = BigInt(Math.round(opts.seedUsd * MICRO));
+  if (seed > 0n && (await tokenBalance(t.publicKey)) < seed * 2n) seed = 0n; // house too low: open at 50/50 with no seed
   const create = new TransactionInstruction({
     programId: PROGRAM_ID,
     keys: [acct(ref.publicKey, true), acct(t.publicKey, true, true), acct(mint()), acct(market, false, true), acct(vaultPda(market), false, true), acct(SystemProgram.programId), acct(TOKEN)],
     data: Buffer.concat([disc('global:create_market'), u64(id), hex32(opts.ruleHash), i64(opts.endTs)]),
   });
   const ixs = [create];
-  if (seed > 0n) ixs.push(ensureAta(t.publicKey), createMintToInstruction(mint(), ata(t.publicKey), t.publicKey, seed * 2n), betIx(t.publicKey, market, 'yes', seed), betIx(t.publicKey, market, 'no', seed));
+  if (seed > 0n) ixs.push(betIx(t.publicKey, market, 'yes', seed), betIx(t.publicKey, market, 'no', seed));
   const sig = await send(ixs, [ref]);
-  return { marketId: id.toString(), marketPda: market.toBase58(), sig };
+  return { marketId: id.toString(), marketPda: market.toBase58(), sig, seed: seed.toString() };
 }
 
 export async function bet(seat: Keypair, marketAddr: string, side: 'yes' | 'no', amount: bigint) {
-  return send([ensureAta(seat.publicKey), betIx(seat.publicKey, new PublicKey(marketAddr), side, amount)], [seat]);
+  const m = await marketMint(marketAddr);
+  return send([ensureAta(seat.publicKey, m), betIx(seat.publicKey, new PublicKey(marketAddr), side, amount, m)], [seat]);
 }
 
 /** Writes the verdict into the program: outcome, how many referees agreed, and hashes of the evidence and of every referee answer. */
@@ -153,13 +166,13 @@ export async function settleOnChain(marketAddr: string, outcome: 'yes' | 'no' | 
 }
 
 export async function claim(seat: Keypair, marketAddr: string) {
-  const market = new PublicKey(marketAddr);
+  const market = new PublicKey(marketAddr); const m = await marketMint(marketAddr);
   const ix = new TransactionInstruction({
     programId: PROGRAM_ID,
-    keys: [acct(seat.publicKey, true), acct(market), acct(vaultPda(market), false, true), acct(ata(seat.publicKey), false, true), acct(positionPda(market, seat.publicKey), false, true), acct(TOKEN)],
+    keys: [acct(seat.publicKey, true), acct(market), acct(vaultPda(market), false, true), acct(ata(seat.publicKey, m), false, true), acct(positionPda(market, seat.publicKey), false, true), acct(TOKEN)],
     data: disc('global:claim'),
   });
-  return send([ensureAta(seat.publicKey), ix], [seat]);
+  return send([ensureAta(seat.publicKey, m), ix], [seat]);
 }
 
 export type OnChainMarket = { id: bigint; authority: string; ruleHash: string; endTs: number; yesPool: bigint; noPool: bigint; status: number; agree: number; evidenceHash: string; votesHash: string; price: number };

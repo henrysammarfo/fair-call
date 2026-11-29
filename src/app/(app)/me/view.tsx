@@ -32,7 +32,7 @@ export function MeView() {
   const { me, reload } = useSession();
   const pollar = usePollar();
   const toast = useToast();
-  const [sheet, setSheet] = useState<'' | 'in' | 'out' | 'face'>('');
+  const [sheet, setSheet] = useState<'' | 'in' | 'out' | 'face' | 'usdc'>('');
   const [amt, setAmt] = useState('10');
   const [busy, setBusy] = useState('');
   const [rampNote, setRampNote] = useState('');
@@ -54,7 +54,7 @@ export function MeView() {
     try {
       const client = pollar.getClient() as unknown as { getRampRoutes?: (d: 'ONRAMP' | 'OFFRAMP') => Promise<{ routes?: unknown[] }> };
       const routes = client.getRampRoutes ? await client.getRampRoutes('ONRAMP').then((r) => r?.routes ?? []).catch(() => null) : null;
-      if (routes && routes.length === 0) { setRampNote('No cash route fits your account yet. Pollar test mode only has a few routes turned on. Nothing was charged.'); return; }
+      if (routes && routes.length === 0) { setRampNote('Pollar has no USDC route open for your account right now. Nothing was charged. Try again in a few minutes.'); return; }
       pollar.openRampModal();
     } catch { setRampNote('Pollar quotes are not available right now. Nothing was charged. Try again later.'); } finally { setBusy(''); }
   }
@@ -116,12 +116,13 @@ export function MeView() {
                   </div>
                 ) : <p className="relative mt-8 text-[14px] leading-relaxed text-[#a1a1aa]">Not switched on yet. Bets use your Fair Call balance, so everything else works.</p>}
               </div>
-              <div className="an-tile p-6">
+              <div id="add" className="an-tile p-6">
                 <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">MOVE MONEY</p>
-                <p className="mt-6 text-[14.5px] leading-relaxed text-[#c4c4cc]">Between Fair Call and your Pollar wallet, or see a cash quote.</p>
+                <p className="mt-6 text-[14.5px] leading-relaxed text-[#c4c4cc]">Bets use USDC (Circle devnet). Get more free from Circle's faucet, or move it between Fair Call and your Pollar wallet.</p>
                 <div className="mt-4 grid grid-cols-5 gap-2">
-                  {[[ArrowDownLeft, 'Add money', () => setSheet('in'), false], [ArrowUpRight, 'Send money', () => setSheet('out'), !me.user.pollarWallet], [Landmark, 'See a cash quote', seeQuote, busy === 'quote'], [Receipt, 'Activity', () => document.getElementById('act')?.scrollIntoView({ behavior: 'smooth' }), false], [ExternalLink, 'Balance account on Solana', () => window.open(addrLink(me.user.seat), '_blank', 'noopener'), false]].map(([Ic, l, fn, dis], i) => { const C = Ic as typeof Gift; return <button key={i} title={l as string} aria-label={l as string} disabled={dis as boolean} onClick={fn as () => void} className="fci-tile !size-auto aspect-square !rounded-[12px] disabled:opacity-40"><C className="size-5" /></button>; })}
+                  {[[ArrowDownLeft, 'Add money', () => setSheet('in'), false], [ArrowUpRight, 'Send money', () => setSheet('out'), !me.user.pollarWallet], [Landmark, 'Add USDC', () => setSheet('usdc'), false], [Receipt, 'Activity', () => document.getElementById('act')?.scrollIntoView({ behavior: 'smooth' }), false], [ExternalLink, 'Balance account on Solana', () => window.open(addrLink(me.user.seat), '_blank', 'noopener'), false]].map(([Ic, l, fn, dis], i) => { const C = Ic as typeof Gift; return <button key={i} title={l as string} aria-label={l as string} disabled={dis as boolean} onClick={fn as () => void} className="fci-tile !size-auto aspect-square !rounded-[12px] disabled:opacity-40"><C className="size-5" /></button>; })}
                 </div>
+                <button onClick={() => setSheet('usdc')} className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[13.5px] font-semibold text-black"><Landmark className="size-4" glow={false} />Add USDC</button>
                 {rampNote ? <p className="mt-3 text-[12.5px] leading-relaxed text-[#a1a1aa]" role="status">{rampNote}</p> : null}
               </div>
               <div className="an-tile p-6">
@@ -166,11 +167,18 @@ export function MeView() {
           </Card>
 
           <Button variant="ghost" full className="mt-6" busy={busy === 'out'} onClick={signOut}><LogOut className="size-5" aria-hidden />Sign out</Button>
-          <nav aria-label="Legal" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-muted"><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/disclaimer" className="hover:text-ink">Test USDC, not gambling</Link></nav>
+          <nav aria-label="Legal" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-muted"><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/disclaimer" className="hover:text-ink">Test money, not gambling</Link></nav>
           </div>
 
-          <Sheet open={!!sheet} onClose={() => setSheet('')} title={sheet === 'face' ? 'Your picture' : sheet === 'in' ? 'Add money' : 'Send to your Pollar wallet'}>
-            {sheet === 'face' ? <AvatarPicker current={me.user.avatar} hasPhoto={me.user.hasPhoto} onSaved={reload} /> : <>
+          <Sheet open={!!sheet} onClose={() => setSheet('')} title={sheet === 'face' ? 'Your picture' : sheet === 'usdc' ? 'Add USDC (Circle devnet)' : sheet === 'in' ? 'Add money' : 'Send to your Pollar wallet'}>
+            {sheet === 'face' ? <AvatarPicker current={me.user.avatar} hasPhoto={me.user.hasPhoto} onSaved={reload} /> : sheet === 'usdc' ? (
+              <div>
+                <p className="text-[14px] leading-relaxed text-muted">Circle gives free devnet USDC. Copy your Fair Call address, open Circle's faucet, pick USDC and Solana Devnet, paste it and press Send. It arrives in seconds.</p>
+                <div className="mt-4 flex items-center gap-2 rounded-[14px] bg-well p-3"><span className="min-w-0 flex-1 break-all font-mono text-[13px]">{me.user.seat}</span><button onClick={() => copy(me.user.seat)} className="press h-9 shrink-0 rounded-full bg-raised px-3.5 text-[13px] font-semibold">Copy</button></div>
+                <a href="https://faucet.circle.com" target="_blank" rel="noreferrer noopener" className="press mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-page">Open Circle's faucet<ExternalLink className="size-4" aria-hidden /></a>
+                <p className="mt-3 text-[12.5px] text-muted">Token: USDC, mint 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU on Solana devnet. Test money with no value.</p>
+              </div>
+            ) : <>
             <label htmlFor="mv" className="mb-2 block text-[14px] font-medium text-muted">Amount</label>
             <div className="flex h-16 items-center rounded-2xl border border-line px-4 focus-within:border-accent/50">
               <span className="text-[24px] font-semibold text-faint">$</span>
@@ -178,12 +186,12 @@ export function MeView() {
             </div>
             {sheet === 'in' ? (
               <>
-                <p className="mt-3 text-[14px] leading-relaxed text-muted">Moves test USDC from your Pollar wallet (${me.pollarBalance ? money(me.pollarBalance) : '0.00'}) into Fair Call. Pollar sends it and pays the fee.</p>
+                <p className="mt-3 text-[14px] leading-relaxed text-muted">Moves USDC from your Pollar wallet (${me.pollarBalance ? money(me.pollarBalance) : '0.00'}) into Fair Call. Pollar sends it and pays the fee. No USDC there yet? Press Add USDC with Pollar: pick USD, press Simulate transfer, and it arrives in seconds.</p>
                 <Button size="lg" full className="mt-5" busy={busy === 'add'} disabled={!Number(amt) || !me.user.pollarWallet} onClick={addFromPollar}>Add ${amt || 0} with Pollar</Button>
               </>
             ) : (
               <>
-                <p className="mt-3 text-[14px] leading-relaxed text-muted">Sends test USDC from Fair Call to your Pollar wallet. We pay the fee.</p>
+                <p className="mt-3 text-[14px] leading-relaxed text-muted">Sends USDC from Fair Call to your Pollar wallet. We pay the fee.</p>
                 <Button size="lg" full className="mt-5" busy={busy === 'cash'} disabled={!Number(amt)} onClick={cashOut}>Send ${amt || 0}</Button>
               </>
             )}

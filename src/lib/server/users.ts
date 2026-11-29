@@ -2,10 +2,10 @@ import 'server-only';
 import { Keypair, PublicKey } from '@solana/web3.js';
 import { q, one } from './db';
 import { seal, open } from './crypto';
-import { mintPractice, MICRO } from './chain';
+import { fundFromTreasury, MICRO } from './chain';
 import type { PollarVerified } from './pollar';
 
-export const WELCOME_USD = 100;
+export const WELCOME_USD = 2;
 
 function walletsFrom(v: PollarVerified, hint?: string | null) {
   const out: { solana: string | null; stellar: string | null } = { solana: null, stellar: null };
@@ -66,17 +66,18 @@ export async function seatOf(userId: string): Promise<Keypair> {
   return kp;
 }
 
-/** Gives a new account its test USDC once. Safe to call again: it only runs if not done. */
+/** Gives a new account its USDC (Circle devnet) once. Safe to call again: it only runs if not done. */
 export async function welcomeFund(userId: string) {
   const claimed = await one<{ seat_pubkey: string }>(
-    'update users set welcome_funded_at = now() where id = $1 and welcome_funded_at is null returning seat_pubkey', [userId]);
+    `update users set welcome_usdc_at = now() where id = $1 and welcome_usdc_at is null returning seat_pubkey`, [userId]);
   if (!claimed) return null;
   try {
-    const sig = await mintPractice(new PublicKey(claimed.seat_pubkey), BigInt(WELCOME_USD * MICRO));
+    const sig = await fundFromTreasury(new PublicKey(claimed.seat_pubkey), BigInt(WELCOME_USD * MICRO));
+    if (!sig) { await q('update users set welcome_usdc_at = null where id = $1', [userId]); return null; } // treasury low: Add USDC with Pollar
     await q('insert into money_moves(user_id, kind, amount, sig) values ($1, $2, $3, $4)', [userId, 'welcome', WELCOME_USD * MICRO, sig]);
     return sig;
   } catch (e) {
-    await q('update users set welcome_funded_at = null where id = $1', [userId]);
+    await q('update users set welcome_usdc_at = null where id = $1', [userId]);
     throw e;
   }
 }

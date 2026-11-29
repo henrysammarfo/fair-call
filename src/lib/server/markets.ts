@@ -34,12 +34,12 @@ export async function createMarket(userId: string | null, r: {
   const hash = ruleHash(rules);
   const slug = slugify(r.question);
   // Opening the market in our program locks the rules fingerprint on chain before any bet can exist.
-  const made = await chain.createMarketOnChain({ endTs, ruleHash: hash, seedUsd: (r.liquidityUsd ?? 200) / 2 });
+  const made = await chain.createMarketOnChain({ endTs, ruleHash: hash, seedUsd: (r.liquidityUsd ?? 2) / 2 });
   const row = await one<{ id: string }>(
-    `insert into markets (slug, question, category, yes_means, no_means, sources, unclear_rule, deadline, rule_hash, lock_sig, creator_user_id, status, is_example, market_pda, market_id, create_sig)
-     values ($1,$2,$3,$4,$5,$6::text::jsonb,$7,$8,$9,$10,$11,'open',$12,$13,$14,$10) returning id`,
-    [slug, r.question, r.category, r.yes_means, r.no_means, JSON.stringify(r.sources), r.unclear_rule, deadlineIso, hash, made.sig, userId, !!r.isExample, made.marketPda, made.marketId]);
-  return { id: row!.id, slug, rule_hash: hash, lock_sig: made.sig as string, market_pda: made.marketPda as string };
+    `insert into markets (slug, question, category, yes_means, no_means, sources, unclear_rule, deadline, rule_hash, lock_sig, creator_user_id, status, is_example, market_pda, market_id, create_sig, mint)
+     values ($1,$2,$3,$4,$5,$6::text::jsonb,$7,$8,$9,$10,$11,'open',$12,$13,$14,$10,$15) returning id`,
+    [slug, r.question, r.category, r.yes_means, r.no_means, JSON.stringify(r.sources), r.unclear_rule, deadlineIso, hash, made.sig, userId, !!r.isExample, made.marketPda, made.marketId, chain.mint().toBase58()]);
+  return { id: row!.id, slug, rule_hash: hash, lock_sig: made.sig as string, market_pda: made.marketPda as string, seed: made.seed };
 }
 
 export async function listMarkets(opts: { status?: string; category?: string; page?: number; per?: number; search?: string }) {
@@ -47,7 +47,7 @@ export async function listMarkets(opts: { status?: string; category?: string; pa
   const page = Math.max(opts.page ?? 1, 1);
   const where: string[] = ['market_pda is not null'];
   const params: unknown[] = [];
-  if (opts.status === 'open') where.push(`status = 'open' and deadline > now()`);
+  if (opts.status === 'open') { params.push(chain.mint().toBase58()); where.push(`status = 'open' and deadline > now() and mint = $${params.length}`); }
   else if (opts.status === 'settled') where.push(`status in ('settled','review')`);
   else if (opts.status === 'closing') where.push(`status in ('open','deciding') and deadline <= now()`);
   if (opts.category && opts.category !== 'All') { params.push(opts.category); where.push(`category = $${params.length}`); }

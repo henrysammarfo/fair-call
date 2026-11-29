@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     if (!Number.isFinite(amount) || amount < 1) return fail('Enter an amount of at least 1.');
     const micro = BigInt(Math.round(amount * 100)) * BigInt(MICRO / 100);
     const seat = await seatOf(u.id);
-    if ((await tokenBalance(seat.publicKey)) < micro) return fail('You do not have that much test USDC.');
+    if ((await tokenBalance(seat.publicKey)) < micro) return fail('You do not have that much USDC (Circle devnet).');
     const sig = await cashOut(seat, new PublicKey(u.pollar_wallet_solana), micro);
     await q('insert into money_moves(user_id, kind, amount, sig) values ($1,$2,$3,$4)', [u.id, 'cash_out', micro.toString(), sig]);
     return ok({ sig, link: explorer(sig) });

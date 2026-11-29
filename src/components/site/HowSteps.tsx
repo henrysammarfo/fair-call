@@ -9,7 +9,7 @@ import clsx from 'clsx';
 
 export const STEPS = [
   { k: 'Ask', title: 'Ask a yes or no question', body: 'Type it or say it. The referee spots vague words, names the web pages that will show the answer, and locks the rules on Solana before anyone bets.' },
-  { k: 'Bet', title: 'Bet Yes or No', body: 'Start with 100 test USDC. Prices move as people bet, so the chance you see is what the crowd thinks right now.' },
+  { k: 'Bet', title: 'Bet Yes or No', body: 'Start with 2 free USDC. Prices move as people bet, so the chance you see is what the crowd thinks right now.' },
   { k: 'Settle', title: 'Get a verdict with proof', body: 'At the deadline three AI referees read the pages on their own. A vote counts only if its quote is really on the page. The result and a receipt go on Solana.' },
 ];
 

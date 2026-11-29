@@ -26,7 +26,7 @@ export function TideHero({ start }: { start: string }) {
         <span className="t-eyebrow mb-5 sm:mb-7"><i className="t-dot" />3 referees · 0 fees · on Solana</span>
         <h1 className="t-disp text-[44px] sm:text-[clamp(50px,9.2vw,148px)]">Bet on anything.<br />Every call comes<br />with <span className="text-[#4ade80]" style={{ textShadow: '0 0 60px rgb(74 222 128 / .55)' }}>proof.</span></h1>
         <p className="mt-4 max-w-[560px] text-[15.5px] leading-[1.5] text-[#d0d0d9] sm:mt-7 sm:text-[19px]"><span className="sm:hidden">Rules lock first. Three AI referees quote the source. Every verdict is a receipt on Solana.</span><span className="hidden sm:inline">Rules lock before the first bet. Three AI referees must quote the source. Every verdict is a receipt on Solana.</span></p>
-        <div className="mt-6 grid w-full grid-cols-[1fr_auto] gap-2.5 sm:mt-8 sm:flex sm:w-auto sm:flex-row sm:gap-3"><Link className="t-pill t-pill-w max-sm:!px-5" href={start}><span className="sm:hidden">Start with $100</span><span className="hidden sm:inline">Start with 100 test USDC</span><I.ArrowRight className="size-5" /></Link><Link className="t-pill t-pill-g max-sm:!px-5" href="/proof"><span className="sm:hidden">See proof</span><span className="hidden sm:inline">Watch a market settle</span></Link></div>
+        <div className="mt-6 grid w-full grid-cols-[1fr_auto] gap-2.5 sm:mt-8 sm:flex sm:w-auto sm:flex-row sm:gap-3"><Link className="t-pill t-pill-w max-sm:!px-5" href={start}><span className="sm:hidden">Start with 2 USDC</span><span className="hidden sm:inline">Start with 2 free USDC</span><I.ArrowRight className="size-5" /></Link><Link className="t-pill t-pill-g max-sm:!px-5" href="/proof"><span className="sm:hidden">See proof</span><span className="hidden sm:inline">Watch a market settle</span></Link></div>
       </div>
       <HeroTicket />
       <div className="gp relative z-10 mt-14 hidden w-full max-w-[880px] overflow-hidden p-5 text-left sm:block sm:p-7">
@@ -142,8 +142,8 @@ export function HowKinetics({ start }: { start: string }) {
               <p className="font-mono text-[12px] uppercase tracking-[.12em] text-[var(--kin)]">{"// 3 steps · 0 fees"}</p>
               <h2 id="kin-h" className="kin-h mt-5 text-[clamp(38px,5.6vw,72px)] text-[#f4f1ea]">Ask. Bet.<br />Get the <span className="text-[var(--kin)]">proof.</span></h2>
               <p className="mt-5 font-mono text-[12.5px] text-[var(--kin)]">Rules that hold their weight.</p>
-              <p className="mt-5 max-w-[460px] text-[17px] leading-[1.6] text-[#c9c9cf]">Type or say a question. The referee turns it into rules with sources and locks them on Solana. You bet Yes or No with test USDC. At the deadline three AI referees read the pages, quote them, and two must agree.</p>
-              <Link href={start} className="mt-8 inline-flex h-12 items-center rounded-full bg-[var(--kin)] px-6 text-[15px] font-bold text-black shadow-[0_8px_30px_-6px_var(--kin)]">Start with 100 test USDC</Link>
+              <p className="mt-5 max-w-[460px] text-[17px] leading-[1.6] text-[#c9c9cf]">Type or say a question. The referee turns it into rules with sources and locks them on Solana. You bet Yes or No with USDC (Circle devnet). At the deadline three AI referees read the pages, quote them, and two must agree.</p>
+              <Link href={start} className="mt-8 inline-flex h-12 items-center rounded-full bg-[var(--kin)] px-6 text-[15px] font-bold text-black shadow-[0_8px_30px_-6px_var(--kin)]">Start with 2 free USDC</Link>
             </div>
             <div>
               <div className="flex h-12 items-center gap-3 rounded-[12px] bg-[#1a1a1c] px-4 text-[14.5px] text-[#8a8a94] ring-1 ring-white/[.08]"><I.Search className="size-4" glow={false} />Six steps, about forty seconds<kbd className="ml-auto rounded-md bg-[#2a2a2e] px-2 py-0.5 font-mono text-[11px] text-[#b4b4bc]">/</kbd></div>
@@ -152,7 +152,7 @@ export function HowKinetics({ start }: { start: string }) {
             </div>
           </div>
           <div className="mt-12 flex flex-col gap-4 rounded-[16px] bg-[radial-gradient(60%_120%_at_0%_100%,rgb(255_138_0/.12),transparent)] p-5 ring-1 ring-[var(--kin)]/30 sm:flex-row sm:items-center sm:p-6">
-            <div className="min-w-0 flex-1"><p className="font-mono text-[11px] uppercase tracking-[.12em] text-[var(--kin)]">{"// Fair Call · devnet USDC"}</p><p className="mt-2 text-[15.5px] text-[#d4d4d8]"><b className="text-white">100 test USDC is waiting.</b> Google or email sign in, no wallet, no seed words.</p></div>
+            <div className="min-w-0 flex-1"><p className="font-mono text-[11px] uppercase tracking-[.12em] text-[var(--kin)]">{"// Fair Call · devnet USDC"}</p><p className="mt-2 text-[15.5px] text-[#d4d4d8]"><b className="text-white">2 USDC (Circle devnet) is waiting.</b> Google or email sign in, no wallet, no seed words.</p></div>
             <Link href={start} className="inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-[var(--kin)] px-6 text-[15px] font-bold text-black">Claim it</Link>
           </div>
         </div>
@@ -314,7 +314,7 @@ export function BuiltLibraries({ start }: { start: string }) {
 
 /* ================= 7. FAQ — Dionis Selami "ThinkUI" ================= */
 const FAQ = [
-  { q: 'Is this real money?', a: 'No. You play with test USDC on Solana devnet, a test network. Nothing here can cost you real money.', k: 'TEST_USDC_ONLY', I: I.Wallet },
+  { q: 'Is this real money?', a: 'No. You play with USDC (Circle devnet) on Solana devnet, a test network. Nothing here can cost you real money.', k: 'TEST_USDC_ONLY', I: I.Wallet },
   { q: 'Who decides the result?', a: 'Three AI referees, each on its own. They read the pages the rules name and must quote the line that backs their answer. Two of three must agree.', k: 'THREE_REFEREES', I: I.Gavel },
   { q: 'What if it is unclear?', a: 'Nobody wins on a guess. If the referees disagree or the pages say nothing, everyone gets back what they put in.', k: 'REFUND_RULE', I: I.Undo2 },
   { q: 'Can the rules change?', a: 'No. A fingerprint of the rules goes on Solana before the first bet. Anyone can check the rules used at the end are the same.', k: 'RULE_LOCK', I: I.Lock },
@@ -377,10 +377,10 @@ export function CtaWatermelon({ start }: { start: string }) {
     <section aria-labelledby="wm-h" className="ref ref-dark r-wm relative overflow-hidden bg-[#121212] text-white">
       <div className="relative mx-auto max-w-[1240px] border-x border-white/[.06] px-5 pb-20 pt-20 text-center sm:pb-56">
         {['left-0 top-0', 'right-0 top-0'].map((p) => <span key={p} className={`absolute ${p} -translate-x-1/2 -translate-y-1/2 text-white/30`} aria-hidden>+</span>)}
-        <p className="inline-flex h-8 items-center border border-[var(--wm)]/40 bg-[var(--wm)]/5 px-3 font-mono text-[11.5px] font-semibold uppercase tracking-[.12em] text-[var(--wm)]">Test USDC · free forever</p>
+        <p className="inline-flex h-8 items-center border border-[var(--wm)]/40 bg-[var(--wm)]/5 px-3 font-mono text-[11.5px] font-semibold uppercase tracking-[.12em] text-[var(--wm)]">Free devnet USDC</p>
         <h2 id="wm-h" className="mt-7 text-[clamp(42px,6.4vw,82px)] font-medium leading-[1.02] tracking-[-0.035em]">Make your first call.<br />Fair for <span className="text-[var(--wm)]">everyone</span></h2>
-        <p className="mx-auto mt-6 max-w-[520px] font-mono text-[15px] leading-[1.6] text-[#a1a1aa]">$100 to start. Rules locked, quotes checked, refunds when it is unclear. No strings attached.</p>
-        <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row"><Link href={start} className="inline-flex h-12 items-center justify-center gap-2 bg-[var(--wm)] px-6 font-mono text-[14px] font-semibold text-black">Start with $100 ↗</Link><Link href="/markets" className="inline-flex h-12 items-center justify-center border border-white/15 bg-[#0d0d0d] px-6 font-mono text-[14px] font-semibold">Browse markets</Link></div>
+        <p className="mx-auto mt-6 max-w-[520px] font-mono text-[15px] leading-[1.6] text-[#a1a1aa]"> 2 free USDC to start. Rules locked, quotes checked, refunds when it is unclear. No strings attached.</p>
+        <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row"><Link href={start} className="inline-flex h-12 items-center justify-center gap-2 bg-[var(--wm)] px-6 font-mono text-[14px] font-semibold text-black">Start with 2 USDC ↗</Link><Link href="/markets" className="inline-flex h-12 items-center justify-center border border-white/15 bg-[#0d0d0d] px-6 font-mono text-[14px] font-semibold">Browse markets</Link></div>
         <p className="mt-12 font-mono text-[11px] uppercase tracking-[.14em] text-[#71717a]">Live on Solana devnet</p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">{['0 fees', '3 referees', '100% receipts'].map((t) => <span key={t} className="border border-white/10 bg-[#171717] px-3 py-2 font-mono text-[11.5px] uppercase tracking-[.08em] text-[#d4d4d8]">{t}</span>)}</div>
         <div className="relative mx-auto mt-10 h-[210px] max-w-[340px] sm:hidden" aria-hidden>
@@ -428,7 +428,7 @@ export function FooterGrainient() {
           <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="min-w-0 truncate font-mono text-[12px] text-[#a1a1aa] hover:text-white sm:ml-auto">{SITE.program}</a>
           <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="inline-flex h-9 shrink-0 items-center gap-1 self-start rounded-full bg-[#1c1c1c] px-3 text-[13px]">Explorer<I.ArrowUpRight className="size-3.5" /></a>
         </div>
-        <div className="mt-6 flex flex-col gap-3 px-2 font-mono text-[11.5px] text-[#a1a1aa] sm:flex-row sm:items-center sm:justify-between"><p>Test USDC only. Solana devnet, not real funds.</p><nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1"><Link href="/terms" className="hover:text-white">Terms</Link><Link href="/privacy" className="hover:text-white">Privacy</Link><Link href="/disclaimer" className="hover:text-white">Test USDC</Link><a href={`${SITE.github}/blob/main/LICENSE`} target="_blank" rel="noreferrer" className="hover:text-white">MIT License</a></nav><p>© 2026 Fair Call · Built in Accra</p></div>
+        <div className="mt-6 flex flex-col gap-3 px-2 font-mono text-[11.5px] text-[#a1a1aa] sm:flex-row sm:items-center sm:justify-between"><p>USDC (Circle devnet) test money only. Solana devnet, not real funds.</p><nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1"><Link href="/terms" className="hover:text-white">Terms</Link><Link href="/privacy" className="hover:text-white">Privacy</Link><Link href="/disclaimer" className="hover:text-white">USDC (Circle devnet)</Link><a href={`${SITE.github}/blob/main/LICENSE`} target="_blank" rel="noreferrer" className="hover:text-white">MIT License</a></nav><p>© 2026 Fair Call · Built in Accra</p></div>
       </div>
     </footer>
   );

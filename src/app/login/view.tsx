@@ -61,10 +61,10 @@ export function LoginView() {
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
           className="arc-card flex min-h-[calc(100dvh-96px)] flex-col items-center justify-center rounded-[24px] px-5 py-16 text-center ring-1 ring-black/[.05]">
           <h1 className="max-w-[760px] text-[clamp(40px,6.4vw,76px)] font-medium leading-[1.02] tracking-[-0.045em]">Make the call.<br />Get the proof.</h1>
-          <p className="mx-auto mt-6 max-w-[440px] text-[16.5px] leading-[1.55] text-[#52525b]">Sign in with Google or your email. 100 test USDC, no wallet, no seed words, no fees.</p>
+          <p className="mx-auto mt-6 max-w-[440px] text-[16.5px] leading-[1.55] text-[#52525b]">Sign in with Google or your email. 2 USDC (Circle devnet), no wallet, no seed words, no fees.</p>
           <div className="mt-8 w-full max-w-[380px]">
             {finishing ? (
-              <div className="rounded-[14px] bg-white/80 p-4 text-left ring-1 ring-black/[.06] backdrop-blur" role="status" aria-live="polite"><p className="text-[15.5px] font-semibold">Setting up your account…</p><p className="mt-1 text-[13.5px] text-[#52525b]">Adding your 100 test USDC.</p><div className="skeleton mt-3 h-2 w-full" /></div>
+              <div className="rounded-[14px] bg-white/80 p-4 text-left ring-1 ring-black/[.06] backdrop-blur" role="status" aria-live="polite"><p className="text-[15.5px] font-semibold">Setting up your account…</p><p className="mt-1 text-[13.5px] text-[#52525b]">Adding your 2 USDC (Circle devnet).</p><div className="skeleton mt-3 h-2 w-full" /></div>
             ) : (
               <div className="flex flex-col justify-center gap-2.5 sm:flex-row">
                 <button onClick={start} disabled={configBad || pollar.configStatus === 'loading'} className="inline-flex h-12 items-center justify-center gap-2 rounded-[12px] bg-[#18181b] px-5 text-[15px] font-medium text-white shadow-[0_10px_24px_-12px_rgb(0_0_0/.6)] disabled:opacity-50">{pollar.configStatus === 'loading' ? 'Getting ready…' : 'Continue with Google or email'}<ArrowRightI /></button>
@@ -81,9 +81,9 @@ export function LoginView() {
           ) : null}
           {err ? <div className="mt-4 w-full max-w-[420px] text-left"><ErrorBox message={err} onRetry={start} /></div> : null}
           <p className="mt-6 flex items-center gap-2 text-[13px] text-[#5c5c64]"><ShieldCheck className="size-4" />Secure sign in by Pollar · play money on Solana devnet</p>
-          <p className="mt-2 text-[12.5px] leading-[1.6] text-[#5c5c64]">By signing in you agree to the <Link href="/terms" className="underline underline-offset-2">Terms</Link> and <Link href="/privacy" className="underline underline-offset-2">Privacy</Link> notice. <Link href="/disclaimer" className="underline underline-offset-2">Test USDC only</Link>, not gambling.</p>
+          <p className="mt-2 text-[12.5px] leading-[1.6] text-[#5c5c64]">By signing in you agree to the <Link href="/terms" className="underline underline-offset-2">Terms</Link> and <Link href="/privacy" className="underline underline-offset-2">Privacy</Link> notice. <Link href="/disclaimer" className="underline underline-offset-2">USDC (Circle devnet) only</Link>, not gambling.</p>
           <ul className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-[#52525b]">
-            <li className="flex items-center gap-2"><Gift className="size-4" />$100 when you join</li>
+            <li className="flex items-center gap-2"><Gift className="size-4" />2 USDC when you join</li>
             <li className="flex items-center gap-2"><Smartphone className="size-4" />Same account on every device</li>
             <li className="flex items-center gap-2"><ShieldCheck className="size-4" />Every verdict has a receipt</li>
           </ul>

@@ -131,7 +131,7 @@ export default function Bets() {
       {error && !data ? <ErrorBox message={error.message} onRetry={reload} /> : loading && !data ? (
         <div className="grid gap-3 lg:grid-cols-2">{[0, 1, 2, 3].map((i) => <RowSkeleton key={i} />)}</div>
       ) : list.length === 0 ? (
-        <Empty icon={<Ticket className="size-7" />} title={tab === 'active' ? 'No bets yet' : 'Nothing settled yet'} text={tab === 'active' ? 'Pick a market that ends today. You have test USDC ready.' : 'When a question you bet on is decided, it shows up here.'} action={<LinkButton href="/markets">Find a market</LinkButton>} />
+        <Empty icon={<Ticket className="size-7" />} title={tab === 'active' ? 'No bets yet' : 'Nothing settled yet'} text={tab === 'active' ? 'Pick a market that ends today. You have USDC (Circle devnet) ready.' : 'When a question you bet on is decided, it shows up here.'} action={<LinkButton href="/markets">Find a market</LinkButton>} />
       ) : (
         <Stack className="lg:grid-cols-2 gap-3" items={list.map((p) => ({ id: p.market.id, p }))} render={({ p }) => <Row p={p} now={now} busy={busy === p.market.slug} onCollect={() => collect(p.market.slug)} />} />
       )}
