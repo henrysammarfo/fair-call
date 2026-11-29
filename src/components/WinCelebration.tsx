@@ -22,7 +22,7 @@ function Confetti() {
     const N = w < 500 ? 90 : 150;
     const ps = Array.from({ length: N }, (_, i) => {
       const left = i % 2 === 0;
-      const a = (left ? -1 : 1) * (Math.PI / 2 - 0.35 - Math.random() * 0.6);
+      const a = (left ? 1 : -1) * (0.12 + Math.random() * 0.5); // radians from straight up, aimed at the middle
       const v = 9 + Math.random() * 9;
       return { x: left ? w * 0.12 : w * 0.88, y: h * 0.72, vx: Math.sin(a) * v, vy: -Math.cos(a) * v * 1.25, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4, s: 6 + Math.random() * 6, c: colors[i % colors.length], t: Math.random() };
     });
