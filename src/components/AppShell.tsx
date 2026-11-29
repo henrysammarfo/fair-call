@@ -13,6 +13,7 @@ import { money } from '@/lib/client/api';
 import { useState } from 'react';
 import { SideDrawer, MenuButton } from './v10/SideDrawer';
 import { Face, FaceStack } from '@/components/Face';
+import { WinCelebration } from './WinCelebration';
 
 export const TABS = [
   { href: '/markets', label: 'Markets', icon: LayoutGrid },
@@ -51,6 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className={clsx('min-h-dvh bg-page', refFor(path))}>
       <SideDrawer open={menu} onClose={() => setMenu(false)} />
+      <WinCelebration />
       <header className="glass sticky top-0 z-40 border-b border-line">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-6 px-4 sm:px-6 lg:px-8">
           <Link href="/" aria-label="Fair Call home" className="shrink-0"><Logo /></Link>
