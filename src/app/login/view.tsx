@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { usePollar } from '@pollar/react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { motion } from 'motion/react';
 import { ArrowLeft, Gift, ShieldCheck, Smartphone, ArrowRight } from '@/components/icons';
 import { Logo } from '@/components/Logo';
@@ -51,7 +52,8 @@ export function LoginView() {
         <nav className="mx-auto hidden h-10 items-center gap-1 rounded-[12px] bg-[#f4f4f5] px-1 text-[13.5px] text-[#52525b] md:flex" aria-label="Site">
           {[['/markets', 'Markets'], ['/how-it-works', 'How it works'], ['/proof', 'Proof'], ['/about', 'About']].map(([h, l]) => <Link key={h} href={h} className="rounded-[9px] px-3 py-1.5 hover:bg-white hover:text-black">{l}</Link>)}
         </nav>
-        <Link href="/markets" className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#18181b] px-3.5 text-[13.5px] font-medium text-white md:ml-0">Browse first<ArrowLeft className="size-3.5 rotate-[135deg]" glow={false} aria-hidden /></Link>
+        <ThemeToggle className="ml-auto md:ml-0" />
+        <Link href="/markets" className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#18181b] px-3.5 text-[13.5px] font-medium text-white md:ml-0">Browse first<ArrowLeft className="size-3.5 rotate-[135deg]" glow={false} aria-hidden /></Link>
         <MenuButton onClick={() => setMenu(true)} open={menu} className="md:hidden" />
       </header>
       <SideDrawer open={menu} onClose={() => setMenu(false)} />

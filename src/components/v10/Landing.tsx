@@ -377,7 +377,7 @@ export function CtaWatermelon({ start }: { start: string }) {
     <section aria-labelledby="wm-h" className="ref ref-dark r-wm relative overflow-hidden bg-[#121212] text-white">
       <div className="relative mx-auto max-w-[1240px] border-x border-white/[.06] px-5 pb-20 pt-20 text-center sm:pb-56">
         {['left-0 top-0', 'right-0 top-0'].map((p) => <span key={p} className={`absolute ${p} -translate-x-1/2 -translate-y-1/2 text-white/30`} aria-hidden>+</span>)}
-        <p className="inline-flex h-8 items-center border border-[var(--wm)]/40 bg-[var(--wm)]/5 px-3 font-mono text-[11.5px] font-semibold uppercase tracking-[.12em] text-[var(--wm)]">Test USDC — free forever</p>
+        <p className="inline-flex h-8 items-center border border-[var(--wm)]/40 bg-[var(--wm)]/5 px-3 font-mono text-[11.5px] font-semibold uppercase tracking-[.12em] text-[var(--wm)]">Test USDC · free forever</p>
         <h2 id="wm-h" className="mt-7 text-[clamp(42px,6.4vw,82px)] font-medium leading-[1.02] tracking-[-0.035em]">Make your first call.<br />Fair for <span className="text-[var(--wm)]">everyone</span></h2>
         <p className="mx-auto mt-6 max-w-[520px] font-mono text-[15px] leading-[1.6] text-[#a1a1aa]">$100 to start. Rules locked, quotes checked, refunds when it is unclear. No strings attached.</p>
         <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row"><Link href={start} className="inline-flex h-12 items-center justify-center gap-2 bg-[var(--wm)] px-6 font-mono text-[14px] font-semibold text-black">Start with $100 ↗</Link><Link href="/markets" className="inline-flex h-12 items-center justify-center border border-white/15 bg-[#0d0d0d] px-6 font-mono text-[14px] font-semibold">Browse markets</Link></div>

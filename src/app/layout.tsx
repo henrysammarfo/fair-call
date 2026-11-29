@@ -6,6 +6,8 @@ import './globals.css';
 import '@/styles/ref.css';
 import '@/styles/light-auto.css';
 import '@/styles/light.css';
+import '@/styles/dark-auto.css';
+import '@/styles/dark.css';
 import { Providers } from '@/components/Providers';
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });

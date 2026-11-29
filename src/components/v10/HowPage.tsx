@@ -26,7 +26,7 @@ const FLOAT: { x: string; y: string; r: number; w: number; c: string; i: typeof 
 ];
 const STEPS = [
   { k: 'Ask', who: 'You', I: I.MessageSquareText, t: 'Type or say a yes or no question.', b: 'Speak it or type it. The referee asks back if a word is vague, like "soon" or "big", and suggests a better one.' },
-  { k: 'Lock', who: 'Referee', I: I.Lock, t: 'Rules are written, then locked on Solana.', b: 'What counts as Yes, what counts as No, which pages decide, and what happens if it is unclear. A sha256 fingerprint of those rules goes on chain before any bet.' },
+  { k: 'Lock', who: 'Referee', I: I.Lock, t: 'Rules are written, then locked on Solana.', b: 'What counts as Yes, what counts as No, which pages decide, and what happens if it is unclear. A fingerprint of those rules is written to Solana before any bet.' },
   { k: 'Bet', who: 'You', I: I.Ticket, t: 'Back Yes or No with test USDC.', b: 'The price moves with every bet. You see what you would get back before you confirm. No fees, no wallet, no seed words.' },
   { k: 'Read', who: 'Referee', I: I.Globe, t: 'At the deadline, the named pages are read.', b: 'Firecrawl fetches exactly the pages in the rules, and a copy is saved so anyone can check what the referees saw.' },
   { k: 'Vote', who: 'Referee', I: I.ShieldCheck, t: 'Three referees answer, each with a quote.', b: 'Each must copy the sentence that backs its answer. We match it against the saved page. No match, no vote. Two of three must agree.' },

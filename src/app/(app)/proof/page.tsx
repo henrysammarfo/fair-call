@@ -83,7 +83,7 @@ export default function Proof() {
       <div className="-mx-4 border-b border-[var(--gh-line)] px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex flex-wrap items-center gap-2 py-3">
           <Gavel className="size-4 text-[#59636e]" glow={false} />
-          <span className="text-[16px] text-[#0969da]">faircall</span><span className="text-[#59636e]">/</span><h1 className="text-[16px] font-semibold text-[#0969da]">proof</h1>
+          <span className="text-[16px] text-[#0969da]">Fair Call</span><span className="text-[#59636e]">/</span><h1 className="text-[16px] font-semibold text-[#0969da]">proof</h1>
           <span className="rounded-full border border-[var(--gh-line)] px-2 text-[12px] font-medium text-[#59636e]">Public</span>
           <div className="ml-auto flex gap-2">
             <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--gh-line)] bg-[var(--gh-bg)] px-3 text-[12.5px] font-medium hover:bg-[#eff2f5]"><ArrowUpRight className="size-3.5" glow={false} />Explorer</a>
@@ -129,7 +129,7 @@ export default function Proof() {
           <h2 className="text-[16px] font-semibold">About</h2>
           <p className="mt-3 text-[15px] leading-[1.5]">Every Fair Call verdict, with its Solana receipt, the locked rules fingerprint, and how long each step took. Check the referees yourself.</p>
           <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-1.5 text-[14px] font-semibold text-[#0969da] hover:underline"><Lock className="size-4" glow={false} />{mid(SITE.program, 6)}</a>
-          <div className="mt-4 flex flex-wrap gap-1.5">{['solana', 'devnet', 'sha256', 'firecrawl', 'three-referees', 'refund-if-unclear', 'receipts'].map((t) => <span key={t} className="rounded-full bg-[#ddf4ff] px-2.5 py-0.5 text-[12px] font-medium text-[#0969da]">{t}</span>)}</div>
+          <div className="mt-4 flex flex-wrap gap-1.5">{['solana', 'devnet', 'fingerprints', 'firecrawl', 'three-referees', 'refund-if-unclear', 'receipts'].map((t) => <span key={t} className="rounded-full bg-[#ddf4ff] px-2.5 py-0.5 text-[12px] font-medium text-[#0969da]">{t}</span>)}</div>
           <ul className="mt-5 space-y-2.5 text-[14px] text-[#59636e]">
             {[[ScrollText, 'Readme'], [Scale, '2 of 3 must agree'], [Lock, `${data?.stats.locks ?? '·'} rule locks`], [ShieldCheck, `${data?.stats.verdicts ?? '·'} verdicts`], [Gavel, `${data?.stats.markets ?? '·'} markets`]].map(([Ic, t]) => { const C = Ic as typeof Lock; return <li key={t as string} className="flex items-center gap-2"><C className="size-4" glow={false} />{t as string}</li>; })}
           </ul>

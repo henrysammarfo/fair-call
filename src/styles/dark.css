@@ -1,0 +1,23 @@
+/* Dark theme for the surfaces that were designed light (.ref-light: bets, proof, login, about, the landing proof board).
+   Mirror of light.css. Layout and feel stay the same; only the palette flips. Hard-coded colours: dark-auto.css. */
+[data-theme=dark] .ref-light {
+  color-scheme: dark;
+  --c-page: #0b0b0c; --c-card: #141416; --c-raised: #1c1c1f; --c-well: #121214; --c-surface-3: #26262a; --c-solid: #141416;
+  --c-ink: #f4f4f5; --c-ink-2: #d4d4d8; --c-muted: #a1a1aa; --c-faint: #9a9aa4;
+  --c-line: rgb(255 255 255 / .08); --c-line-2: rgb(255 255 255 / .14);
+  --c-accent: #8fb4ff; --c-accent-ink: #c4d6ff; --c-accent-soft: rgb(143 180 255 / .14); --c-on-accent: #0b0b0c;
+  --c-yes: #4ade80; --c-yes-soft: rgb(74 222 128 / .14); --c-no: #fb7185; --c-no-soft: rgb(251 113 133 / .14); --c-warn: #fbbf24; --c-warn-soft: rgb(251 191 36 / .14);
+  --lit: #4ade80;
+  --sh-soft: inset 0 1px 0 rgb(255 255 255 / .06), 0 0 0 1px rgb(255 255 255 / .07);
+  --sh-lift: inset 0 1px 0 rgb(255 255 255 / .08), 0 0 0 1px rgb(255 255 255 / .09), 0 18px 40px -16px rgb(0 0 0 / .8);
+  color: var(--c-ink);
+}
+[data-theme=dark] .r-60, [data-theme=dark] .r-board, [data-theme=dark] .r-mdx, [data-theme=dark] .r-arc { --c-page: #0b0b0c; --c-card: #141416; }
+[data-theme=dark] .r-gh { --c-page: #0d1117; --c-card: #0d1117; --c-accent: #58a6ff; --gh-line: #30363d; --gh-bg: #161b22; }
+/* page wrappers painted with a fixed light colour */
+[data-theme=dark] .ref-light.r-arc.bg-white, [data-theme=dark] .ref-light.r-board.bg-white, [data-theme=dark] .ref-light.r-mdx { background-color: var(--c-page) !important; color: var(--c-ink); }
+[data-theme=dark] .r-60 .fps-giant { color: #1c1c1f; }
+[data-theme=dark] .r-board .bd-w { background: #141416; }
+[data-theme=dark] .r-board .bd-in { background: #1c1c1f; }
+[data-theme=dark] .r-arc .arc-card { background: radial-gradient(40% 50% at 95% 5%, rgb(90 120 220 / .35), transparent 70%), radial-gradient(45% 45% at 0% 100%, rgb(220 110 130 / .25), transparent 70%), radial-gradient(40% 40% at 55% 105%, rgb(220 180 100 / .2), transparent 70%), #121214; }
+[data-theme=dark] .r-mdx .mdx-orb { filter: blur(.5px) brightness(.95); }

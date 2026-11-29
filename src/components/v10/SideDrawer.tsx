@@ -25,16 +25,12 @@ const SITE_LINKS = [
   { href: '/about', label: 'About', I: I.Globe },
 ];
 
-export function useTheme() {
-  const [t, setT] = useState<'dark' | 'light'>('dark');
-  useEffect(() => { setT(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'); }, []);
-  const set = (n: 'dark' | 'light') => { document.documentElement.dataset.theme = n; document.cookie = `fc_theme=${n}; path=/; max-age=31536000; samesite=lax`; setT(n); };
-  return [t, set] as const;
-}
+export { useTheme } from '@/components/ThemeToggle';
+import { useTheme as useThemeHook } from '@/components/ThemeToggle';
 
 /** The menu: a glass panel that slides in from the right. Esc, the scrim, or any link closes it. */
 export function SideDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const path = usePathname(); const { me } = useSession(); const [theme, setTheme] = useTheme();
+  const path = usePathname(); const { me } = useSession(); const [theme, setTheme] = useThemeHook();
   const close = useRef<HTMLButtonElement>(null); const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   useEffect(() => {

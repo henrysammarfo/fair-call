@@ -14,7 +14,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
   return (
     <div className="ref ref-dark min-h-dvh bg-[#050507] text-white">
       <TideNav />
-      <main className="mx-auto max-w-[760px] px-5 pb-24 pt-28 sm:pt-36">
+      <main className="mx-auto max-w-[760px] px-5 pb-24 pt-28 [overflow-wrap:anywhere] sm:pt-36">
         <p className="font-mono text-[11.5px] uppercase tracking-[.14em] text-[#a1a1aa]">Legal · updated {doc.updated}</p>
         <h1 className="mt-4 text-[clamp(36px,6vw,56px)] font-semibold leading-[1.02] tracking-[-.03em]">{doc.title}</h1>
         <p className="mt-5 text-[17px] leading-[1.6] text-[#d4d4d8]">{doc.lede}</p>

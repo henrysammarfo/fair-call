@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import { Logo } from '@/components/Logo';
 import { useSession } from '@/lib/client/session';
 import { SideDrawer, MenuButton } from './SideDrawer';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export const NAV = [
   { href: '/how-it-works', label: 'How it works' },
@@ -23,7 +24,8 @@ export function TideNav() {
         <div className="mx-auto hidden items-center gap-1 md:flex">
           {NAV.map((n) => <Link key={n.href} href={n.href} aria-current={path === n.href ? 'page' : undefined} className={clsx('rounded-full px-4 py-2 text-[14.5px] font-medium', path === n.href ? 'nav-ink' : 'nav-mute')}>{n.label}</Link>)}
         </div>
-        <Link href={me ? '/markets' : '/login'} className="nav-cta ml-auto inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold md:ml-0">{me ? 'Open app' : 'Sign in'}</Link>
+        <ThemeToggle className="nav-mute ml-auto hover:bg-white/10 md:ml-0" />
+        <Link href={me ? '/markets' : '/login'} className="nav-cta inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold md:ml-0">{me ? 'Open app' : 'Sign in'}</Link>
         <MenuButton onClick={() => setOpen(true)} open={open} className="md:hidden" />
       </nav>
       <SideDrawer open={open} onClose={() => setOpen(false)} />

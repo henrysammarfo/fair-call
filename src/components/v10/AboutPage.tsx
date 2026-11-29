@@ -45,9 +45,9 @@ export function AboutPage() {
           <div className="relative flex flex-1 items-center justify-center"><Orb /></div>
           <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end [&>*]:min-w-0">
             <div>
-              <h1 className="text-[clamp(34px,4.6vw,58px)] leading-[1.02] tracking-[-0.03em]"><span className="font-semibold">Markets That Settle.</span><br /><span className="font-light">Verdicts That Hold Up.</span></h1>
-              <p className="mt-4 max-w-[520px] text-[16px] leading-[1.45] text-black/55">A small team in Accra building prediction markets where the hard part, who decides, is something you can check yourself.</p>
-              <Link href={me ? '/markets' : '/login'} className="mt-7 inline-flex h-12 items-center gap-3 rounded-full bg-[#111] px-6 text-[13px] font-medium tracking-[.12em] text-white shadow-[0_12px_30px_-10px_rgb(0_0_0/.5)]">OPEN THE APP<I.ArrowUpRight className="size-4 text-[#ff6a1a]" glow={false} /></Link>
+              <h1 className="text-[clamp(34px,4.6vw,58px)] leading-[1.02] tracking-[-0.03em]"><span className="font-semibold">Markets that settle.</span><br /><span className="font-light">Verdicts that hold up.</span></h1>
+              <p className="mt-4 max-w-[520px] text-[16px] leading-[1.45] text-black/55">Built in Accra: prediction markets where the hard part, who decides, is something you can check yourself.</p>
+              <Link href={me ? '/markets' : '/login'} className="mt-7 inline-flex h-12 items-center gap-3 rounded-full bg-[#111] px-6 text-[13px] font-medium tracking-[.12em] text-white shadow-[0_12px_30px_-10px_rgb(0_0_0/.5)]">Open the app<I.ArrowUpRight className="size-4 text-[#ff6a1a]" glow={false} /></Link>
             </div>
             <div className="lg:justify-self-end lg:max-w-[300px]">
               <p className="text-[16px] leading-[1.35]">Whether you ask about the weather, a match or a price, <span className="text-black/45">the rules lock first, the referees quote the source, and you get a receipt.</span></p>
