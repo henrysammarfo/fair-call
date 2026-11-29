@@ -130,7 +130,7 @@ export function MeView() {
               </div>
               <div id="add" className="an-tile p-6">
                 <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">MOVE MONEY</p>
-                <p className="mt-6 text-[14.5px] leading-relaxed text-[#c4c4cc]">Bets use USDC (Circle devnet). Get more free from Circle's faucet, or move it between Fair Call and your Pollar wallet.</p>
+                <p className="mt-6 text-[14.5px] leading-relaxed text-[#c4c4cc]">Bets use USDC (Circle devnet). Get more free from Circle&apos;s faucet, or move it between Fair Call and your Pollar wallet.</p>
                 <div className="mt-4 grid grid-cols-5 gap-2">
                   {[[ArrowDownLeft, 'Add money', () => setSheet('in'), false], [ArrowUpRight, 'Send money', () => setSheet('out'), !me.user.pollarWallet], [Landmark, 'Add USDC', () => setSheet('usdc'), false], [Receipt, 'Activity', () => document.getElementById('act')?.scrollIntoView({ behavior: 'smooth' }), false], [ExternalLink, 'Balance account on Solana', () => window.open(addrLink(me.user.seat), '_blank', 'noopener'), false]].map(([Ic, l, fn, dis], i) => { const C = Ic as typeof Gift; return <button key={i} title={l as string} aria-label={l as string} disabled={dis as boolean} onClick={fn as () => void} className="fci-tile !size-auto aspect-square !rounded-[12px] disabled:opacity-40"><C className="size-5" /></button>; })}
                 </div>
@@ -185,15 +185,15 @@ export function MeView() {
           <Sheet open={!!sheet} onClose={() => setSheet('')} title={sheet === 'face' ? 'Your picture' : sheet === 'usdc' ? 'Add USDC (Circle devnet)' : sheet === 'fcall' ? 'Get free FCALL' : sheet === 'in' ? 'Add money' : 'Send to your Pollar wallet'}>
             {sheet === 'face' ? <AvatarPicker current={me.user.avatar} hasPhoto={me.user.hasPhoto} onSaved={reload} /> : sheet === 'fcall' ? (
               <div>
-                <div className="flex items-center gap-3"><img src="/tokens/fcall.png" alt="" className="size-12" /><p className="text-[14px] leading-relaxed text-muted">FCALL is Fair Call's own devnet token. Get 100 FCALL free once every 24 hours for each account and wallet. No cash value.</p></div>
+                <div className="flex items-center gap-3"><img src="/tokens/fcall.png" alt="" className="size-12" /><p className="text-[14px] leading-relaxed text-muted">FCALL is Fair Call&apos;s own devnet token. Get 100 FCALL free once every 24 hours for each account and wallet. No cash value.</p></div>
                 <button disabled={busy === 'fcall'} onClick={getFcall} className="press mt-5 flex h-12 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-page disabled:opacity-50">{busy === 'fcall' ? 'Sending…' : 'Get 100 FCALL'}</button>
                 {fcNote ? <p className="mt-3 text-[13px] leading-relaxed text-muted" role="status">{fcNote}</p> : null}
               </div>
             ) : sheet === 'usdc' ? (
               <div>
-                <p className="text-[14px] leading-relaxed text-muted">Circle gives free devnet USDC. Copy your Fair Call address, open Circle's faucet, pick USDC and Solana Devnet, paste it and press Send. It arrives in seconds.</p>
+                <p className="text-[14px] leading-relaxed text-muted">Circle gives free devnet USDC. Copy your Fair Call address, open Circle&apos;s faucet, pick USDC and Solana Devnet, paste it and press Send. It arrives in seconds.</p>
                 <div className="mt-4 flex items-center gap-2 rounded-[14px] bg-well p-3"><span className="min-w-0 flex-1 break-all font-mono text-[13px]">{me.user.seat}</span><button onClick={() => copy(me.user.seat)} className="press h-9 shrink-0 rounded-full bg-raised px-3.5 text-[13px] font-semibold">Copy</button></div>
-                <a href="https://faucet.circle.com" target="_blank" rel="noreferrer noopener" className="press mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-page">Open Circle's faucet<ExternalLink className="size-4" aria-hidden /></a>
+                <a href="https://faucet.circle.com" target="_blank" rel="noreferrer noopener" className="press mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-page">Open Circle&apos;s faucet<ExternalLink className="size-4" aria-hidden /></a>
                 <p className="mt-3 text-[12.5px] text-muted">Token: USDC, mint 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU on Solana devnet. Test money with no value.</p>
               </div>
             ) : <>

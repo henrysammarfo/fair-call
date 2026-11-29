@@ -48,7 +48,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
     <div>
       <div className="squircle mb-4 grid size-12 place-items-center bg-accent-soft text-accent [--r-lg:14px]"><Wallet className="size-6" aria-hidden /></div>
       <h2 className="text-[18px] font-semibold">Sign in to bet</h2>
-      <p className="mb-5 mt-1 text-[14.5px] text-muted">You get 2 USDC (Circle devnet) to start, and can add more from Circle's faucet. No wallet needed.</p>
+      <p className="mb-5 mt-1 text-[14.5px] text-muted">You get 2 USDC (Circle devnet) to start, and can add more from Circle&apos;s faucet. No wallet needed.</p>
       <Link href={`/login?next=/markets/${m.slug}`} className="press inline-flex h-12 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-page">Sign in to bet</Link>
     </div>
   );
