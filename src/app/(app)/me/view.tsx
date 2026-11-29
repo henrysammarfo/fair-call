@@ -126,7 +126,7 @@ export function MeView() {
                     <button onClick={() => copy(me.user.pollarWallet!)} className="inline-flex items-center gap-1.5 rounded-md bg-black/70 px-2.5 py-1 font-mono text-[12.5px] text-white">{shortAddr(me.user.pollarWallet)}<Copy className="size-3.5" glow={false} /></button>
                     <span className="num ml-auto text-[18px] font-medium text-white">${me.pollarBalance ? money(me.pollarBalance) : '0.00'}</span>
                   </div>
-                ) : <p className="relative mt-8 text-[14px] leading-relaxed text-[#a1a1aa]">Not switched on yet. Bets use your Fair Call balance, so everything else works.</p>}
+                ) : <p className="relative mt-8 text-[14px] leading-relaxed text-[#a1a1aa]">This account has no Pollar wallet yet. Sign in with Google or email through Pollar and your wallet shows here. Bets use your USDC and FCALL balances, so everything still works.</p>}
               </div>
               <div id="add" className="an-tile p-6">
                 <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">MOVE MONEY</p>
