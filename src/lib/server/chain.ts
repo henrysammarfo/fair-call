@@ -42,7 +42,7 @@ export class ChainError extends Error {
 
 /** Plain words for the errors people can actually hit. Everything else is "network busy". */
 function friendly(detail: string): string {
-  if (/InsufficientFunds|insufficient funds|0x1\b/.test(detail)) return 'You do not have enough USDC for that. Add USDC with Pollar on Me.';
+  if (/InsufficientFunds|insufficient funds|0x1\b/.test(detail)) return 'You do not have enough for that bet. Add USDC or get free FCALL on Me.';
   if (/DeadlinePassed|NotOpen|0x1771|0x1770/i.test(detail)) return 'This question has closed. No more trades.';
   if (/Slippage|MinOutput|slippage/i.test(detail)) return 'The price moved while you were deciding. Try again.';
   if (/blockhash|Blockhash|timed out|429|fetch failed|ECONN/i.test(detail)) return 'The network is busy. Try again in a moment.';
@@ -89,7 +89,7 @@ export async function chainNow(): Promise<number> {
 }
 
 /** Circle devnet USDC cannot be minted by us: new money comes from the treasury's balance (funded from Circle's faucet
- *  and the Pollar Sandbox ramp). Returns null when the treasury is too low; the app then points people to Add USDC with Pollar. */
+ *  only). Returns null when the treasury is too low; the app then points people to Add USDC on Me. */
 export async function fundFromTreasury(owner: PublicKey, micro: bigint): Promise<string | null> {
   if ((await tokenBalance(treasury().publicKey)) < micro) return null;
   return send([ensureAta(owner), createTransferCheckedInstruction(ata(treasury().publicKey), mint(), ata(owner), treasury().publicKey, micro, DECIMALS)], []);

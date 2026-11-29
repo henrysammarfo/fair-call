@@ -73,7 +73,7 @@ export async function welcomeFund(userId: string) {
   if (!claimed) return null;
   try {
     const sig = await fundFromTreasury(new PublicKey(claimed.seat_pubkey), BigInt(WELCOME_USD * MICRO));
-    if (!sig) { await q('update users set welcome_usdc_at = null where id = $1', [userId]); return null; } // treasury low: Add USDC with Pollar
+    if (!sig) { await q('update users set welcome_usdc_at = null where id = $1', [userId]); return null; } // treasury low: the welcome waits, Add USDC on Me points to Circle's faucet
     await q('insert into money_moves(user_id, kind, amount, sig) values ($1, $2, $3, $4)', [userId, 'welcome', WELCOME_USD * MICRO, sig]);
     return sig;
   } catch (e) {
