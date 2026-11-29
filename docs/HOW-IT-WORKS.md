@@ -4,7 +4,7 @@ This walks through one market from start to finish. For the short version, read 
 
 ## 1. Signing in
 
-You press Sign in and choose Google or email. Pollar runs the login. Our server checks Pollar's answer with Pollar directly, then gives you a session. The first time, we make you a Fair Call account on Solana devnet and send it 2 USDC (Circle devnet) from our treasury. You never see seed words and never pay fees.
+You press Sign in and choose Google or email. Pollar runs the login. Our server checks Pollar's answer with Pollar directly, then gives you a session. The first time, we make you a Fair Call account on Solana devnet and send it 2 USDC (Circle devnet) from our treasury, while the treasury holds enough. You never see seed words and never pay fees.
 
 ```mermaid
 sequenceDiagram
@@ -16,7 +16,7 @@ sequenceDiagram
     PO->>U: Access token
     U->>S: Send the token
     S->>PO: Verify the token
-    S->>SO: First time only, make your account and send 2 USDC
+    S->>SO: First time only, make your account and send 2 USDC if the treasury has it
     S->>U: Session cookie
 ```
 

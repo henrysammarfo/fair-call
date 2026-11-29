@@ -34,7 +34,7 @@ Browser (Next.js app, Motion, Tailwind)
   │  fc_session cookie
   ▼
 Next.js route handlers on Vercel (Node runtime)
-  ├─ Pollar: verify login token (POST /v3/tokens/verify, secret key), wallet, ramp quote
+  ├─ Pollar: verify login token (POST /v3/tokens/verify, secret key), wallet, ramp button (opens only when Pollar has a route open)
   ├─ Supabase Postgres: users, sessions, markets, trades, verdicts, claims, money_moves (RLS on, no public policies)
   ├─ Supabase Storage: snapshots/<market>/<sha256>.md for every page read
   ├─ Supabase Realtime: broadcast market:<slug> and markets after bets and verdicts
@@ -53,7 +53,7 @@ Next.js route handlers on Vercel (Node runtime)
 
 | Key | Public address | Role |
 |---|---|---|
-| Treasury | GLZhSjzZAEkvbi6vYY5bergZjQK25NPmAv86N44KP9gT | Pays every fee and rent. Holds the Circle devnet USDC for the 2 USDC welcome and the 1 USDC seed per side. Mint authority for FCALL (100 FCALL faucet, 10 FCALL seed per side). Program upgrade authority. |
+| Treasury | GLZhSjzZAEkvbi6vYY5bergZjQK25NPmAv86N44KP9gT | Pays every fee and rent. Holds the Circle devnet USDC for the 2 USDC welcome (paused while it is empty) and the 1 USDC seed per side. Mint authority for FCALL (100 FCALL faucet, 10 FCALL seed per side). Program upgrade authority. |
 | Referee | 544G4javN4X7ryCTRDigY8T2ESA8wnuEiLJ9drJKPfLq | Market authority. Only key that can call `settle`. Signs memo receipts. |
 | Seats | one per user | Encrypted with AES-256-GCM (SEAT_ENC_KEY) in `users.seat_secret_enc`. The server signs `bet` and `claim` for the user. Custodial by design for devnet test tokens. |
 

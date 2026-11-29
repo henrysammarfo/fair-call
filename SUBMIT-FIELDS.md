@@ -97,14 +97,14 @@ If the form only accepts YouTube or Loom, upload `fair-call-demo.mp4` there as U
 - Solana (Anchor 1.2 Rust program, @solana/web3.js, SPL Token)
 - Next.js 15 and TypeScript
 - Supabase (Postgres, Auth, Storage, Realtime)
-- Pollar (login, wallet, ramp quote)
+- Pollar (login, wallet, ramp button)
 - Firecrawl (page reading)
 - Groq (three referee models and a prompt-attack guard)
 - ElevenLabs (speech to text, text to speech)
 - Vercel
 
 **Partner use, one line each:**
-- **Pollar:** Google or email sign in verified on our server, Pollar wallet top-ups, and a bank or mobile money ramp quote in test mode.
+- **Pollar:** Google or email sign in verified on our server, Pollar wallet top-ups (needs devnet USDC in the Pollar wallet), and a button that opens Pollar's ramp when Pollar has a route open and says so plainly when it does not.
 - **Firecrawl:** reads the exact source pages named in each market's locked rules at verdict time; if they cannot be read, the market refunds.
 - **ElevenLabs:** speak your question; hear the verdict with the quote it rests on.
 - **Supabase:** main Postgres database; Auth identity mirror for Pollar users; Storage copies of every page the referees read; Realtime live updates.
@@ -125,7 +125,7 @@ Each market is an on chain escrow: bets are SPL token transfers into a program o
 AI agents do the settling on chain without a human. Firecrawl reads the exact pages named in the locked rules, three different AI referees vote on their own, a vote counts only if its quote is found word for word on the page, and the referee key signs the settle instruction with fingerprints of the pages and every AI answer. On /make an AI referee streams its reasoning live and drafts the rules that get locked on chain. Remove the AI and nothing settles; remove Solana and the rules are no longer locked.
 
 **Pollar**
-Sign in with Google or email through Pollar, verified on our server; the Google profile photo becomes the default avatar; each user gets a Pollar Solana wallet shown on Me; Add money and Send money flows plus a bank or mobile money ramp quote (test mode) for Ghana.
+Sign in with Google or email through Pollar, verified on our server; the Google profile photo becomes the default avatar; each user gets a Pollar Solana wallet shown on Me; Add money and Send money flows between the Pollar wallet and the Fair Call account, plus a button that opens Pollar's ramp when Pollar has a route open. A cedi and mobile money ramp is roadmap, not built yet.
 
 **Firecrawl**
 Firecrawl is how the referees see the world: at verdict time it scrapes the exact source pages written into the locked rules (no open web search: if they cannot be read the market refunds), and every page copy is saved by fingerprint so anyone can check the quote the verdict rests on.
@@ -137,4 +137,4 @@ Speech to text: press the mic on /make and say your question; ElevenLabs Scribe 
 Supabase is the whole backend: Postgres is the only database (RLS on), Auth keeps an identity record for each Pollar user, Storage keeps every page the referees read plus profile pictures (resized to 256 px WebP on the server), and Realtime pushes every bet and verdict to open screens live.
 
 **Ghana local track**
-Built solo in Accra by a student. Ghana questions ship in the app (Accra weather, Black Stars, Bank of Ghana inflation, Accra Metropolitan Assembly), times are GMT, and the roadmap is Ghana first: cedi pricing and mobile money in and out through Pollar's ramp before any real money.
+Built solo in Accra by a student. Ghana questions ship in the app (Accra weather, Black Stars, Bank of Ghana inflation, Accra Metropolitan Assembly), times are GMT, and the roadmap (not built yet) is Ghana first: cedi pricing and mobile money in and out through Pollar's ramp before any real money.

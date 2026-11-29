@@ -24,11 +24,12 @@ Built for the Dev3pack Global Hackathon (27 to 29 November 2026) by Henry Sam Ma
 7. [How each sponsor track is used](#how-each-sponsor-track-is-used)
 8. [How markets settle, and the safety rules](#how-markets-settle-and-the-safety-rules)
 9. [Proof it works: tests](#proof-it-works-tests)
-10. [Roadmap](#roadmap)
-11. [Tech stack](#tech-stack)
-12. [Run it yourself](#run-it-yourself)
-13. [On chain addresses](#on-chain-addresses)
-14. [Licence and legal](#licence-and-legal)
+10. [Challenges we faced](#challenges-we-faced)
+11. [Roadmap](#roadmap)
+12. [Tech stack](#tech-stack)
+13. [Run it yourself](#run-it-yourself)
+14. [On chain addresses](#on-chain-addresses)
+15. [Licence and legal](#licence-and-legal)
 
 More detail lives in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (every part and every file) and [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) (the full flow in plain words).
 
@@ -43,7 +44,7 @@ No install, no wallet, no seed words. Every page works on a phone, in light or d
 3. **Press Listen.** ElevenLabs reads the verdict out loud: the answer, why, and the quote it rests on.
 4. **Press Verdict saved in our program.** Solana Explorer opens our program's account for that market. It holds the rules fingerprint (locked before any bet), the outcome, how many referees agreed, and fingerprints of the source pages and of every referee's full answer.
 5. **Open a refunded market** (Settled tab, look for **Refunded**). The sources did not settle it, so nobody won and the program paid every stake back from the market's vault.
-6. **Make a market.** Sign in with Google or email through Pollar. You get 2 USDC (Circle devnet), and **Get** on the Me page gives 100 free FCALL. Open **Make**, type a yes or no question or press the mic and say it. The AI referee answers live, word by word, then shows a card with the rules: what Yes means, what No means, what happens if it is unclear, the sources and the deadline. Pick **Bet with: USDC or FCALL**, then press **Approve and lock**. The card links to the Solana transaction that locked the rules.
+6. **Make a market.** Sign in with Google or email through Pollar. New accounts get 2 USDC (Circle devnet) while the treasury holds some (it is refilled from Circle's faucet, so the welcome can pause), and **Get** on the Me page gives 100 free FCALL at any time. Open **Make**, type a yes or no question or press the mic and say it. The AI referee answers live, word by word, then shows a card with the rules: what Yes means, what No means, what happens if it is unclear, the sources and the deadline. Pick **Bet with: USDC or FCALL**, then press **Approve and lock**. The card links to the Solana transaction that locked the rules.
 7. **Bet.** Open a market and tap Yes or No. It is a real devnet transaction and we pay the fees. **My bets** shows your stakes; **Proof** lists every verdict with its on chain receipts.
 
 ---
@@ -127,13 +128,13 @@ Every market picks one token when it is made, and that choice is stored in the d
 
 | Token | What it is | How you get it |
 |---|---|---|
-| **USDC (Circle devnet)** | Circle's official devnet USDC, mint [`4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`](https://explorer.solana.com/address/4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU?cluster=devnet). We cannot mint it. | 2 USDC from the treasury when you first sign in (`WELCOME_USD` in `src/lib/server/users.ts`). If the treasury runs low, **Add USDC** on Me shows your address and a link to [faucet.circle.com](https://faucet.circle.com). |
+| **USDC (Circle devnet)** | Circle's official devnet USDC, mint [`4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`](https://explorer.solana.com/address/4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU?cluster=devnet). We cannot mint it. | 2 USDC from the treasury when you first sign in, only while the treasury holds enough (`WELCOME_USD` and `welcomeFund` in `src/lib/server/users.ts`). If the treasury runs low, **Add USDC** on Me shows your address and a link to [faucet.circle.com](https://faucet.circle.com). |
 | **FCALL (Fair Call token)** | Our own SPL token, 6 decimals, mint [`8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53`](https://explorer.solana.com/address/8wDXRb96LRXWyGT1EifR3w7VMKzpGMXBWdy6QRUjYi53?cluster=devnet), on chain name "Fair Call", symbol FCALL, [logo](https://faircall-app.vercel.app/tokens/fcall.png), [metadata](https://faircall-app.vercel.app/tokens/fcall.json). The treasury is the mint authority. | **Get** on Me: 100 FCALL once every 24 hours per account and per wallet, and at most 5 claims an hour from one network (IP stored only as a hash). Enforced on the server in Postgres, not in the browser (`src/app/api/faucet/fcall/route.ts`). |
 
 ```mermaid
 flowchart TB
     CF["Circle devnet faucet"] -->|"funds"| T["Fair Call treasury"]
-    T -->|"2 USDC welcome"| S["Your Fair Call account"]
+    T -->|"2 USDC welcome<br/>while the treasury has USDC"| S["Your Fair Call account"]
     T -->|"mints 100 FCALL<br/>once per 24 hours"| S
     T -->|"house seed per side<br/>1 USDC or 10 FCALL"| V["Market vault<br/>owned by the program"]
     S -->|"bet, minimum 1"| V
@@ -214,7 +215,7 @@ Every file and route is listed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | **Solana: Best App Overall** | Our own Anchor program locks each market's rules, holds every stake in a vault, records the verdict, pays winners and refunds everyone when the referees can't agree. Every lock, bet and verdict links to Solana Explorer. | [`program/src/lib.rs`](program/src/lib.rs), [`src/lib/server/chain.ts`](src/lib/server/chain.ts), [`src/app/(app)/proof`](src/app/(app)/proof) |
 | **Solana: Best DeFi App** | Each market is an on chain escrow. Bets are SPL token transfers into a program owned vault; the program alone pays out pro rata from the pot, and an unclear result forces a full refund. Two tokens: Circle devnet USDC and our FCALL. | [`program/src/lib.rs`](program/src/lib.rs) (`bet`, `settle`, `claim`), [`src/components/market/TradePanel.tsx`](src/components/market/TradePanel.tsx), [`src/app/api/faucet/fcall/route.ts`](src/app/api/faucet/fcall/route.ts) |
 | **Solana: Best Agentic App** | AI agents settle markets on chain with no human: they read the named pages, vote on their own, must quote the page word for word, and the referee key signs `settle` with fingerprints of the pages and every AI answer. On Make an AI streams its reasoning and drafts the rules that get locked. | [`src/lib/server/referee.ts`](src/lib/server/referee.ts), [`src/lib/server/ai.ts`](src/lib/server/ai.ts), [`src/lib/server/markets.ts`](src/lib/server/markets.ts), [`src/app/api/rules/chat/route.ts`](src/app/api/rules/chat/route.ts) |
-| **Pollar** | Google or email sign in with no wallet, verified on our server. Your Pollar Solana wallet shows on Me. **Add money** sends USDC from your Pollar wallet with `pollar.sendPayment`, and our server credits it only after reading the transaction on chain. **Send money** moves it back. | [`src/components/PollarShell.tsx`](src/components/PollarShell.tsx), [`src/app/login/view.tsx`](src/app/login/view.tsx), [`src/lib/server/pollar.ts`](src/lib/server/pollar.ts), [`src/app/api/auth/pollar/route.ts`](src/app/api/auth/pollar/route.ts), [`src/app/api/money/pollar-in/route.ts`](src/app/api/money/pollar-in/route.ts), [`src/app/api/money/cashout/route.ts`](src/app/api/money/cashout/route.ts) |
+| **Pollar** | Google or email sign in with no wallet, verified on our server. Your Pollar Solana wallet shows on Me. **Add money** sends USDC from your Pollar wallet with `pollar.sendPayment` (your Pollar wallet needs devnet USDC first), and our server credits it only after reading the transaction on chain. **Send money** moves it back. | [`src/components/PollarShell.tsx`](src/components/PollarShell.tsx), [`src/app/login/view.tsx`](src/app/login/view.tsx), [`src/lib/server/pollar.ts`](src/lib/server/pollar.ts), [`src/app/api/auth/pollar/route.ts`](src/app/api/auth/pollar/route.ts), [`src/app/api/money/pollar-in/route.ts`](src/app/api/money/pollar-in/route.ts), [`src/app/api/money/cashout/route.ts`](src/app/api/money/cashout/route.ts) |
 | **Firecrawl** | The referees' eyes. At the deadline it reads only the source pages named in the locked rules. Every page copy is saved under its fingerprint so anyone can check the quote. If no page can be read, the market refunds. | [`src/lib/server/referee.ts`](src/lib/server/referee.ts) (`firecrawl`, Firecrawl API v2) |
 | **ElevenLabs** | Say your question on Make (Scribe speech to text). Press Listen on any verdict to hear the answer, the reason and the quote (text to speech). The demo video's voiceover is ElevenLabs too. | [`src/app/api/voice/stt/route.ts`](src/app/api/voice/stt/route.ts), [`src/app/api/voice/tts/route.ts`](src/app/api/voice/tts/route.ts), [`src/components/VoiceButton.tsx`](src/components/VoiceButton.tsx) |
 | **Supabase** | Postgres is the only database. Auth keeps an identity record for each Pollar user. Storage keeps every page the referees read and profile photos (resized to 256 px WebP on the server). Realtime pushes each bet and verdict to open screens. | [`src/lib/server/db.ts`](src/lib/server/db.ts), [`src/lib/server/supabase.ts`](src/lib/server/supabase.ts), [`src/lib/client/live.ts`](src/lib/client/live.ts), [`db/`](db) |
@@ -227,9 +228,9 @@ Every file and route is listed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 **User flow with Pollar.**
 1. Press **Sign in** and pick Google or email. The Pollar modal runs the login (`@pollar/react`, `PollarProvider` in `src/components/PollarShell.tsx`, `usePollar()` in `src/app/login/view.tsx`).
 2. The browser sends the Pollar access token to `POST /api/auth/pollar`. Our server verifies it with Pollar's Server API (`src/lib/server/pollar.ts`) using our secret key, never trusting the browser.
-3. On first sign in we store the Pollar user id, email, name, Pollar Solana wallet address and Google photo (`src/lib/server/users.ts`), create the user's Fair Call account on devnet and send it 2 USDC (Circle devnet) from the treasury. Then we issue our own httpOnly session cookie.
+3. On first sign in we store the Pollar user id, email, name, Pollar Solana wallet address and Google photo (`src/lib/server/users.ts`), create the user's Fair Call account on devnet and send it 2 USDC (Circle devnet) from the treasury when the treasury holds enough. Then we issue our own httpOnly session cookie.
 4. On **Me**, **Add money** sends USDC (Circle devnet) from the Pollar wallet with `pollar.sendPayment({ chain: 'SOLANA', ... })`, and `POST /api/money/pollar-in` credits it only if the chain shows it really went from that Pollar wallet to that user's Fair Call account. **Send money** (`POST /api/money/cashout`) moves it back; we pay the fee.
-5. **Add USDC** shows your Fair Call address with a Copy button and a link to Circle's devnet faucet. Pollar's ramp is the path to Ghana cedis and mobile money for a real money version.
+5. **Add USDC** shows your Fair Call address with a Copy button and a link to Circle's devnet faucet. A cedi and mobile money ramp through Pollar is a roadmap item and is not built yet.
 
 **Why it matters.** No seed words, no browser extension, no SOL for fees: a first time user in Accra signs in with Google and places a bet in under a minute.
 
@@ -268,12 +269,33 @@ TREASURY=<treasury keypair> MINT_KEYPAIR=<mint keypair> npm run test:program   #
 
 ---
 
+## Challenges we faced
+
+Each item below happened during this build. The commit or audit that shows it is named in brackets.
+
+1. **Price markets read the price at the wrong time.** Problem: a Bitcoin market was judged on the live price at the moment someone pressed decide, not the price at the deadline. Why it mattered: the answer could change with when the referees ran. Fix: the referees now get the recorded price nearest the deadline from CoinGecko price history, with Coinbase one minute candles as a second source (audit B1, commit `fd54fab`, `src/lib/server/referee.ts`).
+2. **A retried decide could save a different answer.** Problem: if a run settled on chain and then the database write failed, the next run gathered fresh evidence and could write a new answer that did not match what the program paid out. Why it mattered: the app and the chain could disagree. Fix: a retry now reads the outcome from the program and never runs a new verdict (audit B3, commit `fd54fab`, `decide` in `src/lib/server/markets.ts`).
+3. **The referees could search the open web.** Problem: if no named source could be read, the referee fell back to a web search, and those pages were never part of the locked rules. Why it mattered: it broke the promise that the rules are locked. Fix: the search fallback is gone; if no named page can be read, everyone is refunded (audit B4, commits `fd54fab` and `db4efac`).
+4. **A market could name any web page as its source.** Problem: a creator could point at a page they control and edit it after the deadline. Why it mattered: the result could be faked. Fix: sources must come from a trusted list, checked by the API (audit B5, commit `fd54fab`, `src/lib/rules.ts`).
+5. **The prompt attack guard failed open.** Problem: if the check on a page errored, the page was used anyway. Why it mattered: a page with hidden orders for the referees could slip through when the guard was down. Fix: the guard now fails closed, so an unchecked page is not used (audit B9, commit `fd54fab`, `looksLikeInjection` in `src/lib/server/ai.ts`).
+6. **The minimum bet was missing from the shared trade code.** Problem: the smallest bet of 1 was not checked in the trade path itself. Why it mattered: tiny bets could reach the program. Fix: `trade` in `src/lib/server/markets.ts` refuses bets under 1, and the end to end test checks it (commit `fd54fab`). The program itself does not check it yet (see Roadmap).
+7. **Last second bets.** Problem: betting stayed open until the exact second the answer was observed. Why it mattered: in a pool market a bet on a near certain answer is free money. Fix: betting now closes 10 minutes before the deadline, or in the last third for short demo markets (audit B7, commit `fd54fab`, `bettingClosesAt` in `src/lib/rules.ts`).
+8. **Circle devnet USDC is scarce.** Problem: we cannot mint Circle's USDC, and Circle's faucet gives 20 USDC every 2 hours per address ([faucet.circle.com](https://faucet.circle.com)). Why it mattered: welcome grants, house seeds and tests all draw from one treasury balance. Fix: small amounts (2 USDC welcome, 1 per side seed, 1 minimum bet), markets open without a seed when the treasury is low, the welcome pauses instead of failing, and our own FCALL token with its own rate limited faucet covers free play (commits `1c887c0`, `dd214d2`, `db9789d`).
+9. **Pollar limits.** Problem: Pollar cannot yet sign calls into a custom Solana program, and its test ramp delivers only to a signed in user's own Pollar wallet, so it cannot fund our treasury. Why it mattered: users could not sign bets with their Pollar wallet, and the treasury needed another source of test USDC. Fix: each user gets a server held Fair Call account that signs bets for them (custodial, devnet only, stated in Keys and custody), Pollar handles sign in and moving USDC between the Pollar wallet and the Fair Call account, and Add USDC points to Circle's faucet (commit `1c887c0`, `src/app/(app)/me/view.tsx`).
+10. **Vercel does not deploy on git push.** Problem: pushing to GitHub does not update the live app. Why it mattered: a fix could be in the repo but not live. Fix: every release is deployed with `npx vercel deploy --prod --yes` and then checked live (`docs/BIBLE.md`, Deploy web).
+11. **Our build machine could not reach Postgres.** Problem: migrations could not run from the build machine. Fix: migrations ship inside the build and an operator applies them with a token protected route that answers 404 without the token (commit `cdf463b`, `src/app/api/admin/migrate/route.ts`).
+12. **Switching off pm-AMM.** Problem: the first version traded through the pm-AMM program, so the vault, verdict and refund logic was not ours. Fix: on 28 November we wrote and deployed our own Fair Call program with 38 attack tests (commits `035f70d`, `a06e691`).
+
+---
+
 ## Roadmap
 
-- **Next (needs a program upgrade):** settle price markets from a Pyth or Switchboard price at the deadline inside the program; enforce the betting cutoff and minimum bet in the program; a challenge window before payouts; an automatic refund if no verdict arrives in time; reclaim the house seed after settlement.
-- **Before real money:** users sign with their own wallet (Mobile Wallet Adapter, or Pollar once it can sign program calls), and several referee keys instead of one.
-- **Solana Perps and Prediction Markets hackathon (1 to 5 December):** invite links for markets between friends, and a market making agent.
-- **Ghana first:** local questions (cedi rate, Bank of Ghana, Black Stars, Accra weather) with official sources, and mobile money in and out through Pollar's ramp.
+None of the items below is built yet. They are next steps. What the app already enforces today, in our server: the betting cutoff before the deadline, the minimum bet of 1, and the price at the deadline for price markets (see How markets settle).
+
+- **Next, not built yet (needs a program upgrade):** settle price markets from a Pyth or Switchboard price at the deadline inside the program; enforce the betting cutoff and minimum bet in the program; a challenge window before payouts; an automatic refund if no verdict arrives in time; reclaim the house seed after settlement.
+- **Before real money, not built yet:** users sign with their own wallet (Mobile Wallet Adapter, or Pollar once it can sign program calls), and several referee keys instead of one.
+- **Solana Perps and Prediction Markets hackathon (1 to 5 December), not built yet:** invite links for markets between friends, and a market making agent.
+- **Ghana first:** Ghana questions and sources already ship (Accra weather, Black Stars, Bank of Ghana). Not built yet: cedi rate markets and mobile money in and out through Pollar's ramp.
 
 ---
 
