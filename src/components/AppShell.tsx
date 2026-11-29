@@ -30,7 +30,7 @@ function Account() {
   if (!me) return <Link href="/login" className="press inline-flex h-10 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-page">Sign in</Link>;
   return (
     <Link href="/me" className="press inline-flex h-10 items-center gap-2.5 rounded-full bg-raised pl-3.5 pr-1.5 text-[14px] font-semibold hairline hover:bg-well">
-      <span className="flex flex-col items-end leading-none"><span className="num">${money(me.balance)}</span><span className="mt-0.5 text-[10.5px] font-medium text-muted">practice</span></span>
+      <span className="flex flex-col items-end leading-none"><span className="num">${money(me.balance)}</span><span className="mt-0.5 text-[10.5px] font-medium text-muted">USDC</span></span>
       <Face value={me.user.avatar} seed={me.user.id} size={28} />
     </Link>
   );

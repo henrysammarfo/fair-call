@@ -26,7 +26,7 @@ const IDEAS = [
   { q: 'Will Arsenal beat Chelsea this weekend?', c: 'Sport', I: Trophy },
 ];
 const CATS = ['Money', 'Tech', 'Sport', 'World', 'Weather', 'Culture'];
-const LOCK_STEPS = ['Saving your rules', 'Writing their fingerprint to Solana', 'Opening the market with 200 practice dollars'];
+const LOCK_STEPS = ['Saving your rules', 'Writing their fingerprint to Solana', 'Opening the market with 200 test USDC'];
 const toLocalInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 const fmtWhen = (d: Date) => d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' GMT';
 
@@ -152,7 +152,7 @@ export function MakeView() {
             <VoiceButton onText={(t) => { const v = t.trim(); if (v.length >= 12) send(v, true); else { setText(v); ta.current?.focus(); toast(v ? 'Heard you. Add a little more, then send.' : 'We did not catch that. Try again or type it.', v ? 'ok' : 'bad'); } }} />
             <button type="submit" aria-label="Send" disabled={busy || text.trim().length < 8} className="mk-send press grid size-12 shrink-0 place-items-center rounded-full disabled:opacity-35"><ArrowUp className="size-5" glow={false} /></button>
           </div>
-          <p className="px-3 pb-1 pt-1.5 text-[11.5px] text-faint">Practice money on Solana devnet. Nothing is locked until you approve.</p>
+          <p className="px-3 pb-1 pt-1.5 text-[11.5px] text-faint">USDC (devnet test) on Solana devnet. Nothing is locked until you approve.</p>
         </form>
       </div>
     </NeedSignIn>

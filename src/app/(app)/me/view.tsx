@@ -100,7 +100,7 @@ export function MeView() {
                 </div>
               </div>
               <div className="an-tile p-6">
-                <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">PRACTICE BALANCE</p>
+                <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">TEST USDC BALANCE</p>
                 <p className="num mt-8 text-[44px] font-medium leading-none tracking-[-0.03em] text-white">$<Roll value={money(me.balance)} /></p>
                 <p className="mt-2 text-[17px] text-[#a1a1aa]">Play money on devnet</p>
                 <p className="text-[17px] text-[#a1a1aa]">No cash value</p>
@@ -166,7 +166,7 @@ export function MeView() {
           </Card>
 
           <Button variant="ghost" full className="mt-6" busy={busy === 'out'} onClick={signOut}><LogOut className="size-5" aria-hidden />Sign out</Button>
-          <nav aria-label="Legal" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-muted"><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/disclaimer" className="hover:text-ink">Practice money, not gambling</Link></nav>
+          <nav aria-label="Legal" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-muted"><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/disclaimer" className="hover:text-ink">Test USDC, not gambling</Link></nav>
           </div>
 
           <Sheet open={!!sheet} onClose={() => setSheet('')} title={sheet === 'face' ? 'Your picture' : sheet === 'in' ? 'Add money' : 'Send to your Pollar wallet'}>
@@ -178,12 +178,12 @@ export function MeView() {
             </div>
             {sheet === 'in' ? (
               <>
-                <p className="mt-3 text-[14px] leading-relaxed text-muted">Moves practice dollars from your Pollar wallet (${me.pollarBalance ? money(me.pollarBalance) : '0.00'}) into Fair Call. Pollar sends it and pays the fee.</p>
+                <p className="mt-3 text-[14px] leading-relaxed text-muted">Moves test USDC from your Pollar wallet (${me.pollarBalance ? money(me.pollarBalance) : '0.00'}) into Fair Call. Pollar sends it and pays the fee.</p>
                 <Button size="lg" full className="mt-5" busy={busy === 'add'} disabled={!Number(amt) || !me.user.pollarWallet} onClick={addFromPollar}>Add ${amt || 0} with Pollar</Button>
               </>
             ) : (
               <>
-                <p className="mt-3 text-[14px] leading-relaxed text-muted">Sends practice dollars from Fair Call to your Pollar wallet. We pay the fee.</p>
+                <p className="mt-3 text-[14px] leading-relaxed text-muted">Sends test USDC from Fair Call to your Pollar wallet. We pay the fee.</p>
                 <Button size="lg" full className="mt-5" busy={busy === 'cash'} disabled={!Number(amt)} onClick={cashOut}>Send ${amt || 0}</Button>
               </>
             )}

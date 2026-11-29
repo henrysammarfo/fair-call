@@ -42,7 +42,7 @@ export function Landing() {
               Rules lock before the first bet. Three AI referees must quote the source. Every verdict is a receipt on Solana.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2, ease }} className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <LinkButton href={start} size="lg">{me ? 'Open the app' : 'Start with $100 practice'}<ArrowRight className="size-5" aria-hidden /></LinkButton>
+              <LinkButton href={start} size="lg">{me ? 'Open the app' : 'Start with 100 test USDC'}<ArrowRight className="size-5" aria-hidden /></LinkButton>
               <LinkButton href="#circuit" size="lg" variant="ghost">Watch a market settle</LinkButton>
             </motion.div>
             <p className="mt-5 font-mono text-[12px] text-muted">Google or email sign in. No wallet, no seed words.</p>

@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { TideNav } from './TideNav';
 import { FooterGrainient, useLenis } from './Landing';
 
-/* Terms, Privacy and the practice-money notice share one plain reading page: dark ref palette,
+/* Terms, Privacy and the test USDC notice share one plain reading page: dark ref palette,
    one column, short numbered sections. Plain words on purpose: this is a hackathon build on devnet. */
 export type LegalDoc = { slug: 'terms' | 'privacy' | 'disclaimer'; title: string; lede: string; updated: string; sections: [string, string[]][] };
 
-const TABS: [LegalDoc['slug'], string][] = [['terms', 'Terms'], ['privacy', 'Privacy'], ['disclaimer', 'Practice money']];
+const TABS: [LegalDoc['slug'], string][] = [['terms', 'Terms'], ['privacy', 'Privacy'], ['disclaimer', 'Test USDC']];
 
 export function LegalPage({ doc }: { doc: LegalDoc }) {
   useLenis();

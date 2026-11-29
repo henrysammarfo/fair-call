@@ -62,7 +62,7 @@ export function SideDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               {me ? (
                 <Link href="/me" className="dr-card mx-2 mt-3 flex items-center gap-3 rounded-[20px] p-3.5">
                   <span className="grid size-11 place-items-center rounded-full bg-gradient-to-br from-[#4ade80] to-[#16a34a] text-[16px] font-bold text-black">{(me.user.name || me.user.email || 'Y')[0]!.toUpperCase()}</span>
-                  <span className="min-w-0 flex-1"><span className="dr-ink block truncate text-[15px] font-semibold">{me.user.name || 'You'}</span><span className="dr-mute block text-[12.5px]">Practice balance</span></span>
+                  <span className="min-w-0 flex-1"><span className="dr-ink block truncate text-[15px] font-semibold">{me.user.name || 'You'}</span><span className="dr-mute block text-[12.5px]">USDC balance (devnet test)</span></span>
                   <span className="num dr-ink text-[20px] font-semibold tracking-[-0.02em]">${money(me.balance)}</span>
                 </Link>
               ) : null}
@@ -95,7 +95,7 @@ export function SideDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               </div>
             </div>
             <div className="dr-foot space-y-3 p-4">
-              <Link href={me ? '/markets' : '/login'} className="dr-cta flex h-[52px] items-center justify-between rounded-full pl-5 pr-1.5 text-[15.5px] font-semibold">{me ? 'Open the app' : 'Start with $100 practice'}<span className="grid size-10 place-items-center rounded-full bg-black text-white"><I.ArrowRight className="size-4" glow={false} /></span></Link>
+              <Link href={me ? '/markets' : '/login'} className="dr-cta flex h-[52px] items-center justify-between rounded-full pl-5 pr-1.5 text-[15.5px] font-semibold">{me ? 'Open the app' : 'Start with 100 test USDC'}<span className="grid size-10 place-items-center rounded-full bg-black text-white"><I.ArrowRight className="size-4" glow={false} /></span></Link>
               <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="dr-mute flex items-center justify-center gap-2 text-[12px]"><SolanaMark className="size-3.5" />Program on Solana devnet<I.ArrowUpRight className="size-3.5" glow={false} /></a>
             </div>
           </motion.aside>

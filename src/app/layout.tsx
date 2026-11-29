@@ -16,7 +16,7 @@ const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-br
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://faircall-app.vercel.app'),
   title: { default: 'Fair Call: prediction markets with a referee you can check', template: '%s · Fair Call' },
-  description: 'Ask a question, bet Yes or No with practice dollars on Solana, and get a verdict from three AI referees who must quote their sources. Every step is on the public record.',
+  description: 'Ask a question, bet Yes or No with test USDC on Solana, and get a verdict from three AI referees who must quote their sources. Every step is on the public record.',
   openGraph: { title: 'Fair Call', description: 'Prediction markets with a referee you can check.', type: 'website' },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#050507' }, { media: '(prefers-color-scheme: light)', color: '#050507' }] };

@@ -13,7 +13,7 @@ import { ease } from './shared';
 /* /about copies Marcelo's "MDX" studio site: pale grey stage, a glowing orange particle orb, two-line title
    (heavy line + light line) bottom-left, dark pill CTA with an orange arrow, right-hand blurb with outline tags. */
 const FACTS = [
-  ['Where it runs', 'Solana devnet, with practice dollars. No real money moves yet.'],
+  ['Where it runs', 'Solana devnet, with test USDC. No real money moves yet.'],
   ['Who decides', 'Three AI referees, each answering on its own. Two must agree, with quotes found on the page.'],
   ['What you can check', 'The locked rules, every quote, the saved pages, the timing of each step and the Solana receipt.'],
   ['Who builds it', 'Henry Sam Marfo, in Accra, Ghana.'],

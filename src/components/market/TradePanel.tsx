@@ -28,7 +28,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
   const price = Math.min(0.99, Math.max(0.01, side === 'yes' ? m.price_yes_bps / 10000 : 1 - m.price_yes_bps / 10000));
   const payout = n <= 0 ? 0 : py + pn > 0 ? (n * (py + pn + n)) / (mine + n) : n / price;
   const bal = me ? Number(me.balance) / 1e6 : 0;
-  const reason = n <= 0 ? 'Enter an amount' : n < 1 ? 'The smallest bet is $1' : n > bal ? 'Not enough practice money' : n > 1000 ? 'The largest bet is $1,000' : '';
+  const reason = n <= 0 ? 'Enter an amount' : n < 1 ? 'The smallest bet is $1' : n > bal ? 'Not enough test USDC' : n > 1000 ? 'The largest bet is $1,000' : '';
   const sideWord = side === 'yes' ? 'Yes' : 'No';
 
   async function run() {
@@ -47,7 +47,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
     <div>
       <div className="squircle mb-4 grid size-12 place-items-center bg-accent-soft text-accent [--r-lg:14px]"><Wallet className="size-6" aria-hidden /></div>
       <h2 className="text-[18px] font-semibold">Sign in to bet</h2>
-      <p className="mb-5 mt-1 text-[14.5px] text-muted">You get 100 practice dollars to start. No wallet needed.</p>
+      <p className="mb-5 mt-1 text-[14.5px] text-muted">You get 100 test USDC to start. No wallet needed.</p>
       <Link href={`/login?next=/markets/${m.slug}`} className="press inline-flex h-12 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-page">Sign in to bet</Link>
     </div>
   );
@@ -95,7 +95,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; pos?
       <MorphButton state={state} tone={side} disabled={!!reason} onClick={run} className="mt-4 h-14 w-full rounded-full text-[16px]"
         labels={{ idle: reason || `Bet ${sideWord} · $${n}`, loading: 'Placing…', done: '✓ Bet placed', error: 'Not placed' }} />
       {err ? <p role="alert" className="mt-2 text-center text-[13.5px] font-medium text-no">{err}</p> : null}
-      <p className="mt-3 text-center font-mono text-[11px] text-muted">Practice dollars on Solana devnet · no fees · bets stay in until the verdict</p>
+      <p className="mt-3 text-center font-mono text-[11px] text-muted">USDC (devnet test) on Solana devnet · no fees · bets stay in until the verdict</p>
     </div>
   );
 }

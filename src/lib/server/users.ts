@@ -66,7 +66,7 @@ export async function seatOf(userId: string): Promise<Keypair> {
   return kp;
 }
 
-/** Gives a new account its practice money once. Safe to call again: it only runs if not done. */
+/** Gives a new account its test USDC once. Safe to call again: it only runs if not done. */
 export async function welcomeFund(userId: string) {
   const claimed = await one<{ seat_pubkey: string }>(
     'update users set welcome_funded_at = now() where id = $1 and welcome_funded_at is null returning seat_pubkey', [userId]);

@@ -102,8 +102,8 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 font-mono text-[11.5px] text-faint sm:flex-row sm:justify-between">
-          <p>Practice money only. Runs on Solana devnet, not real funds.</p>
-          <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1"><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/disclaimer" className="hover:text-ink">Practice money</Link></nav>
+          <p>Test USDC only. Runs on Solana devnet, not real funds.</p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1"><Link href="/terms" className="hover:text-ink">Terms</Link><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/disclaimer" className="hover:text-ink">Test USDC</Link></nav>
           <p>© 2026 Fair Call · Built in Accra</p>
         </div>
       </div>

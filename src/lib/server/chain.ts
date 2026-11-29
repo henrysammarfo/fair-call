@@ -37,7 +37,7 @@ export class ChainError extends Error {
 
 /** Plain words for the errors people can actually hit. Everything else is "network busy". */
 function friendly(detail: string): string {
-  if (/InsufficientFunds|insufficient funds|0x1\b/.test(detail)) return 'You do not have enough practice money for that.';
+  if (/InsufficientFunds|insufficient funds|0x1\b/.test(detail)) return 'You do not have enough test USDC for that.';
   if (/DeadlinePassed|NotOpen|0x1771|0x1770/i.test(detail)) return 'This question has closed. No more trades.';
   if (/Slippage|MinOutput|slippage/i.test(detail)) return 'The price moved while you were deciding. Try again.';
   if (/blockhash|Blockhash|timed out|429|fetch failed|ECONN/i.test(detail)) return 'The network is busy. Try again in a moment.';
@@ -81,7 +81,7 @@ export async function chainNow(): Promise<number> {
   return (await conn().getBlockTime(slot)) ?? Math.floor(Date.now() / 1000);
 }
 
-/** Mint practice dollars to any owner. Treasury is the mint authority and pays. */
+/** Mint test USDC to any owner. Treasury is the mint authority and pays. */
 export async function mintPractice(owner: PublicKey, micro: bigint): Promise<string> {
   return send([ensureAta(owner), createMintToInstruction(mint(), ata(owner), treasury().publicKey, micro)], []);
 }
