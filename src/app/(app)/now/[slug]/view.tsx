@@ -56,7 +56,7 @@ export function TicketView({ slug }: { slug: string }) {
           <h1 className="display mt-3 text-[30px] font-semibold leading-[1.08] tracking-[-0.035em] [overflow-wrap:anywhere] sm:text-[40px]">{t.title}</h1>
           <div className="stub stub-mid mt-5 rounded-[26px] bg-card p-5 shadow-[var(--shadow-soft)] sm:p-6">
             <div className="flex items-end justify-between gap-4">
-              <div><p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Pot on yes</p><p className="num mt-1 text-[52px] font-semibold leading-none text-yes">{y}%</p></div>
+              <div><p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Of the pot on Yes</p><p className="num mt-1 text-[52px] font-semibold leading-none text-yes">{y}%</p></div>
               <dl className="grid grid-cols-2 gap-x-5 gap-y-1 text-right text-[13.5px]"><dt className="text-muted">Pot</dt><dd className="num font-semibold">${money(t.pot)}</dd><dt className="text-muted">People</dt><dd className="num font-semibold">{people(t)}</dd></dl>
             </div>
             <Split bps={t.yesBps} className="mt-4" />

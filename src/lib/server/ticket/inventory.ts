@@ -46,7 +46,7 @@ export const SLATE: Omit<ListingSpec, 'createdBy'>[] = [
     title: 'CS2 Major final goes the full 5 maps', yes_means: 'The Grand Final ends 3–2', no_means: 'It ends 3–0 or 3–1',
     rule_text: 'Yes if the PGL CS2 Major Singapore 2026 Grand Final (best of five, scheduled 13 December 2026) is decided 3–2 according to the official result on pglesports.com. No if it ends 3–0 or 3–1. If the Grand Final is not played or no official result is posted by 15 December 2026 10:00 UTC, every stake is refunded.',
     source_name: 'PGL official results', source_url: 'https://www.pglesports.com/cs2/pgl-major-singapore-2026/',
-    commit_end: D('2026-12-13T09:30:00Z'), market_end: D('2026-12-13T10:00:00Z'), void_grace_secs: 2 * DAY,
+    commit_end: D('2026-12-13T06:00:00Z'), market_end: D('2026-12-13T20:00:00Z'), void_grace_secs: 38 * 3600, // final is listed 10:00 (fan site) or 11:00 UTC (HLTV); staking closes before the 06:30 third-place match; refund point 15 Dec 10:00 UTC
   },
 ];
 

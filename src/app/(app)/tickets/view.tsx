@@ -8,8 +8,8 @@ import type { MyTicket } from '@/lib/client/types';
 import { Segmented } from '@/components/motion';
 import { NeedSignIn } from '@/components/NeedSignIn';
 import { ErrorBox, Skeleton } from '@/components/ui';
-import { CatChip, Tone, clock, statusWord, TxLink } from '@/components/ticket/parts';
-import { MarkStub } from '@/components/Logo';
+import { CatChip, Tone, shortClock, statusWord, TxLink } from '@/components/ticket/parts';
+import { LogoMark } from '@/components/Logo';
 
 const LIVE = ['open', 'live', 'resolved', 'listing'];
 export function TicketsView() {
@@ -30,7 +30,7 @@ function Mine() {
       {loading && !data ? <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[132px] rounded-[22px]" />)}</div> : null}
       {data && !shown.length ? (
         <div className="grid place-items-center rounded-[26px] bg-card px-6 py-12 text-center hairline">
-          <MarkStub className="size-14" />
+          <LogoMark className="size-14" />
           <p className="mt-4 text-[18px] font-semibold">{tab === 'live' ? 'No live tickets yet' : 'Nothing finished yet'}</p>
           <p className="mt-1 max-w-[360px] text-[14.5px] text-muted">{tab === 'live' ? 'Pick Yes or No on anything in Now. It takes four taps.' : 'Settled and refunded tickets show up here with their receipts.'}</p>
           {tab === 'live' ? <Link href="/now" className="press mt-5 inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-page">See what is open</Link> : null}
@@ -43,7 +43,7 @@ function Mine() {
             <motion.li key={r.slug + r.side} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
               <Link href={`/now/${r.slug}`} className="stub press grid grid-cols-[1fr_auto] items-stretch overflow-hidden rounded-[22px] bg-card hairline [--perf:50%]">
                 <div className="min-w-0 p-4 sm:p-5">
-                  <div className="flex items-center gap-2.5"><CatChip category={r.category} /><p className="min-w-0 truncate font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Result {clock(r.market_end)}</p></div>
+                  <div className="flex items-center gap-2.5"><CatChip category={r.category} /><p className="min-w-0 truncate font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Result {shortClock(r.market_end)}</p></div>
                   <p className="mt-2.5 line-clamp-2 text-[16px] font-semibold leading-snug [overflow-wrap:anywhere]">{r.title}</p>
                   <div className="mt-2.5 flex flex-wrap items-center gap-2"><Tone tone={st.tone}>{st.word}</Tone>{r.payout ? <TxLink sig={r.payout.sig} label={r.payout.kind === 'refund' ? 'Refund receipt' : 'Payout receipt'} /> : null}</div>
                 </div>

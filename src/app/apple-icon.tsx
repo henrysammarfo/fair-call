@@ -4,6 +4,6 @@ export const contentType = 'image/png';
 export default function AppleIcon() {
   return new ImageResponse(
     <div style={{ width: 180, height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(#26262d,#0b0b0e)' }}>
-      <svg width="160" height="160" viewBox="0 0 64 64"><g transform="rotate(-14 32 32)"><path d="M14 22a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v4.2a5.8 5.8 0 0 0 0 11.6V42a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4v-4.2a5.8 5.8 0 0 0 0-11.6Z" fill="#eceef3" /><path d="M38 21.5v21" stroke="#0b0b0e" strokeOpacity=".35" strokeWidth="1.6" strokeDasharray="2.2 2.6" strokeLinecap="round" /><circle cx="26" cy="32" r="4.6" fill="#4ade80" /></g></svg>
+      <svg width="160" height="160" viewBox="0 0 64 64"><path d="M13 17a3 3 0 0 1 3-3h32a3 3 0 0 1 3 3v2.4a3.6 3.6 0 0 0 0 7.2V29a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3v-2.4a3.6 3.6 0 0 0 0-7.2Z" fill="#eceef3" /><rect x="27" y="35" width="10" height="11" rx="2.5" fill="#f4f4f5" /><rect x="27" y="48" width="10" height="7" rx="2.5" fill="#4ade80" /></svg>
     </div>, size);
 }

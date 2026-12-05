@@ -10,7 +10,7 @@ import { useSession } from '@/lib/client/session';
 import type { Ticket } from '@/lib/client/types';
 import { people } from '@/lib/client/types';
 import { CatChip, RiskNote, Split, closesWords, yesPct } from '@/components/ticket/parts';
-import { MarkStub } from '@/components/Logo';
+import { LogoMark } from '@/components/Logo';
 import { SITE } from '@/components/site/brands';
 
 const ease = [0.23, 1, 0.32, 1] as const;
@@ -20,7 +20,7 @@ function StubStack({ tickets }: { tickets: Ticket[] }) {
   const ref = useRef<HTMLDivElement>(null); const reduce = useReducedMotion(); const now = useNow(30000);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const tilt = useTransform(scrollYProgress, [0.2, 0.6], reduce ? [0, 0] : [18, 0]);
-  const spread = useTransform(scrollYProgress, [0.2, 0.6], reduce ? [1, 1] : [1, 0.55]);
+  const spread = useTransform(scrollYProgress, [0.2, 0.6], reduce ? [1, 1] : [1.05, 0.8]);
   const show = tickets.slice(0, 3);
   return (
     <div ref={ref} className="relative mx-auto h-[330px] w-full max-w-[420px] [perspective:1100px] sm:h-[380px]" aria-label="Tickets open right now">
@@ -29,12 +29,12 @@ function StubStack({ tickets }: { tickets: Ticket[] }) {
   );
 }
 function Stub({ t, i, tilt, spread, now }: { t: Ticket; i: number; tilt: MotionValue<number>; spread: MotionValue<number>; now: number }) {
-  const y = useTransform(spread, (s) => (i - 1) * 74 * s);
+  const y = useTransform(spread, (s) => (i - 1) * 84 * s);
   return (
         <motion.div style={{ rotateX: tilt, y, rotateZ: (i - 1) * -3, zIndex: 3 - Math.abs(i - 1) }}
           initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 + i * 0.1, duration: 0.7, ease }}
           className="absolute inset-x-0 top-1/2 -mt-[88px] [transform-style:preserve-3d]">
-          <Link href={`/now/${t.slug}`} className="stub stub-glow block rounded-[24px] p-5 shadow-[var(--shadow-lift)] [--perf:58px]">
+          <Link href={`/now/${t.slug}`} className="stub block rounded-[24px] bg-solid p-5 shadow-[var(--shadow-lift)] [--perf:58px] [background-image:radial-gradient(120%_90%_at_0%_0%,rgb(143_180_255/.14),transparent_60%)]">
             <div className="flex items-center gap-2.5"><CatChip category={t.category} /><p className="truncate font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{t.category} · {closesWords(t.closesAt, now)}</p></div>
             <p className="mt-3 line-clamp-1 text-[17px] font-semibold">{t.title}</p>
             <div className="mt-3 flex items-center gap-3"><span className="num text-[22px] font-semibold text-yes">{yesPct(t)}%</span><Split bps={t.yesBps} /></div>
@@ -89,7 +89,7 @@ export function Home() {
 
         <section className="mx-auto max-w-[1180px] px-5 py-14 sm:px-8">
           <div className="grid items-center gap-8 rounded-[32px] bg-card p-6 hairline sm:p-10 md:grid-cols-[auto_1fr]">
-            <MarkStub className="size-20" />
+            <LogoMark className="size-20" />
             <div><h2 className="display text-[28px] font-semibold tracking-[-0.035em] sm:text-[36px]">Your stake is held by a program, not by us</h2>
               <p className="mt-3 max-w-[720px] text-[15.5px] leading-[1.6] text-ink-2">Every ticket is a pm-AMM bet vault on Solana. The vault only answers to the ticket_oracle program, which only writes a result the locked rule allows. Winners split the pot by stake. Staking is free: pm-AMM&apos;s 2% fee applies only to outside traders on the pool, and half of it flows back into the pot.</p>
               <div className="mt-5 flex flex-wrap gap-2 font-mono text-[12px]">

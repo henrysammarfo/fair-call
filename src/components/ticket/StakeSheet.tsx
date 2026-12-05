@@ -10,7 +10,7 @@ import { useSession } from '@/lib/client/session';
 import type { Ticket } from '@/lib/client/types';
 import { waitForSolflare, connect, signAndSend, isPhone, openInSolflare } from '@/lib/client/wallet';
 import { RiskNote, TxLink, clock } from './parts';
-import { MarkStub } from '@/components/Logo';
+import { LogoMark } from '@/components/Logo';
 import { estimatePayout } from '@/lib/ticket-math';
 
 const CHIPS = [1, 5, 10, 25];
@@ -58,8 +58,8 @@ export function StakeSheet({ t, side, onClose, onDone }: { t: Ticket; side: 'yes
     <Sheet open={!!side} onClose={onClose} title={sig ? 'You are in' : side === 'yes' ? 'Ticket on Yes' : 'Ticket on No'}>
       {!side ? null : sig ? (
         <motion.div initial={{ opacity: 0, y: 18, rotate: -2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ type: 'spring', bounce: 0.3, duration: 0.6 }}>
-          <div className="stub relative overflow-hidden rounded-[22px] bg-card p-5 hairline">
-            <div className="flex items-center gap-3"><MarkStub className="size-10" /><div className="min-w-0"><p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Admit one · {side}</p><p className="truncate text-[16px] font-semibold">{t.title}</p></div></div>
+          <div className="stub relative overflow-hidden rounded-[22px] bg-well p-5 hairline">
+            <div className="flex items-center gap-3"><LogoMark className="size-10" /><div className="min-w-0"><p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Admit one · {side}</p><p className="truncate text-[16px] font-semibold">{t.title}</p></div></div>
             <div className="perf my-4" aria-hidden />
             <dl className="grid grid-cols-2 gap-3 text-[14px]">
               <div><dt className="text-muted">Staked</dt><dd className="num text-[20px] font-semibold">${money(micro)}</dd></div>

@@ -30,8 +30,8 @@ function Inner() {
   return (
     <div className="mx-auto max-w-[980px]">
       <h1 className="display mb-6 text-[34px] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-[46px]">Account</h1>
-      <div className="grid gap-4 md:grid-cols-[1fr_1.2fr]">
-        <section className="rounded-[26px] bg-card p-5 hairline">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_1.2fr]">
+        <section className="min-w-0 rounded-[26px] bg-card p-5 hairline">
           <div className="flex items-center gap-3.5"><Face value={me.user.avatar} seed={me.user.id} size={56} /><div className="min-w-0"><p className="truncate text-[19px] font-semibold">{me.user.name ?? 'You'}</p><p className="truncate text-[14px] text-muted">{me.user.email ?? (sol ? 'Signed in with Solflare' : 'Signed in')}</p></div></div>
           <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-[14px]">
             <dt className="text-muted">Signed in with</dt><dd>{sol ? 'Solflare wallet' : me.user.provider === 'google' ? 'Google' : 'Email (Pollar)'}</dd>
@@ -40,7 +40,7 @@ function Inner() {
           </dl>
           <div className="mt-5 flex items-center justify-between rounded-[16px] bg-well p-3"><span className="text-[14px]">Theme</span><ThemeToggle /></div>
         </section>
-        <section className="stub stub-mid rounded-[26px] bg-card p-5 shadow-[var(--shadow-soft)]">
+        <section className="stub stub-mid min-w-0 rounded-[26px] bg-card p-5 shadow-[var(--shadow-soft)]">
           <p className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-muted">Test USDC on devnet</p>
           <p className="num mt-2 text-[44px] font-semibold leading-none">${money(me.balance)}</p>
           <p className="mt-2 text-[13.5px] text-muted">{sol ? 'In your Solflare wallet. You sign and pay the tiny devnet fee for each ticket.' : 'In your Ticket wallet. We sign for you and pay the fees, so you never see a seed phrase.'}</p>

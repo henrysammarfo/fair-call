@@ -63,8 +63,8 @@ export function NewView() {
           <p className="mt-2 max-w-[560px] text-[15px] text-muted">Join two open tickets into one. It pays only if both hit. Each leg still settles by its own locked rule, and if either leg is voided, the combo refunds everyone.</p></div>
       </header>
       {error ? <ErrorBox message={error.message} onRetry={reload} /> : null}
-      {!data ? <div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-80 rounded-[24px]" /><Skeleton className="h-80 rounded-[24px]" /></div> : (
-        <div className="grid gap-4 lg:grid-cols-2">
+      {!data ? <div className="grid grid-cols-1 gap-4 lg:grid-cols-2"><Skeleton className="h-80 rounded-[24px]" /><Skeleton className="h-80 rounded-[24px]" /></div> : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <LegPicker n={1} legs={legs} value={a} other={b} onChange={setA} />
           <LegPicker n={2} legs={legs} value={b} other={a} onChange={setB} />
         </div>

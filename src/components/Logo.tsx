@@ -1,5 +1,5 @@
-/** Ticket brand. The mark is an admit-one stub on a glass tile: two side notches, a perforation,
- *  and one lit punch hole (the moment your ticket is in). Custom drawn, no stock glyphs.
+/** Ticket brand. The mark (Option B, "Punch T") is a T whose bar is an admit-one ticket with side notches,
+ *  and whose stem drops a lit stub (the moment your ticket is in). Custom drawn, no stock glyphs.
  *  Gradients live once in <LogoDefs/> (rendered in the root layout) so every copy shares ids. */
 export function LogoDefs() {
   return (
@@ -34,7 +34,6 @@ export function MarkPunchT({ className = 'size-8' }: { className?: string }) {
       <Tile />
       <path d="M13 17a3 3 0 0 1 3-3h32a3 3 0 0 1 3 3v2.4a3.6 3.6 0 0 0 0 7.2V29a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3v-2.4a3.6 3.6 0 0 0 0-7.2Z" fill="url(#tk-paper)" />
       <rect x="27" y="35" width="10" height="11" rx="2.5" fill="#f4f4f5" />
-      <path d="M17.5 38.5h0" />
       <rect x="27" y="48" width="10" height="7" rx="2.5" fill="var(--lit, #4ade80)" filter="url(#tk-glow)" />
     </svg>
   );
@@ -54,7 +53,8 @@ export function MarkCombo({ className = 'size-8' }: { className?: string }) {
     </svg>
   );
 }
-export const LogoMark = MarkStub;
+/** Henry picked Option B (5 Dec 2026). A and C stay only for the logo options sheet. */
+export const LogoMark = MarkPunchT;
 /** Wordmark: "ticket" set tight in the display face, the full stop is the lit punch. */
 export function Wordmark({ className = '' }: { className?: string }) {
   return (

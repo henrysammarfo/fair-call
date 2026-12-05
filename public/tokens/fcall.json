@@ -1,8 +1,0 @@
-{
-  "name": "Fair Call",
-  "symbol": "FCALL",
-  "description": "Fair Call's own test token on Solana devnet. Free from the Fair Call faucet, used to bet on Fair Call markets. It has no cash value.",
-  "image": "https://faircall-app.vercel.app/tokens/fcall.png",
-  "external_url": "https://faircall-app.vercel.app",
-  "properties": { "files": [{ "uri": "https://faircall-app.vercel.app/tokens/fcall.png", "type": "image/png" }], "category": "image" }
-}

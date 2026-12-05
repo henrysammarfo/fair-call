@@ -21,6 +21,8 @@ export function closesWords(iso: string, now: number) {
 }
 export const clock = (iso: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(new Date(iso)) + ' UTC';
 
+export const shortClock = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(new Date(iso)) + ' UTC';
+
 export function statusWord(t: Pick<Ticket, 'status' | 'outcome'>) {
   switch (t.status) {
     case 'open': return { word: 'Open', tone: 'yes' as const };
