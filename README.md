@@ -45,7 +45,7 @@ Rust unit tests 6/6, local-validator tests against the real pm-AMM binary 37/37,
 * Devnet only, test money only. **Not audited**, and pm-AMM says it has no third-party audit either.
 * Official tickets trust one attester key.
 * A winner's payout is an estimate until the result; outside trading can change how much above their stake a winner gets (pm-AMM is designed so a winner never gets less than their stake, less 1 micro-unit of rounding).
-* You are responsible for checking the rule and source before you stake. Ticket is not available where prediction markets are restricted.
+* You are responsible for checking the rule and source before you stake. Prediction markets are restricted in some countries; check your local rules before using any real-money version of an app like this.
 
 ## Architecture
 Next.js 15 app on Vercel · Neon Postgres (accounts, sessions, stakes, receipts; nothing important in the browser) · `ticket_oracle` Anchor program (rules and resolution) · pm-AMM Bet Vault v2 (stakes, odds, payouts) · Pyth push oracle · Pollar email sign-in · Wallet Standard for Solflare (plus the Solflare iPhone deep link).
