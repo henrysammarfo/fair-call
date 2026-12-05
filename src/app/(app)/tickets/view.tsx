@@ -43,7 +43,7 @@ function Mine() {
             <motion.li key={r.slug + r.side} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
               <Link href={`/now/${r.slug}`} className="stub press grid grid-cols-[1fr_auto] items-stretch overflow-hidden rounded-[22px] bg-card hairline [--perf:50%]">
                 <div className="min-w-0 p-4 sm:p-5">
-                  <div className="flex items-center gap-2.5"><CatChip category={r.category} /><p className="min-w-0 truncate font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Result {shortClock(r.market_end)}</p></div>
+                  <div className="flex items-center gap-2.5"><CatChip category={r.category} /><p className="min-w-0 truncate font-mono text-[11px] uppercase tracking-[0.04em] text-muted">{shortClock(r.market_end)}</p></div>
                   <p className="mt-2.5 line-clamp-2 text-[16px] font-semibold leading-snug [overflow-wrap:anywhere]">{r.title}</p>
                   <div className="mt-2.5 flex flex-wrap items-center gap-2"><Tone tone={st.tone}>{st.word}</Tone>{r.payout ? <TxLink sig={r.payout.sig} label={r.payout.kind === 'refund' ? 'Refund receipt' : 'Payout receipt'} /> : null}</div>
                 </div>
