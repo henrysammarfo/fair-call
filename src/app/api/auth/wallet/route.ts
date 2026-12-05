@@ -2,6 +2,7 @@ import { PublicKey, Keypair } from '@solana/web3.js';
 import { ok, fail, handle, sameOrigin } from '@/lib/server/api';
 import { q, one } from '@/lib/server/db';
 import { createSession } from '@/lib/server/session';
+import { isAdmin } from '@/lib/server/admin';
 import { seal } from '@/lib/server/crypto';
 import { walletMessage, verifyWalletSig } from '@/lib/server/wallet-auth';
 export const runtime = 'nodejs';
@@ -23,6 +24,7 @@ export async function POST(req: Request) {
       user = await one<{ id: string }>(`insert into users (wallet_login, auth_provider, display_name, seat_pubkey, seat_secret_enc) values ($1, 'solflare', $2, $3, $4) on conflict (wallet_login) do update set last_seen_at = now() returning id`,
         [pubkey, `${pubkey.slice(0, 4)}…${pubkey.slice(-4)}`, seat.publicKey.toBase58(), seal(seat.secretKey, 'seat:' + seat.publicKey.toBase58())]);
     } else await q('update users set last_seen_at = now() where id = $1', [user.id]);
+    if (req.headers.get('x-test-account') === '1' && isAdmin(req)) await q('update users set is_test = true where id = $1', [user!.id]);
     await createSession(user!.id);
     return ok({ ok: true });
   });

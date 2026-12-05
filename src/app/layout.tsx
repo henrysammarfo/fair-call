@@ -16,10 +16,10 @@ const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', displa
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap', axes: ['opsz', 'wdth'] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://faircall-app.vercel.app'),
-  title: { default: 'Fair Call: prediction markets with a referee you can check', template: '%s · Fair Call' },
-  description: 'Ask a question, bet Yes or No with USDC (Circle devnet) on Solana, and get a verdict from three AI referees who must quote their sources. Every step is on the public record.',
-  openGraph: { title: 'Fair Call', description: 'Prediction markets with a referee you can check.', type: 'website' },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://ticket.fun'),
+  title: { default: 'Ticket: pick a side on what happens next', template: '%s · Ticket' },
+  description: 'Yes or no tickets on real numbers: SOL price, Fed and CPI prints, central bank exchange rates, combos. Every rule is locked on Solana before anyone stakes. Devnet test money, not audited.',
+  openGraph: { title: 'Ticket', description: 'Pick a side on what happens next. Rules locked on Solana first.', type: 'website' },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#050507' }, { media: '(prefers-color-scheme: light)', color: '#050507' }] };
 

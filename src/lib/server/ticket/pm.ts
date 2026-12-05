@@ -47,7 +47,7 @@ export async function readPosition(betVault: PublicKey, owner: PublicKey) {
   return p ? { yes: big(p.yesAmount), no: big(p.noAmount) } : null;
 }
 /** Yes share of the pot in bps, same floor maths as BetVault::raw_price_bps. */
-export const oddsBps = (yes: bigint, no: bigint) => (yes + no === 0n ? 5000 : Number((yes * 10000n) / (yes + no)));
+export { oddsBps } from '@/lib/ticket-math';
 /** What a new stake pays if it wins and nothing else changes (no trades): stake / (side + stake) * (total + stake), floored. */
 export function payoutIfWin(stake: bigint, side: 'yes' | 'no', yes: bigint, no: bigint) {
   const sideTotal = (side === 'yes' ? yes : no) + stake;

@@ -11,14 +11,11 @@ import type { Ticket } from '@/lib/client/types';
 import { waitForSolflare, connect, signAndSend, isPhone, openInSolflare } from '@/lib/client/wallet';
 import { RiskNote, TxLink, clock } from './parts';
 import { MarkStub } from '@/components/Logo';
+import { estimatePayout } from '@/lib/ticket-math';
 
 const CHIPS = [1, 5, 10, 25];
-/** Payout if this side wins, before anyone else stakes: pot × your stake ÷ that side's total (pm-AMM bet vault, claim_bet).
- *  It moves as other people stake; pm-AMM rounding can leave a few micro-units behind. */
-export function estimatePayout(t: Ticket, side: 'yes' | 'no', micro: bigint) {
-  const pot = BigInt(t.pot) + micro, sideTotal = BigInt(side === 'yes' ? t.yesTotal : t.noTotal) + micro;
-  return sideTotal > 0n ? (pot * micro) / sideTotal : 0n;
-}
+/** Payout if this side wins, before anyone else stakes (pm-AMM claim_bet: pot × your stake ÷ that side's total). It moves as people stake. */
+export const estimate = (t: Ticket, side: 'yes' | 'no', micro: bigint) => estimatePayout(BigInt(t.yesTotal), BigInt(t.noTotal), side, micro);
 
 export function StakeSheet({ t, side, onClose, onDone }: { t: Ticket; side: 'yes' | 'no' | null; onClose: () => void; onDone?: () => void }) {
   const { me, reload } = useSession();
@@ -28,7 +25,7 @@ export function StakeSheet({ t, side, onClose, onDone }: { t: Ticket; side: 'yes
   const [sig, setSig] = useState<string | null>(null);
   useEffect(() => { if (side) { setState('idle'); setErr(''); setSig(null); } }, [side]);
   const micro = BigInt(Math.round(amt * 1e6));
-  const pays = useMemo(() => (side ? estimatePayout(t, side, micro) : 0n), [t, side, micro]);
+  const pays = useMemo(() => (side ? estimate(t, side, micro) : 0n), [t, side, micro]);
   const bal = me ? BigInt(me.balance) : 0n;
   const short = !!me && bal < micro;
   const words = side === 'yes' ? t.yesMeans : t.noMeans;
