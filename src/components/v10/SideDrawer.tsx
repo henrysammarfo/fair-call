@@ -13,11 +13,10 @@ import { money } from '@/lib/client/api';
 import { SITE, SolanaMark } from '@/components/site/brands';
 
 const APP = [
-  { href: '/markets', label: 'Markets', sub: 'Open questions, live prices', I: I.LayoutGrid },
-  { href: '/make', label: 'Make a market', sub: 'Say a question, get fair rules', I: I.PlusCircle },
-  { href: '/bets', label: 'My bets', sub: 'What you called, what it pays', I: I.Ticket },
-  { href: '/proof', label: 'Proof', sub: 'Every verdict and its receipt', I: I.ShieldCheck },
-  { href: '/me', label: 'Me', sub: 'Balance and Pollar wallet', I: I.UserRound },
+  { href: '/now', label: 'Now', sub: 'Open tickets, rules locked', I: I.Bolt },
+  { href: '/tickets', label: 'My tickets', sub: 'What you staked, what it paid', I: I.Ticket },
+  { href: '/new', label: 'New combo', sub: 'Two tickets, both must hit', I: I.PlusCircle },
+  { href: '/account', label: 'Account', sub: 'Balance, wallet, sign out', I: I.UserRound },
 ];
 const SITE_LINKS = [
   { href: '/', label: 'Home', I: I.Sparkles },
@@ -51,12 +50,12 @@ export function SideDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           <motion.aside className="drawer absolute inset-y-2 right-2 flex w-[min(372px,calc(100vw-44px))] flex-col overflow-hidden rounded-[28px]"
             initial={{ x: '108%' }} animate={{ x: 0 }} exit={{ x: '108%' }} transition={{ type: 'spring', bounce: 0.12, visualDuration: 0.42 }}>
             <div className="flex items-center justify-between px-5 pb-2 pt-5">
-              <Link href="/" aria-label="Fair Call home" className="dr-ink"><Logo className="dr-ink" word="h-[18px]" /></Link>
+              <Link href="/" aria-label="Ticket home" className="dr-ink"><Logo className="dr-ink" /></Link>
               <button ref={close} onClick={onClose} className="dr-btn grid size-11 place-items-center rounded-full" aria-label="Close menu"><I.X className="size-5" /></button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
               {me ? (
-                <Link href="/me" className="dr-card mx-2 mt-3 flex items-center gap-3 rounded-[20px] p-3.5">
+                <Link href="/account" className="dr-card mx-2 mt-3 flex items-center gap-3 rounded-[20px] p-3.5">
                   <span className="grid size-11 place-items-center rounded-full bg-gradient-to-br from-[#4ade80] to-[#16a34a] text-[16px] font-bold text-black">{(me.user.name || me.user.email || 'Y')[0]!.toUpperCase()}</span>
                   <span className="min-w-0 flex-1"><span className="dr-ink block truncate text-[15px] font-semibold">{me.user.name || 'You'}</span><span className="dr-mute block text-[12.5px]">USDC balance (devnet test)</span></span>
                   <span className="num dr-ink text-[20px] font-semibold tracking-[-0.02em]">${money(me.balance)}</span>
@@ -91,7 +90,7 @@ export function SideDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               </div>
             </div>
             <div className="dr-foot space-y-3 p-4">
-              <Link href={me ? '/markets' : '/login'} className="dr-cta flex h-[52px] items-center justify-between rounded-full pl-5 pr-1.5 text-[15.5px] font-semibold">{me ? 'Open the app' : 'Start with 2 free USDC'}<span className="grid size-10 place-items-center rounded-full bg-black text-white"><I.ArrowRight className="size-4" glow={false} /></span></Link>
+              <Link href={me ? '/now' : '/login'} className="dr-cta flex h-[52px] items-center justify-between rounded-full pl-5 pr-1.5 text-[15.5px] font-semibold">{me ? 'Open the app' : 'Start with $25 practice money'}<span className="grid size-10 place-items-center rounded-full bg-black text-white"><I.ArrowRight className="size-4" glow={false} /></span></Link>
               <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="dr-mute flex items-center justify-center gap-2 text-[12px]"><SolanaMark className="size-3.5" />Program on Solana devnet<I.ArrowUpRight className="size-3.5" glow={false} /></a>
             </div>
           </motion.aside>

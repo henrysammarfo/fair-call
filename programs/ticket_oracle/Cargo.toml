@@ -1,0 +1,30 @@
+[package]
+name = "ticket_oracle"
+version = "0.1.0"
+edition = "2021"
+description = "Ticket (new, Dec 2026): permissionless and attested resolver for pm-AMM bet vaults - Pyth price, official-source and two-leg combo settlement"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "ticket_oracle"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+idl-build = ["anchor-lang/idl-build", "pm_amm/idl-build"]
+
+[dependencies]
+anchor-lang = "1.2.2"
+# pm-AMM program source at the commit whose binary is live on devnet (GV1F...N16y). Used only for typed accounts and CPI.
+pm_amm = { git = "https://github.com/sparkfun-labs/pm-amm", rev = "d5b407b", features = ["cpi"] }
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+opt-level = "z"
+
+[dev-dependencies]
+sha2 = "0.10"

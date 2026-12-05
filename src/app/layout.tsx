@@ -25,7 +25,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Theme lives in a plain cookie (no local storage). Dark is the default.
-  const theme = (await cookies()).get('fc_theme')?.value === 'light' ? 'light' : 'dark';
+  const theme = (await cookies()).get('ticket_theme')?.value === 'light' ? 'light' : 'dark';
   return (
     <html lang="en" data-theme={theme} className={`${geist.variable} ${mono.variable} ${bricolage.variable} ${archivo.variable}`}>
       <body className="grain min-h-dvh">

@@ -1,0 +1,14 @@
+{
+  "name": "ticket-oracle-tests",
+  "private": true,
+  "description": "On-chain tests for ticket_oracle against the real pm-AMM program binary (cloned from devnet) on a local validator.",
+  "scripts": { "test": "node --test --test-concurrency=1 ." },
+  "dependencies": {
+    "@anchor-lang/core": "1.2.2",
+    "@pm-amm/sdk": "0.2.0",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.99.0",
+    "bn.js": "^5.2.1"
+  },
+  "overrides": { "@solana/web3.js": "1.99.0" }
+}

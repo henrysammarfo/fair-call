@@ -3,7 +3,7 @@ import { cookies, headers } from 'next/headers';
 import { q, one } from './db';
 import { sha256, token } from './crypto';
 
-export const COOKIE = 'fc_session';
+export const COOKIE = 'ticket_session';
 const DAYS = 30;
 
 export type SessionUser = {
@@ -35,4 +35,11 @@ export async function endSession() {
   const t = jar.get(COOKIE)?.value;
   if (t) await q('update sessions set revoked_at = now() where id = $1', [sha256(t)]);
   jar.set(COOKIE, '', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 0 });
+}
+
+/** Logs this account out on every device: revokes all its sessions, then clears this cookie. */
+export async function endAllSessions() {
+  const u = await currentUser();
+  if (u) await q('update sessions set revoked_at = now() where user_id = $1 and revoked_at is null', [u.id]);
+  await endSession();
 }

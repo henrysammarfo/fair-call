@@ -18,9 +18,10 @@ export const PollarMark = ({ className = 'size-5' }: { className?: string }) => 
 );
 
 export const SITE = {
-  program: '9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo',
-  programUrl: 'https://explorer.solana.com/address/9GC4UZ3gxBzpnMhcKbrPZGpWJM2okibeNHA4SFi1pPPo?cluster=devnet',
-  github: 'https://github.com/henrysammarfo/fair-call',
-  docs: 'https://github.com/henrysammarfo/fair-call#readme',
-  x: 'https://x.com/henrysammarfo',
+  program: '4hLmjUjqi3izKTsWrgh4zML5KdRcrWQRpnxNn8YXuBDS',
+  programUrl: 'https://explorer.solana.com/address/4hLmjUjqi3izKTsWrgh4zML5KdRcrWQRpnxNn8YXuBDS?cluster=devnet',
+  pmAmm: 'GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y',
+  github: 'https://github.com/henrysammarfo/fair-call/tree/ticket',
+  docs: 'https://github.com/henrysammarfo/fair-call/blob/ticket/README.md',
+  x: 'https://x.com/_henrysammarfo',
 };

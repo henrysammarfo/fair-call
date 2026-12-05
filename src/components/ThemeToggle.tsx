@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 
 type Theme = 'dark' | 'light';
 const read = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
-/** One source of truth for the look: the html data-theme attribute plus the fc_theme cookie. Every toggle stays in sync. */
+/** One source of truth for the look: the html data-theme attribute plus the ticket_theme cookie. Every toggle stays in sync. */
 export function setTheme(n: Theme) {
   document.documentElement.dataset.theme = n;
-  document.cookie = `fc_theme=${n}; path=/; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
+  document.cookie = `ticket_theme=${n}; path=/; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', n === 'light' ? '#fbf9f7' : '#050507');
   window.dispatchEvent(new CustomEvent('fc-theme', { detail: n }));
 }

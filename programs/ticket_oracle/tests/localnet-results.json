@@ -1,0 +1,190 @@
+{
+  "ranAt": "2026-12-05T21:09:24.993Z",
+  "results": [
+    {
+      "name": "init_config cannot run twice",
+      "ok": true,
+      "detail": "Program ComputeBudget111111111111111111111111111111 invoke [1]\nProgram ComputeBu"
+    },
+    {
+      "name": "set_attester by non-admin rejected",
+      "ok": true,
+      "detail": "Unauthorized"
+    },
+    {
+      "name": "create rule by non-admin rejected",
+      "ok": true,
+      "detail": "Unauthorized"
+    },
+    {
+      "name": "rule on a vault with another resolver rejected",
+      "ok": true,
+      "detail": "VaultNotOurs"
+    },
+    {
+      "name": "rule after first stake rejected (rules lock before money)",
+      "ok": true,
+      "detail": "VaultHasStakes"
+    },
+    {
+      "name": "price delay below 10 s rejected",
+      "ok": true,
+      "detail": "BadDelay"
+    },
+    {
+      "name": "combo rule on an already-ruled vault rejected",
+      "ok": true,
+      "detail": "Program ComputeBudget111111111111111111111111111111 invoke [1]\nProgram ComputeBu"
+    },
+    {
+      "name": "combo with the same leg twice rejected",
+      "ok": true,
+      "detail": "SameLeg"
+    },
+    {
+      "name": "combo ending before a leg rejected",
+      "ok": true,
+      "detail": "ComboEndsTooEarly"
+    },
+    {
+      "name": "combo side outside 1..2 rejected",
+      "ok": true,
+      "detail": "BadSide"
+    },
+    {
+      "name": "rule account stores locked strike, feed and hash",
+      "ok": true,
+      "detail": "strike 5600000000 feed ok"
+    },
+    {
+      "name": "price resolve before market end rejected",
+      "ok": true,
+      "detail": "MarketNotExpired"
+    },
+    {
+      "name": "price account not locked in the rule rejected",
+      "ok": true,
+      "detail": "WrongPriceAccount"
+    },
+    {
+      "name": "price resolve fails closed: partial",
+      "ok": true,
+      "detail": "NotFullyVerified"
+    },
+    {
+      "name": "price resolve fails closed: late",
+      "ok": true,
+      "detail": "PriceTooLate"
+    },
+    {
+      "name": "price resolve fails closed: early",
+      "ok": true,
+      "detail": "PriceTooEarly"
+    },
+    {
+      "name": "price resolve fails closed: wrongfeed",
+      "ok": true,
+      "detail": "WrongFeed"
+    },
+    {
+      "name": "price resolve fails closed: fakeowner",
+      "ok": true,
+      "detail": "NotPythAccount"
+    },
+    {
+      "name": "price resolve fails closed: expo",
+      "ok": true,
+      "detail": "ExpoMismatch"
+    },
+    {
+      "name": "price crank on an official rule rejected",
+      "ok": true,
+      "detail": "WrongKind"
+    },
+    {
+      "name": "market from another vault rejected",
+      "ok": true,
+      "detail": "WrongMarket"
+    },
+    {
+      "name": "second resolve rejected",
+      "ok": true,
+      "detail": "AlreadyResolved"
+    },
+    {
+      "name": "price above strike settles YES (permissionless crank)",
+      "ok": true,
+      "detail": "outcome 1 price 6000000000"
+    },
+    {
+      "name": "price below strike settles NO",
+      "ok": true,
+      "detail": "outcome 2"
+    },
+    {
+      "name": "official resolve by non-attester rejected",
+      "ok": true,
+      "detail": "Unauthorized"
+    },
+    {
+      "name": "official resolve without evidence hash rejected",
+      "ok": true,
+      "detail": "NoEvidence"
+    },
+    {
+      "name": "official resolve stores the evidence hash on chain",
+      "ok": true,
+      "detail": "ccb0a20779228dc1"
+    },
+    {
+      "name": "combo before legs settle rejected",
+      "ok": true,
+      "detail": "LegNotSettled"
+    },
+    {
+      "name": "combo legs passed in the wrong order rejected",
+      "ok": true,
+      "detail": "WrongLeg"
+    },
+    {
+      "name": "combo: both legs hit -> YES",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "combo: one leg misses -> NO",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "winner claims the whole pot (2 + 1 stake, no trades), less <=5 micro rounding",
+      "ok": true,
+      "detail": "2999999 micro"
+    },
+    {
+      "name": "loser gets nothing",
+      "ok": true,
+      "detail": "claim: OK"
+    },
+    {
+      "name": "combo winner claims the combo pot, less <=5 micro rounding",
+      "ok": true,
+      "detail": "2999999 micro"
+    },
+    {
+      "name": "combo with a voided leg refuses to resolve",
+      "ok": true,
+      "detail": "LegVoided"
+    },
+    {
+      "name": "voided combo refunds every stake in full",
+      "ok": true,
+      "detail": "alice +1999999 bob +1000000 micro"
+    },
+    {
+      "name": "a price ticket with no valid price voids and refunds",
+      "ok": true,
+      "detail": "+1999999 micro"
+    }
+  ]
+}

@@ -10,8 +10,8 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 
 export const NAV = [
   { href: '/how-it-works', label: 'How it works' },
-  { href: '/markets', label: 'Markets' },
-  { href: '/proof', label: 'Proof' },
+  { href: '/now', label: 'Now' },
+  { href: '/numbers', label: 'Numbers' },
   { href: '/about', label: 'About' },
 ];
 /** Floating glass pill nav (Scrolltide). Phones get the glass side drawer instead of a dropdown. */
@@ -20,12 +20,12 @@ export function TideNav() {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-6 sm:pt-5">
       <nav className="nav-pill pointer-events-auto flex h-[60px] w-full max-w-[1180px] items-center gap-2 rounded-full pl-4 pr-2" aria-label="Site">
-        <Link href="/" aria-label="Fair Call home"><Logo className="nav-ink" word="h-[18px]" /></Link>
+        <Link href="/" aria-label="Ticket home"><Logo className="nav-ink" /></Link>
         <div className="mx-auto hidden items-center gap-1 md:flex">
           {NAV.map((n) => <Link key={n.href} href={n.href} aria-current={path === n.href ? 'page' : undefined} className={clsx('rounded-full px-4 py-2 text-[14.5px] font-medium', path === n.href ? 'nav-ink' : 'nav-mute')}>{n.label}</Link>)}
         </div>
         <ThemeToggle className="nav-mute ml-auto hover:bg-white/10 md:ml-0" />
-        <Link href={me ? '/markets' : '/login'} className="nav-cta inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold md:ml-0">{me ? 'Open app' : 'Sign in'}</Link>
+        <Link href={me ? '/now' : '/login'} className="nav-cta inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold md:ml-0">{me ? 'Open app' : 'Sign in'}</Link>
         <MenuButton onClick={() => setOpen(true)} open={open} className="md:hidden" />
       </nav>
       <SideDrawer open={open} onClose={() => setOpen(false)} />

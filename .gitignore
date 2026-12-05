@@ -48,3 +48,10 @@ id.json
 *keypair*.json
 program/target/
 !.env.example
+
+# Ticket (new, Dec 2026)
+programs/*/target/
+programs/*/tests/node_modules/
+programs/*/tests/validator.log
+programs/*/tests/localnet-run.log
+tests/load/*.raw.json
