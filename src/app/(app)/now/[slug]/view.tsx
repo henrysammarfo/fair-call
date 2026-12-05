@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowLeft, Trophy, Check, Share2, SearchX, ExternalLink } from '@/components/icons';
+import { ArrowLeft, ArrowUpRight, Trophy, Check, Share2, SearchX, ExternalLink } from '@/components/icons';
 import { RollingNumber } from '@/components/motion';
 import { StatusPill } from '@/components/MarketCard';
 import { RuleCardView } from '@/components/market/RuleCardView';
@@ -36,7 +36,7 @@ export function TicketView({ slug }: { slug: string }) {
     </div>
   );
 
-  const { ticket: t, legs, mine, vault } = data;
+  const { ticket: t, legs, mine, vault, myStakes = [] } = data;
   const m = toMarket(t);
   const closed = new Date(t.closesAt).getTime() <= now || t.status !== 'open';
   const final = m.status === 'settled' || m.status === 'review';
@@ -62,13 +62,18 @@ export function TicketView({ slug }: { slug: string }) {
     try { if (navigator.share) await navigator.share({ title: t.title, url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch {}
   }
 
-  const steps: { label: string; sig: string | null; done: boolean }[] = [
-    { label: 'Rule locked and ticket listed', sig: t.sigs.create, done: !!t.sigs.create },
-    { label: 'House seed, $1 each side', sig: t.sigs.seed, done: !!t.sigs.seed },
-    { label: 'Staking closed, pool opened', sig: t.sigs.launch, done: !!t.sigs.launch },
-    { label: 'Result written by the rule', sig: t.sigs.resolve, done: !!t.sigs.resolve },
-    { label: t.status === 'voided' ? 'Voided, refunds open' : 'Settled, winners can collect', sig: t.sigs.settle ?? t.sigs.void, done: !!(t.sigs.settle || t.sigs.void) },
+  const steps: { label: string; receipt: string; sig: string | null; done: boolean; yours?: boolean }[] = [
+    { label: 'Rule locked and ticket listed', receipt: 'Rule lock', sig: t.sigs.create, done: !!t.sigs.create },
+    { label: 'House seed, $1 each side', receipt: 'House seed', sig: t.sigs.seed, done: !!t.sigs.seed },
+    ...myStakes.map((st) => ({
+      label: `Your stake on ${st.side === 'yes' ? 'Yes' : 'No'} · $${money(st.amount)}`,
+      receipt: 'Your stake', sig: st.sig, done: true, yours: true,
+    })),
+    { label: 'Staking closed, pool opened', receipt: 'Pool opened', sig: t.sigs.launch, done: !!t.sigs.launch },
+    { label: 'Result written by the rule', receipt: 'Result', sig: t.sigs.resolve, done: !!t.sigs.resolve },
+    { label: t.status === 'voided' ? 'Voided, refunds open' : 'Settled, winners can collect', receipt: t.status === 'voided' ? 'Refund' : 'Settled', sig: t.sigs.settle ?? t.sigs.void, done: !!(t.sigs.settle || t.sigs.void) },
   ];
+  if (paid?.sig) steps.push({ label: paid.kind === 'refund' ? 'Your refund' : 'Your payout', receipt: paid.kind === 'refund' ? 'Your refund' : 'Your payout', sig: paid.sig, done: true, yours: true });
 
   const panel = (side: 'yes' | 'no') => (
           <>
@@ -166,7 +171,7 @@ export function TicketView({ slug }: { slug: string }) {
             <ol className="mt-4 space-y-2.5">{steps.map((s, i) => (
               <li key={i} className="flex items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-2.5 text-[14.5px]"><span className={s.done ? 'size-2.5 shrink-0 rounded-full bg-yes shadow-[0_0_8px_var(--c-yes)]' : 'size-2.5 shrink-0 rounded-full bg-line-2'} /><span className={s.done ? '' : 'text-muted'}>{s.label}</span></span>
-                {s.sig ? <a href={explorer('tx', s.sig)} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 font-mono text-[12px] text-accent">tx<ExternalLink className="size-3" /></a> : null}
+                {s.sig ? <a href={explorer('tx', s.sig)} target="_blank" rel="noreferrer noopener" className={s.yours ? 'inline-flex shrink-0 items-center gap-1 text-[12.5px] font-semibold text-accent' : 'inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-accent'}>{s.receipt}<ExternalLink className="size-3" glow={false} /></a> : null}
               </li>))}
             </ol>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -183,6 +188,7 @@ export function TicketView({ slug }: { slug: string }) {
               <h2 className="eyebrow mb-3">Your stake here</h2>
               {myYes > 0n ? <p className="flex justify-between"><span className="text-yes">On Yes</span><span className="num font-medium">${money(myYes)}</span></p> : null}
               {myNo > 0n ? <p className="flex justify-between"><span className="text-no">On No</span><span className="num font-medium">${money(myNo)}</span></p> : null}
+              {myStakes.length ? <div className="mt-3 flex flex-wrap gap-2">{myStakes.map((st) => <a key={st.sig} href={explorer('tx', st.sig)} target="_blank" rel="noreferrer noopener" className="inline-flex h-10 items-center gap-1 rounded-full bg-well px-3.5 text-[13.5px] font-medium text-ink">Your stake{myStakes.length > 1 ? (st.side === 'yes' ? ' on Yes' : ' on No') : ''}<ArrowUpRight className="size-3.5" glow={false} /></a>)}</div> : null}
               {canCollect ? <div className="mt-3"><Button full busy={collecting} onClick={collect}>{vault?.settled ? (won ? 'Collect my winnings' : 'Close out') : 'Get my stake back'}</Button></div> : null}
             </div>
           ) : null}

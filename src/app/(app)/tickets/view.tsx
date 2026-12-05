@@ -16,16 +16,17 @@ import { betPayout } from '@/lib/ticket-math';
 import { waitForSolflare, connect, signAndSend } from '@/lib/client/wallet';
 
 /* Fair Call's position row, fed by Ticket's stakes (one row per ticket and side) joined to the live ticket list. */
-type Position = { market: Market; yes: string; no: string; paid: string; claimed: { amount: string; sig: string } | null };
+type Position = { market: Market; yes: string; no: string; paid: string; claimed: { amount: string; sig: string } | null; stakes: { side: 'yes' | 'no'; sig: string }[] };
 function positions(rows: MyTicket[], tickets: TicketT[]): Position[] {
   const by = new Map(tickets.map((t) => [t.slug, t]));
   const out = new Map<string, Position>();
   for (const r of rows) {
     const t = by.get(r.slug); if (!t) continue;
-    const p = out.get(r.slug) ?? { market: toMarket(t), yes: '0', no: '0', paid: '0', claimed: null };
+    const p = out.get(r.slug) ?? { market: toMarket(t), yes: '0', no: '0', paid: '0', claimed: null, stakes: [] };
     if (r.side === 'yes') p.yes = String(BigInt(p.yes) + BigInt(r.staked)); else p.no = String(BigInt(p.no) + BigInt(r.staked));
     p.paid = String(BigInt(p.paid) + BigInt(r.staked));
     if (r.payout) p.claimed = { amount: r.payout.amount, sig: r.payout.sig };
+    for (const sig of r.sigs ?? []) if (sig && !p.stakes.some((x) => x.sig === sig)) p.stakes.push({ side: r.side, sig });
     out.set(r.slug, p);
   }
   return [...out.values()];
@@ -71,6 +72,16 @@ function Row({ p, now, onCollect, busy }: { p: Position; now: number; onCollect:
         </span>
         {!done(p) ? <span className="text-[11px] text-muted">if you are right</span> : null}
       </div>
+      {p.stakes.length ? (
+        <div className="mt-3 flex flex-wrap gap-2 pl-[52px]">
+          {p.stakes.map((st) => (
+            <a key={st.sig} href={explorer('tx', st.sig)} target="_blank" rel="noreferrer noopener" className="inline-flex h-10 items-center gap-1 rounded-full bg-well px-3.5 text-[13.5px] font-medium text-ink">
+              {p.stakes.length > 1 ? (st.side === 'yes' ? 'Your stake on Yes' : 'Your stake on No') : 'Your stake'}
+              <ArrowUpRight className="size-3.5" glow={false} />
+            </a>
+          ))}
+        </div>
+      ) : null}
       {(won > 0 || canBack) && !p.claimed ? (
         <div className="mt-3 flex items-center gap-3 rounded-[14px] bg-yes-soft p-3">
           <Trophy className="size-5 shrink-0 text-yes" aria-hidden />
