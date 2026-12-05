@@ -9,13 +9,14 @@ import { q, one } from '../db';
 import { conn, send, treasury, ChainError } from '../chain';
 import { env } from '../env';
 import { seatOf } from '../users';
-import { pmFor, newId, cu, ataIx, musdcAta, readVault, readPosition, oddsBps, payoutIfWin, type VaultView } from './pm';
-import { oracleIx, rulePda, pushFeedPda, sha256Hex, decodeRule, decodePriceUpdate, MUSDC_MINT } from './oracle';
+import { pmFor, newId, cu, ataIx, ataOf, readVault, readPosition, oddsBps, payoutIfWin, type VaultView } from './pm';
+import { oracleIx, rulePda, pushFeedPda, sha256Hex, decodeRule, decodePriceUpdate, USDC_MINT } from './oracle';
+import { USDC_MINT as USDC_MINT_STR, MUSDC_MINT as MUSDC_MINT_STR, CIRCLE_FAUCET } from '@/lib/tokens';
 
 export const MICRO = 1_000_000n;
 export const MIN_STAKE = 1_000_000n;           // pm-AMM MIN_COMMIT_USDC
 export const MAX_STAKE = 250_000_000n;         // practice cap per stake
-export const HOUSE_SEED = 1_000_000n;          // 1 mUSDC on each side so every ticket can launch
+export const HOUSE_SEED = 1_000_000n;          // 1 USDC on each side so every ticket can launch
 export const PRACTICE_USDC = 25_000_000n;      // practice money per new account
 export const PRACTICE_SOL = 0.01;              // network fees and position rent for the account's ticket wallet
 export const LP_BPS = 5000;                    // pm-AMM default: half the pot trades, capped on chain at the favourite's share
@@ -29,10 +30,16 @@ export type TicketRow = {
   rule_text: string; rule_hash: string; source_name: string; source_url: string; note: string | null; vault_id: string | null; bet_vault: string | null;
   rule_pda: string | null; market_pda: string | null; commit_end: string; market_end: string; void_grace_secs: number; feed_id: string | null;
   price_account: string | null; strike_raw: string | null; expo: number | null; above: boolean | null; leg_a: string | null; leg_b: string | null;
-  side_a: number | null; side_b: number | null; house_seed_micro: string; status: string; outcome: string | null; evidence_url: string | null;
+  side_a: number | null; side_b: number | null; house_seed_micro: string; collateral_mint: string; status: string; outcome: string | null; evidence_url: string | null;
   evidence_hash: string | null; observed: string | null; featured: boolean; created_at: string;
   create_sig: string | null; rule_sig: string | null; seed_sig: string | null; launch_sig: string | null; resolve_sig: string | null; settle_sig: string | null; void_sig: string | null;
 };
+
+/** Mint this ticket was opened with. Existing tickets default to pm-AMM mUSDC if the column is missing. */
+export const ticketMint = (t: { collateral_mint?: string | null }) => new PublicKey(t.collateral_mint || MUSDC_MINT_STR);
+
+const TREASURY_RESERVE = HOUSE_SEED * 2n * 2n; // keep 2 house seeds in the treasury
+const LOW_TREASURY = `Ticket's USDC treasury is low. Get Circle devnet USDC from ${CIRCLE_FAUCET} (mint ${USDC_MINT_STR}) and try again, or wait until the treasury is topped up.`;
 
 export async function chainNow(): Promise<number> {
   const c = conn();
@@ -58,7 +65,7 @@ export async function listTicket(spec: ListingSpec): Promise<TicketRow> {
   if (marketSecs < 330) throw new Error('That ticket must resolve at least 5.5 minutes after it closes.');
   const ruleHash = sha256Hex(spec.rule_text);
   const t = treasury();
-  const pm = pmFor(t);
+  const pm = pmFor(t, USDC_MINT);
   const vaultId = newId();
   const betVault = pm.betVaultPda(vaultId);
   let legA: PublicKey | null = null, legB: PublicKey | null = null, legRows: TicketRow[] = [];
@@ -71,19 +78,19 @@ export async function listTicket(spec: ListingSpec): Promise<TicketRow> {
   }
   const row = await one<TicketRow>(
     `insert into tickets (slug, lane, category, title, yes_means, no_means, rule_text, rule_hash, source_name, source_url, note, vault_id, bet_vault, rule_pda,
-       commit_end, market_end, void_grace_secs, feed_id, price_account, strike_raw, expo, above, leg_a, leg_b, side_a, side_b, featured, created_by)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28) returning *`,
+       commit_end, market_end, void_grace_secs, feed_id, price_account, strike_raw, expo, above, leg_a, leg_b, side_a, side_b, featured, created_by, collateral_mint)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29) returning *`,
     [spec.slug, spec.lane, spec.category, spec.title, spec.yes_means, spec.no_means, spec.rule_text, ruleHash, spec.source_name, spec.source_url, spec.note ?? null,
       vaultId, betVault.toBase58(), rulePda(betVault).toBase58(), spec.commit_end.toISOString(), spec.market_end.toISOString(), spec.void_grace_secs,
       spec.price?.feedId ?? null, spec.price ? pushFeedPda(spec.price.feedId).toBase58() : null, spec.price ? spec.price.strikeRaw.toString() : null,
       spec.price?.expo ?? null, spec.price?.above ?? null, spec.combo?.legA ?? null, spec.combo?.legB ?? null, spec.combo?.sideA ?? null, spec.combo?.sideB ?? null,
-      !!spec.featured, spec.createdBy ?? null]);
+      !!spec.featured, spec.createdBy ?? null, USDC_MINT.toBase58()]);
   try {
     const now2 = await chainNow();
     const init = await pm.ix.initializeBetVault({
       authority: t.publicKey, vaultId, name: spec.title, commitDurationSecs: Math.floor(spec.commit_end.getTime() / 1000) - now2,
       marketDurationSecs: marketSecs, minTotal: Number(HOUSE_SEED * 2n), lpBps: LP_BPS, resolver: (await import('./oracle')).resolverPda(),
-      allowlist: [], voidGraceSecs: spec.void_grace_secs, collateralMint: MUSDC_MINT,
+      allowlist: [], voidGraceSecs: spec.void_grace_secs, collateralMint: USDC_MINT,
     });
     let rule: TransactionInstruction;
     if (spec.lane === 'price') rule = oracleIx.createPriceRule({ admin: t.publicKey, betVault, ruleHashHex: ruleHash, priceAccount: pushFeedPda(spec.price!.feedId), feedIdHex: spec.price!.feedId, strikeRaw: spec.price!.strikeRaw, expo: spec.price!.expo, above: spec.price!.above, maxDelaySecs: spec.price!.maxDelaySecs });
@@ -91,7 +98,7 @@ export async function listTicket(spec: ListingSpec): Promise<TicketRow> {
     else rule = oracleIx.createComboRule({ admin: t.publicKey, betVault, legA: legA!, legB: legB!, ruleHashHex: ruleHash, sideA: spec.combo!.sideA, sideB: spec.combo!.sideB });
     const createSig = await send([cu(300_000), init, rule], [t]);
     await q('update tickets set create_sig = $2, rule_sig = $2, status = $3, updated_at = now() where id = $1', [row!.id, createSig, 'open']);
-    const seedSig = await houseSeed(betVault);
+    const seedSig = await houseSeed(betVault, USDC_MINT);
     await q('update tickets set seed_sig = $2, house_seed_micro = $3, updated_at = now() where id = $1', [row!.id, seedSig, (HOUSE_SEED * 2n).toString()]);
     return (await one<TicketRow>('select * from tickets where id = $1', [row!.id]))!;
   } catch (e) {
@@ -100,33 +107,40 @@ export async function listTicket(spec: ListingSpec): Promise<TicketRow> {
   }
 }
 
-async function houseSeed(betVault: PublicKey) {
-  const t = treasury(); const pm = pmFor(t);
-  const yes = await pm.ix.betCommit({ signer: t.publicKey, betVault, side: 'yes', amount: Number(HOUSE_SEED), collateralMint: MUSDC_MINT });
-  const no = await pm.ix.betCommit({ signer: t.publicKey, betVault, side: 'no', amount: Number(HOUSE_SEED), collateralMint: MUSDC_MINT });
+async function houseSeed(betVault: PublicKey, mint: PublicKey) {
+  const t = treasury(); const pm = pmFor(t, mint);
+  const yes = await pm.ix.betCommit({ signer: t.publicKey, betVault, side: 'yes', amount: Number(HOUSE_SEED), collateralMint: mint });
+  const no = await pm.ix.betCommit({ signer: t.publicKey, betVault, side: 'no', amount: Number(HOUSE_SEED), collateralMint: mint });
   const sig = await send([cu(200_000), yes, no], [t]);
   const tk = await one<{ id: string }>('select id from tickets where bet_vault = $1', [betVault.toBase58()]);
   if (tk) for (const side of ['yes', 'no']) await q(`insert into stakes (ticket_id, user_id, wallet, wallet_kind, side, amount, sig) values ($1, null, $2, 'house', $3, $4, $5) on conflict (sig) do nothing`, [tk.id, t.publicKey.toBase58(), side, HOUSE_SEED.toString(), `${sig}:${side}`]);
   return sig;
 }
 
-/** Practice money for a ticket wallet the server holds for a no-wallet account. Once per account. */
+/** Once per account: send $25 of Circle devnet USDC from the Ticket treasury. New accounts and accounts that only received legacy mUSDC are eligible (welcome_usdc_at). */
 export async function fundPractice(userId: string) {
-  const claimed = await one<{ seat_pubkey: string }>(`update users set practice_funded_at = now() where id = $1 and practice_funded_at is null returning seat_pubkey`, [userId]);
+  const claimed = await one<{ seat_pubkey: string; wallet_login: string | null }>(
+    `update users set welcome_usdc_at = now() where id = $1 and welcome_usdc_at is null returning seat_pubkey, wallet_login`,
+    [userId],
+  );
   if (!claimed) return null;
-  const t = treasury(); const seat = new PublicKey(claimed.seat_pubkey);
+  const t = treasury();
+  const dest = new PublicKey(claimed.wallet_login || claimed.seat_pubkey);
+  const seat = new PublicKey(claimed.seat_pubkey);
+  const toSeat = dest.equals(seat);
   try {
-    const bal = await getAccount(conn(), musdcAta(t.publicKey)).then((a) => a.amount).catch(() => 0n);
-    if (bal < PRACTICE_USDC + 10n * MICRO) throw new Error('treasury low');
-    const sig = await send([
-      SystemProgram.transfer({ fromPubkey: t.publicKey, toPubkey: seat, lamports: Math.round(PRACTICE_SOL * LAMPORTS_PER_SOL) }),
-      ataIx(t.publicKey, seat),
-      createTransferCheckedInstruction(musdcAta(t.publicKey), MUSDC_MINT, musdcAta(seat), t.publicKey, PRACTICE_USDC, 6),
-    ], [t]);
+    const bal = await getAccount(conn(), ataOf(USDC_MINT, t.publicKey)).then((a) => a.amount).catch(() => 0n);
+    if (bal < PRACTICE_USDC + TREASURY_RESERVE) throw new Error(LOW_TREASURY);
+    const ixs = [
+      ataIx(t.publicKey, dest, USDC_MINT),
+      createTransferCheckedInstruction(ataOf(USDC_MINT, t.publicKey), USDC_MINT, ataOf(USDC_MINT, dest), t.publicKey, PRACTICE_USDC, 6),
+    ];
+    if (toSeat) ixs.unshift(SystemProgram.transfer({ fromPubkey: t.publicKey, toPubkey: seat, lamports: Math.round(PRACTICE_SOL * LAMPORTS_PER_SOL) }));
+    const sig = await send(ixs, [t]);
     await q('insert into money_moves(user_id, kind, amount, sig) values ($1, $2, $3, $4)', [userId, 'practice', PRACTICE_USDC.toString(), sig]);
     return sig;
   } catch (e) {
-    await q('update users set practice_funded_at = null where id = $1', [userId]);
+    await q('update users set welcome_usdc_at = null where id = $1', [userId]);
     throw e;
   }
 }
@@ -145,10 +159,11 @@ function checkStake(t: TicketRow, side: string, amount: bigint) {
 export async function stakeWithSeat(userId: string, slug: string, side: 'yes' | 'no', amount: bigint) {
   const t = await ticketBySlug(slug); if (!t?.bet_vault) throw new Error('That ticket does not exist.');
   checkStake(t, side, amount);
+  const mint = ticketMint(t);
   const seat = await seatOf(userId);
-  const bal = await getAccount(conn(), musdcAta(seat.publicKey)).then((a) => a.amount).catch(() => 0n);
+  const bal = await getAccount(conn(), ataOf(mint, seat.publicKey)).then((a) => a.amount).catch(() => 0n);
   if (bal < amount) throw new Error('You do not have enough practice money for that ticket.');
-  const ix = await pmFor(treasury()).ix.betCommit({ signer: seat.publicKey, betVault: new PublicKey(t.bet_vault), side, amount: Number(amount), collateralMint: MUSDC_MINT });
+  const ix = await pmFor(treasury(), mint).ix.betCommit({ signer: seat.publicKey, betVault: new PublicKey(t.bet_vault), side, amount: Number(amount), collateralMint: mint });
   const sig = await send([cu(200_000), ix], [seat]);
   await q(`insert into stakes (ticket_id, user_id, wallet, wallet_kind, side, amount, sig) values ($1,$2,$3,'seat',$4,$5,$6)`, [t.id, userId, seat.publicKey.toBase58(), side, amount.toString(), sig]);
   return sig;
@@ -158,7 +173,8 @@ export async function stakeWithSeat(userId: string, slug: string, side: 'yes' | 
 export async function stakeTxForWallet(slug: string, wallet: PublicKey, side: 'yes' | 'no', amount: bigint) {
   const t = await ticketBySlug(slug); if (!t?.bet_vault) throw new Error('That ticket does not exist.');
   checkStake(t, side, amount);
-  const ix = await pmFor(treasury()).ix.betCommit({ signer: wallet, betVault: new PublicKey(t.bet_vault), side, amount: Number(amount), collateralMint: MUSDC_MINT });
+  const mint = ticketMint(t);
+  const ix = await pmFor(treasury(), mint).ix.betCommit({ signer: wallet, betVault: new PublicKey(t.bet_vault), side, amount: Number(amount), collateralMint: mint });
   const { blockhash, lastValidBlockHeight } = await conn().getLatestBlockhash('confirmed');
   const tx = new Transaction({ feePayer: wallet, blockhash, lastValidBlockHeight }).add(cu(200_000), ix);
   return tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString('base64');
@@ -185,9 +201,10 @@ export async function confirmWalletStake(userId: string, slug: string, wallet: s
 /** Claim (after settle) or refund (vault never launched) for a seat. Wallet users get the same as an unsigned tx. */
 export async function payoutIx(t: TicketRow, owner: PublicKey) {
   const v = await readVault(new PublicKey(t.bet_vault!)); if (!v) throw new Error('That ticket is not on chain.');
-  const pm = pmFor(treasury());
-  if (v.settled) return { kind: 'claim' as const, ix: await pm.ix.claimBet({ signer: owner, betVault: new PublicKey(t.bet_vault!), collateralMint: MUSDC_MINT }) };
-  if (!v.launched && Math.floor(Date.now() / 1000) >= v.commitEndTs) return { kind: 'refund' as const, ix: await pm.ix.refundBet({ signer: owner, betVault: new PublicKey(t.bet_vault!), collateralMint: MUSDC_MINT }) };
+  const mint = ticketMint(t);
+  const pm = pmFor(treasury(), mint);
+  if (v.settled) return { kind: 'claim' as const, ix: await pm.ix.claimBet({ signer: owner, betVault: new PublicKey(t.bet_vault!), collateralMint: mint }) };
+  if (!v.launched && Math.floor(Date.now() / 1000) >= v.commitEndTs) return { kind: 'refund' as const, ix: await pm.ix.refundBet({ signer: owner, betVault: new PublicKey(t.bet_vault!), collateralMint: mint }) };
   throw new Error('Nothing to collect yet.');
 }
 
@@ -195,10 +212,11 @@ export async function collectForSeat(userId: string | null, t: TicketRow, seat: 
   const owner = seat.publicKey;
   const done = await one('select 1 from payouts where ticket_id = $1 and wallet = $2', [t.id, owner.toBase58()]); if (done) return null;
   const pos = await readPosition(new PublicKey(t.bet_vault!), owner); if (!pos || pos.yes + pos.no === 0n) return null;
-  const before = await getAccount(conn(), musdcAta(owner)).then((a) => a.amount).catch(() => 0n);
+  const mint = ticketMint(t);
+  const before = await getAccount(conn(), ataOf(mint, owner)).then((a) => a.amount).catch(() => 0n);
   const { kind, ix } = await payoutIx(t, owner);
-  const sig = await send([cu(200_000), ataIx(treasury().publicKey, owner), ix], [seat]);
-  const after = await getAccount(conn(), musdcAta(owner)).then((a) => a.amount).catch(() => before);
+  const sig = await send([cu(200_000), ataIx(treasury().publicKey, owner, mint), ix], [seat]);
+  const after = await getAccount(conn(), ataOf(mint, owner)).then((a) => a.amount).catch(() => before);
   await q(`insert into payouts (ticket_id, user_id, wallet, kind, amount, sig) values ($1,$2,$3,$4,$5,$6) on conflict do nothing`, [t.id, userId, owner.toBase58(), kind, (after - before).toString(), sig]);
   return { kind, sig, amount: after - before };
 }
@@ -206,7 +224,8 @@ export async function collectForSeat(userId: string | null, t: TicketRow, seat: 
 export async function payoutTxForWallet(t: TicketRow, wallet: PublicKey) {
   const { kind, ix } = await payoutIx(t, wallet);
   const { blockhash, lastValidBlockHeight } = await conn().getLatestBlockhash('confirmed');
-  const tx = new Transaction({ feePayer: wallet, blockhash, lastValidBlockHeight }).add(cu(200_000), ataIx(wallet, wallet), ix);
+  const mint = ticketMint(t);
+  const tx = new Transaction({ feePayer: wallet, blockhash, lastValidBlockHeight }).add(cu(200_000), ataIx(wallet, wallet, mint), ix);
   return { kind, tx: tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString('base64') };
 }
 
@@ -229,19 +248,21 @@ export type KeeperAction = { slug: string; step: string; ok: boolean; detail?: s
 export async function runKeeper(source: string): Promise<KeeperAction[]> {
   const actions: KeeperAction[] = [];
   const run = await one<{ id: string }>('insert into keeper_runs(source) values ($1) returning id', [source]);
-  const t = treasury(); const pm = pmFor(t);
+  const t = treasury();
   const rows = await q<TicketRow>(`select * from tickets where status in ('open','live','resolved','refunding') order by market_end asc limit 40`);
   const nowS = await chainNow();
   for (const r of rows) {
     const bv = new PublicKey(r.bet_vault!);
     const act = (step: string, ok: boolean, detail?: string) => actions.push({ slug: r.slug, step, ok, detail: detail && detail.length > 900 ? detail.slice(0, 200) + ' … ' + detail.slice(-700) : detail });
+    const mint = ticketMint(r);
+    const pm = pmFor(t, mint);
     try {
       const v = await readVault(bv); if (!v) { act('read', false, 'vault missing'); continue; }
       if (r.status === 'open' && nowS >= v.commitEndTs) {
         const launchable = v.yesTotal > 0n && v.noTotal > 0n && v.yesTotal + v.noTotal >= v.minTotal && (() => { const p = oddsBps(v.yesTotal, v.noTotal); return p >= 100 && p <= 9900; })() && v.marketEndTs > nowS + 300;
         if (!v.launched && launchable) {
           const marketId = newId();
-          const ix = await pm.ix.launchBetVault({ payer: t.publicKey, betVault: bv, marketId, collateralMint: MUSDC_MINT });
+          const ix = await pm.ix.launchBetVault({ payer: t.publicKey, betVault: bv, marketId, collateralMint: mint });
           const sig = await send([cu(1_400_000), ix], [t]); // pm-AMM SDK uses CU.HEAVY (1.4M) for launch; skewed odds need more than 400k
           await q(`update tickets set status = 'live', market_pda = $2, launch_sig = $3, updated_at = now() where id = $1`, [r.id, pm.marketPda(marketId).toBase58(), sig]);
           act('launch', true, sig);
@@ -282,7 +303,7 @@ export async function runKeeper(source: string): Promise<KeeperAction[]> {
         }
         // Nobody resolved in time: pm-AMM lets anyone void, then everyone is refunded.
         if (!rule?.resolved && nowS >= v.marketEndTs + r.void_grace_secs && !v.voided) {
-          const ix = await pm.ix.voidBetVault({ signer: t.publicKey, betVault: bv, market, collateralMint: MUSDC_MINT });
+          const ix = await pm.ix.voidBetVault({ signer: t.publicKey, betVault: bv, market, collateralMint: mint });
           const sig = await send([cu(400_000), ix], [t]); // pm-AMM SDK CU.DEFAULT
           await q(`update tickets set status = 'voided', void_sig = $2, updated_at = now() where id = $1`, [r.id, sig]); act('void', true, sig);
           await paySeats({ ...r, status: 'voided' }, actions);
@@ -291,7 +312,7 @@ export async function runKeeper(source: string): Promise<KeeperAction[]> {
       }
       if (r.status === 'resolved' && v.market) {
         if (!v.settled) {
-          const ix = await pm.ix.settleBetVault({ signer: t.publicKey, betVault: bv, market: new PublicKey(v.market), collateralMint: MUSDC_MINT });
+          const ix = await pm.ix.settleBetVault({ signer: t.publicKey, betVault: bv, market: new PublicKey(v.market), collateralMint: mint });
           const sig = await send([cu(400_000), ix], [t]); // pm-AMM SDK CU.DEFAULT
           await q(`update tickets set settle_sig = $2, updated_at = now() where id = $1`, [r.id, sig]); act('settle', true, sig);
         }
@@ -329,6 +350,7 @@ export function publicTicket(t: TicketRow, v: VaultView | null) {
     betVault: t.bet_vault, rulePda: t.rule_pda, market: v?.market ?? t.market_pda, priceBps: v?.priceBps ?? null,
     strike: t.strike_raw && t.expo !== null ? Number(t.strike_raw) * 10 ** t.expo : null, above: t.above,
     legs: t.leg_a ? { a: t.leg_a, b: t.leg_b, sideA: t.side_a, sideB: t.side_b } : null,
+    collateralMint: t.collateral_mint || MUSDC_MINT_STR,
     sigs: { create: t.create_sig, seed: t.seed_sig, launch: t.launch_sig, resolve: t.resolve_sig, settle: t.settle_sig, void: t.void_sig },
   };
 }

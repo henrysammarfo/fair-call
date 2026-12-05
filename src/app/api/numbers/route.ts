@@ -12,6 +12,6 @@ export async function GET() {
     const p = await one<{ n: string; amt: string }>(`select count(*)::text n, coalesce(sum(p.amount),0)::text amt from payouts p where exists (select 1 from stakes s where s.wallet = p.wallet and s.ticket_id = p.ticket_id and s.wallet_kind <> 'house' and s.user_id not in (select id from users where is_test))`);
     return ok({ accounts: Number(u!.accounts), walletAccounts: Number(u!.wallet_accounts), stakers: Number(s!.stakers), stakes: Number(s!.stakes), volumeMicro: s!.volume,
       houseSeeds: Number(h!.seeds), houseSeedMicro: h!.seed_volume, tickets: Object.fromEntries(t.map((r) => [r.status, Number(r.n)])), payouts: Number(p!.n), payoutMicro: p!.amt, at: new Date().toISOString(),
-      note: 'Devnet practice money. House seeds (1 on each side of every ticket) are shown separately and are not counted as users or volume.' });
+      note: 'Circle devnet USDC (4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU). House seeds (1 on each side of every ticket) are shown separately and are not counted as users or volume.' });
   });
 }

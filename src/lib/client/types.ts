@@ -7,6 +7,7 @@ export type Ticket = {
   yesBps: number; pot: string; yesTotal: string; noTotal: string; bettors: number; houseSeed: string | null;
   betVault: string | null; rulePda: string | null; market: string | null; priceBps: number | null; strike: number | null; above: boolean | null;
   legs: { a: string; b: string; sideA: number; sideB: number } | null;
+  collateralMint: string;
   sigs: { create: string | null; seed: string | null; launch: string | null; resolve: string | null; settle: string | null; void: string | null };
 };
 export type VaultState = { launched: boolean; settled: boolean; voided: boolean; refunding: boolean; winningSide: number; payoutPool: string; commitEndTs: number; marketEndTs: number };
@@ -29,7 +30,7 @@ export type Market = {
   status: 'open' | 'deciding' | 'settled' | 'review'; outcome: 'yes' | 'no' | null; price_yes_bps: number; pool_yes?: string | null; pool_no?: string | null;
   volume_micro: string; traders: number; is_example: boolean; created_at: string;
   faces?: { a: string; n: string }[];
-  token?: 'USDC' | 'FCALL';
+  token?: 'USDC';
   ticket: Ticket;
 };
 export type MarketList = { rows: Market[]; total: number; page: number; per: number };

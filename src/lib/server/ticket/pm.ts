@@ -6,25 +6,25 @@ import { AnchorProvider, Wallet } from '@anchor-lang/core';
 import { PmAmmClient, randomU48 } from '@pm-amm/sdk';
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token';
 import { conn } from '../chain';
-import { PM_AMM_ID, MUSDC_MINT } from './oracle';
+import { PM_AMM_ID, USDC_MINT } from './oracle';
 
 const clients = new Map<string, PmAmmClient>();
-export function pmFor(kp: Keypair | PublicKey): PmAmmClient {
+export function pmFor(kp: Keypair | PublicKey, mint: PublicKey = USDC_MINT): PmAmmClient {
   const pub = kp instanceof Keypair ? kp.publicKey : kp;
-  const key = pub.toBase58();
+  const key = `${pub.toBase58()}:${mint.toBase58()}`;
   let c = clients.get(key);
   if (!c) {
     const wallet = kp instanceof Keypair ? new Wallet(kp) : ({ publicKey: pub, signTransaction: async () => { throw new Error('read only'); }, signAllTransactions: async () => { throw new Error('read only'); } } as unknown as Wallet);
-    c = PmAmmClient.fromProvider(new AnchorProvider(conn(), wallet, { commitment: 'confirmed' }), PM_AMM_ID, MUSDC_MINT);
+    c = PmAmmClient.fromProvider(new AnchorProvider(conn(), wallet, { commitment: 'confirmed' }), PM_AMM_ID, mint);
     clients.set(key, c);
   }
   return c;
 }
 export const newId = () => randomU48();
 export const cu = (units: number) => ComputeBudgetProgram.setComputeUnitLimit({ units });
-export const ataIx = (payer: PublicKey, owner: PublicKey): TransactionInstruction =>
-  createAssociatedTokenAccountIdempotentInstruction(payer, getAssociatedTokenAddressSync(MUSDC_MINT, owner, true), owner, MUSDC_MINT);
-export const musdcAta = (owner: PublicKey) => getAssociatedTokenAddressSync(MUSDC_MINT, owner, true);
+export const ataOf = (mint: PublicKey, owner: PublicKey) => getAssociatedTokenAddressSync(mint, owner, true);
+export const ataIx = (payer: PublicKey, owner: PublicKey, mint: PublicKey): TransactionInstruction =>
+  createAssociatedTokenAccountIdempotentInstruction(payer, ataOf(mint, owner), owner, mint);
 
 export type VaultView = {
   yesTotal: bigint; noTotal: bigint; commitCount: number; minTotal: bigint; commitEndTs: number; marketEndTs: number;

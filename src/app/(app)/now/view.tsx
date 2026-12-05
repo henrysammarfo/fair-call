@@ -103,12 +103,11 @@ function JiroHero({ total }: { total?: number }) {
         <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-[#8a8a94]">{[[SolanaMark, 'Solana'], [PollarMark, 'Pollar'], [NeonMark, 'Neon'], [VercelMark, 'Vercel']].map(([M, n]) => { const C = M as typeof SolanaMark; return <span key={n as string} className="inline-flex items-center gap-1.5 text-[14px] font-semibold"><C className="size-4" />{n as string}</span>; })}</div>
       </div>
       <div className="rounded-[22px] bg-[#121216] p-5 ring-1 ring-white/10 shadow-[0_0_80px_-30px_#8b5cf6] sm:p-6">
-        <p className="inline-flex items-center gap-2 rounded-full bg-white/[.06] px-3 py-1 text-[12px] text-[#e4e4e7] ring-1 ring-white/10"><i className="size-1.5 rounded-full bg-[#ef4444]" />Test USDC · no real funds</p>
+        <p className="inline-flex items-center gap-2 rounded-full bg-white/[.06] px-3 py-1 text-[12px] text-[#e4e4e7] ring-1 ring-white/10"><i className="size-1.5 rounded-full bg-[#ef4444]" />Practice balance</p>
         <div className="mt-4 flex items-center gap-3"><p className="rotate-[-3deg] rounded-[10px] bg-[#ef4444] px-3 py-1 font-[family-name:var(--font-archivo)] text-[30px] font-extrabold italic text-white shadow-[0_0_30px_-6px_#ef4444]">0 FEES</p><Gift className="size-8 text-white" style={{ ['--icon-accent' as string]: '#ef4444' }} /></div>
         <p className="mt-4 text-[15px] text-[#d4d4d8]">{me ? 'Your balance' : 'Starting balance'}</p>
         <p className="num mt-1 text-[48px] font-semibold leading-none tracking-[-0.03em] text-white">${me ? money(me.balance) : '25'}</p>
-        <p className="mt-1 text-[13px] text-[#8a8a94]">Test USDC on Solana devnet</p>
-        <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[14px] text-[#d4d4d8]">{['Rules locked before any stake', 'One named source per ticket', 'No result means refund', 'Receipt on Solana'].map((t) => <li key={t} className="flex items-center gap-2.5"><Check className="size-4 text-[#a78bfa]" />{t}</li>)}</ul>
+                <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[14px] text-[#d4d4d8]">{['Rules locked before any stake', 'One named source per ticket', 'No result means refund', 'Receipt on Solana'].map((t) => <li key={t} className="flex items-center gap-2.5"><Check className="size-4 text-[#a78bfa]" />{t}</li>)}</ul>
         <Link href={me ? '/tickets' : '/login'} className="mt-6 flex h-12 items-center justify-between rounded-full bg-gradient-to-b from-white to-[#dcd8f0] pl-5 pr-1.5 text-[15px] font-semibold text-black">{me ? 'See my tickets' : 'Get $25 to start'}<span className="grid size-9 place-items-center rounded-full bg-black text-white"><ArrowRight className="size-4" glow={false} /></span></Link>
       </div>
     </section>

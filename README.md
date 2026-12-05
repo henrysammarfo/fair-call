@@ -2,13 +2,14 @@
 
 **Pick a side on what happens next. Every ticket names its source and locks its rule on Solana before the first stake, so the result is never up for debate.**
 
-Built for the Solana Perps & Prediction Markets hackathon (December 2026) by Henry Sam Marfo, a student in Accra, Ghana. **Everything runs on Solana devnet with test USDC that has no cash value. Not audited.**
+Built for the Solana Perps & Prediction Markets hackathon (December 2026) by Henry Sam Marfo, a student in Accra, Ghana. **Everything runs on Solana devnet with Circle devnet USDC that has no cash value. Not audited.**
 
 | | |
 |---|---|
-| **Live app** | not public yet (being reviewed before the public deploy) |
+| **Live app** | [ticket-fun.vercel.app](https://ticket-fun.vercel.app) |
 | **Our Solana program (devnet)** | `ticket_oracle` [`4hLmjUjqi3izKTsWrgh4zML5KdRcrWQRpnxNn8YXuBDS`](https://explorer.solana.com/address/4hLmjUjqi3izKTsWrgh4zML5KdRcrWQRpnxNn8YXuBDS?cluster=devnet) |
 | **Market program we build on** | pm-AMM Bet Vault v2 [`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet) |
+| **USDC mint (Circle, Solana devnet)** | [`4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`](https://explorer.solana.com/address/4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU?cluster=devnet) |
 | **Source** | this repo, branch `ticket` (MIT) |
 
 ## The problem and who has it
@@ -22,7 +23,7 @@ The people who feel this most are casual fans of real numbers: someone who follo
 * **Four taps or fewer.** Open a ticket, pick Yes or No, pick an amount, confirm.
 * **Odds come from the people in it.** Each ticket is a pm-AMM bet vault: stakes set the starting odds, the losing side's stakes pay the winners, and Ticket takes **no fee**. Outside traders on pm-AMM pay pm-AMM's 2% swap fee; half of it goes back into the pot.
 * **If nobody can settle it, everyone is refunded**, by pm-AMM's permissionless void.
-* **Sign in with email (no wallet needed) or Solflare.** Email accounts get a managed devnet wallet and $25 of test USDC; we pay the fees.
+* **Sign in with email (no wallet needed) or Solflare.** Email accounts get a managed devnet wallet and $25 of Circle devnet USDC from Ticket's treasury; we pay the fees. You can also get USDC from [Circle's faucet](https://faucet.circle.com).
 
 ## How a result is decided
 | Kind | Who can settle | How |

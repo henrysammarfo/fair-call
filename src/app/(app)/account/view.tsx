@@ -11,6 +11,7 @@ import { Button, Card, Roll } from '@/components/ui';
 import { useToast } from '@/components/Toast';
 import { api, dateTime, money, shortAddr } from '@/lib/client/api';
 import { explorer } from '@/lib/client/types';
+import { USDC_MINT, MUSDC_MINT, CIRCLE_FAUCET, mintExplorer, shortMint } from '@/lib/tokens';
 import { useSession } from '@/lib/client/session';
 
 const addrLink = (a: string) => explorer('address', a);
@@ -40,7 +41,7 @@ export function AccountView() {
     setBusy('practice'); setPNote('');
     try {
       const r = await api<{ sig: string | null; source: string }>('/api/practice', { method: 'POST', json: {} });
-      setPNote(r.source === 'ticket' ? 'Added $25 test USDC.' : 'The pm-AMM devnet faucet sent 1,000 test USDC.');
+      setPNote('Added $25 Circle devnet USDC.');
       toast('Practice money added', 'ok', r.sig ? { href: explorer('tx', r.sig), label: 'View receipt' } : undefined); await reload();
     } catch (e) { setPNote(e instanceof Error ? e.message : 'Could not send practice money. Try again.'); }
     finally { setBusy(''); }
@@ -77,9 +78,11 @@ export function AccountView() {
               <div className="an-tile p-6">
                 <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">BALANCES</p>
                 <div className="mt-5 space-y-3">
-                  <div className="flex items-center gap-3"><img src="/tokens/usdc.svg" alt="" className="size-9 shrink-0" /><div className="min-w-0 flex-1"><p className="num whitespace-nowrap text-[26px] font-medium leading-none tracking-[-0.03em] text-white"><Roll value={money(me.balance)} /> <span className="text-[15px] text-[#a1a1aa]">USDC</span></p><p className="mt-1 text-[12.5px] text-[#a1a1aa]">Test USDC on devnet</p></div><button onClick={() => setSheet('usdc')} className="h-8 shrink-0 rounded-full bg-white/10 px-3 text-[12.5px] font-semibold text-white">Add</button></div>
+                  <div className="flex items-center gap-3"><img src="/tokens/usdc.svg" alt="" className="size-9 shrink-0" /><div className="min-w-0 flex-1"><p className="num whitespace-nowrap text-[26px] font-medium leading-none tracking-[-0.03em] text-white"><Roll value={money(me.balance)} /> <span className="text-[15px] text-[#a1a1aa]">USDC</span></p>
+                    <p className="mt-1.5 font-mono text-[11.5px] text-[#a1a1aa]"><a href={mintExplorer(USDC_MINT)} target="_blank" rel="noreferrer" className="hover:text-white">{shortMint(USDC_MINT)}</a> · Circle devnet</p>
+                  </div><button onClick={() => setSheet('usdc')} className="h-8 shrink-0 rounded-full bg-white/10 px-3 text-[12.5px] font-semibold text-white">Add</button></div>
                 </div>
-                <p className="mt-4 text-[12.5px] text-[#a1a1aa]">Devnet test token with no cash value.</p>
+                {me.musdcBalance && me.musdcBalance !== '0' ? <p className="mt-3 text-[12.5px] text-[#a1a1aa]">Older tickets still pay out in pm-AMM mUSDC ({shortMint(MUSDC_MINT)}): ${money(me.musdcBalance)}</p> : null}
               </div>
               <div className="an-tile relative min-h-[190px] overflow-hidden p-6">
                 <div className="me-map absolute inset-0 opacity-50 [background-image:linear-gradient(115deg,transparent_48%,#2a2a30_49%,#2a2a30_51%,transparent_52%),linear-gradient(25deg,transparent_48%,#232328_49%,#232328_51%,transparent_52%)] [background-size:90px_70px,60px_80px]" aria-hidden />
@@ -93,7 +96,7 @@ export function AccountView() {
               </div>
               <div id="add" className="an-tile p-6">
                 <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">TEST MONEY</p>
-                <p className="mt-6 text-[14.5px] leading-relaxed text-[#c4c4cc]">Stakes use test USDC on Solana devnet. Every account can get $25 of practice money once.</p>
+                <p className="mt-6 text-[14.5px] leading-relaxed text-[#c4c4cc]">Stakes use Circle devnet USDC. Every account can get $25 of practice money once from Ticket&apos;s treasury.</p>
                 <div className="mt-4 grid grid-cols-5 gap-2">
                   {[[ArrowDownLeft, 'Get practice money', () => setSheet('usdc'), false], [Ticket, 'My tickets', () => { window.location.href = '/tickets'; }, false], [Receipt, 'Activity', () => document.getElementById('act')?.scrollIntoView({ behavior: 'smooth' }), false], [Wallet, 'Wallet on Solana', () => window.open(addrLink(me.user.wallet ?? me.user.seat), '_blank', 'noopener'), false], [ExternalLink, 'Open Now', () => { window.location.href = '/now'; }, false]].map(([Ic, l, fn, dis], i) => { const C = Ic as typeof Gift; return <button key={i} title={l as string} aria-label={l as string} disabled={dis as boolean} onClick={fn as () => void} className="fci-tile !size-auto aspect-square !rounded-[12px] disabled:opacity-40"><C className="size-5" /></button>; })}
                 </div>
@@ -149,9 +152,9 @@ export function AccountView() {
           <Sheet open={!!sheet} onClose={() => setSheet('')} title={sheet === 'face' ? 'Your picture' : 'Practice money'}>
             {sheet === 'face' ? <AvatarPicker current={me.user.avatar} hasPhoto={me.user.hasPhoto} onSaved={reload} /> : (
               <div>
-                <div className="flex items-center gap-3"><img src="/tokens/usdc.svg" alt="" className="size-12" /><p className="text-[14px] leading-relaxed text-muted">{me.signsWith === 'solflare' ? 'The pm-AMM devnet faucet sends 1,000 test USDC to your Solflare wallet.' : 'Get $25 of test USDC in your Ticket wallet, once per account.'} No cash value.</p></div>
-                {me.signsWith !== 'solflare' && me.practiceFunded ? <p className="mt-5 text-[14px] text-muted">You already got your $25 of practice money.</p> : (
-                  <button disabled={busy === 'practice'} onClick={practice} className="press mt-5 flex h-12 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-page disabled:opacity-50">{busy === 'practice' ? 'Sending…' : me.signsWith === 'solflare' ? 'Get 1,000 test USDC' : 'Get $25 practice money'}</button>
+                <div className="flex items-center gap-3"><img src="/tokens/usdc.svg" alt="" className="size-12" /><p className="text-[14px] leading-relaxed text-muted">Get $25 of Circle devnet USDC in your wallet, once per account, from Ticket&apos;s treasury. No cash value. If the treasury is low, use the official faucet at <a href={CIRCLE_FAUCET} target="_blank" rel="noreferrer" className="underline hover:text-ink">faucet.circle.com</a>.</p></div>
+                {me.practiceFunded ? <p className="mt-5 text-[14px] text-muted">You already got your $25 of practice money.</p> : (
+                  <button disabled={busy === 'practice'} onClick={practice} className="press mt-5 flex h-12 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-page disabled:opacity-50">{busy === 'practice' ? 'Sending…' : 'Get $25 practice money'}</button>
                 )}
                 {pNote ? <p className="mt-3 text-[13px] leading-relaxed text-muted" role="status">{pNote}</p> : null}
               </div>

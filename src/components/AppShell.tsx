@@ -28,7 +28,7 @@ function Account() {
   if (!me) return <Link href="/login" className="press inline-flex h-10 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-page">Sign in</Link>;
   return (
     <Link href="/account" className="press inline-flex h-10 items-center gap-2.5 rounded-full bg-raised pl-3.5 pr-1.5 text-[14px] font-semibold hairline hover:bg-well">
-      <span className="flex flex-col items-end leading-none"><span className="num">${money(me.balance)}</span><span className="mt-0.5 text-[10.5px] font-medium text-muted">test USDC</span></span>
+      <span className="num">${money(me.balance)}</span>
       <Face value={me.user.avatar} seed={me.user.id} size={28} />
     </Link>
   );
@@ -66,7 +66,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-2"><ThemeToggle className="hidden sm:grid" /><Account /><MenuButton onClick={() => setMenu(true)} open={menu} className="app-menu" /></div>
         </div>
       </header>
-            <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">{children}</main>
+            <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">
+        {children}
+        <p className="mt-10 text-center text-[12.5px] text-muted"><Link href="/disclaimer" className="hover:text-ink">Runs on Solana devnet, no real money</Link></p>
+      </main>
 
       <nav aria-label="Main" className="glass-solid safe-bottom fixed inset-x-0 bottom-0 z-50 h-[calc(max(env(safe-area-inset-bottom),10px)+59px)] border-t border-line lg:hidden">
         <ul className="mx-auto grid max-w-lg grid-cols-4 px-2 pt-1.5">

@@ -67,7 +67,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; onDo
     <div>
       <div className="squircle mb-4 grid size-12 place-items-center bg-accent-soft text-accent [--r-lg:14px]"><Wallet className="size-6" aria-hidden /></div>
       <h2 className="text-[18px] font-semibold">Sign in to stake</h2>
-      <p className="mb-5 mt-1 text-[14.5px] text-muted">You get $25 of test USDC to start. No wallet needed, or sign in with Solflare.</p>
+      <p className="mb-5 mt-1 text-[14.5px] text-muted">You get $25 of practice money to start. No wallet needed, or sign in with Solflare.</p>
       <Link href={`/login?next=/now/${m.slug}`} className="press inline-flex h-12 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-page">Sign in to stake</Link>
     </div>
   );
@@ -117,7 +117,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; onDo
       ) : <MorphButton state={state} tone={side} disabled={!!reason} onClick={run} className="mt-4 h-14 w-full rounded-full text-[16px]"
         labels={{ idle: reason || `Stake ${sideWord} · ${n} ${T}`, loading: me.signsWith === 'solflare' ? 'Waiting for Solflare…' : 'Placing…', done: '✓ You are in', error: 'Not placed' }} />}
       {err ? <p role="alert" className="mt-2 text-center text-[13.5px] font-medium text-no">{err}</p> : null}
-      <p className="mt-3 text-center font-mono text-[11px] text-muted">Test USDC on Solana devnet · no Ticket fees · stakes stay in until the result</p>
+      <p className="mt-3 text-center font-mono text-[11px] text-muted">No Ticket fees · stakes stay in until the result</p>
       <p className="mt-1 text-center font-mono text-[11px] text-muted">{closed ? 'Staking has closed. The rule decides after the end time.' : `Staking closes ${closeTxt}, before the result, so nobody can stake on a known answer.`}</p>
       <p className="mt-1 text-center font-mono text-[11px] text-muted">Not audited. Check the rule and source before you stake. <Link href="/disclaimer" className="underline">Risks</Link></p>
     </div>

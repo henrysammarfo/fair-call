@@ -147,8 +147,7 @@ export function TicketsView() {
       <div className="-mx-4 overflow-hidden px-4 sm:mx-0 sm:px-0">
         <p className="fps-giant select-none text-center text-[clamp(84px,21vw,300px)]" aria-hidden>TICKETS</p>
         <h1 className="sr-only">My tickets</h1>
-        <div className="flex items-center justify-between border-b border-black/[.08] pb-3 pt-1">
-          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[.12em] text-[#5c5c64]"><span className="grid size-6 place-items-center rounded-[7px] bg-black font-[family-name:var(--font-archivo)] text-[10px] font-extrabold text-white">TK</span>test USDC · devnet</span>
+        <div className="flex items-center justify-end border-b border-black/[.08] pb-3 pt-1">
           <span className="flex items-center gap-1.5">{[['/now', 'Now'], ['/numbers', 'Numbers']].map(([h, l]) => <Link key={h} href={h} className="inline-flex h-8 items-center gap-1 rounded-full bg-white px-3 text-[13px] font-medium text-[#18181b] ring-1 ring-black/[.08] hover:ring-black/25">{l}<ArrowUpRight className="size-3.5" glow={false} /></Link>)}</span>
         </div>
         <dl className="mt-3 grid grid-cols-3 gap-2">
@@ -159,24 +158,24 @@ export function TicketsView() {
             </div>
           ))}
         </dl>
-        <p className="relative mx-auto mt-8 max-w-[300px] text-center text-[17px] font-medium leading-[1.35] text-[#3f3f46]">Every side you picked,<br />and what it pays back<Sparkles className="absolute -right-4 -top-5 size-6 text-[#f5b301]" style={{ ['--icon-accent' as string]: '#f5b301' }} /></p>
-        <div className="mt-7 grid grid-cols-3 gap-2 pb-1 sm:flex">
+        <p className="relative mx-auto mt-8 max-w-[300px] text-center text-[17px] font-medium leading-[1.35] text-[#3f3f46] lg:mx-0 lg:max-w-[340px] lg:text-left">Every side you picked,<br />and what it pays back<Sparkles className="absolute -right-4 -top-5 size-6 text-[#f5b301]" style={{ ['--icon-accent' as string]: '#f5b301' }} /></p>
+        <div className="mt-7 grid grid-cols-3 gap-2 pb-1 sm:flex lg:grid lg:grid-cols-3 lg:gap-3">
           {([['active', 'Active', all.filter((p) => !done(p)).length, Ticket, 'linear-gradient(160deg,#111,#2b2b33)'], ['done', 'Settled', all.filter(done).length, Trophy, 'linear-gradient(160deg,#0b3d2a,#14532d)']] as const).map(([v, l, n, Ic, bg]) => (
-            <button key={v} onClick={() => setTab(v)} aria-pressed={tab === v} className={clsx('min-w-0 rounded-[14px] bg-white sm:w-[120px] sm:shrink-0 p-1 text-center ring-1 transition-shadow', tab === v ? 'ring-black/60 shadow-[0_8px_20px_-10px_rgb(0_0_0/.4)]' : 'ring-black/[.07]')}>
+            <button key={v} onClick={() => setTab(v)} aria-pressed={tab === v} className={clsx('min-w-0 rounded-[14px] bg-white sm:w-[120px] sm:shrink-0 p-1 text-center ring-1 transition-shadow lg:w-auto', tab === v ? 'ring-black/60 shadow-[0_8px_20px_-10px_rgb(0_0_0/.4)]' : 'ring-black/[.07]')}>
               <span className="relative grid h-[64px] place-items-center rounded-[10px] text-white" style={{ background: bg }}><Ic className="size-7" /><sup className="absolute right-1.5 top-2 font-mono text-[10px] text-white/70">{n}</sup></span>
               <span className="mt-1.5 block pb-1 text-[13px] font-medium">{l}{v === 'done' && toCollect ? <span className="num ml-1 rounded-full bg-[#15803d] px-1.5 text-[10.5px] text-white">{toCollect}</span> : null}</span>
             </button>
           ))}
-          <Link href="/now" className="min-w-0 rounded-[14px] bg-[#f4f4f5] sm:w-[120px] sm:shrink-0 p-1 text-center ring-1 ring-black/[.05]"><span className="grid h-[64px] place-items-center text-[12.5px] text-[#52525b]">Find a<br />ticket →</span><span className="mt-1.5 block pb-1 text-[13px] font-medium">New ticket</span></Link>
+          <Link href="/now" className="min-w-0 rounded-[14px] bg-[#f4f4f5] sm:w-[120px] sm:shrink-0 p-1 text-center ring-1 ring-black/[.05] lg:w-auto"><span className="grid h-[64px] place-items-center text-[12.5px] text-[#52525b]">Find a<br />ticket →</span><span className="mt-1.5 block pb-1 text-[13px] font-medium">New ticket</span></Link>
         </div>
       </div>
       <div className="h-5" />
       {error && !data ? <ErrorBox message={error.message} onRetry={reload} /> : loading && !data ? (
         <div className="grid gap-3 lg:grid-cols-2">{[0, 1, 2, 3].map((i) => <RowSkeleton key={i} />)}</div>
       ) : list.length === 0 ? (
-        <Empty icon={<Ticket className="size-7" />} title={tab === 'active' ? 'No tickets yet' : 'Nothing settled yet'} text={tab === 'active' ? 'Pick a ticket that ends today. Your test USDC is ready.' : 'When a ticket you picked is settled, it shows up here.'} action={<LinkButton href="/now">Find a ticket</LinkButton>} />
+        <Empty icon={<Ticket className="size-7" />} title={tab === 'active' ? 'No tickets yet' : 'Nothing settled yet'} text={tab === 'active' ? 'Pick a ticket that ends today. Your USDC is ready.' : 'When a ticket you picked is settled, it shows up here.'} action={<LinkButton href="/now">Find a ticket</LinkButton>} />
       ) : (
-        <Stack className="lg:grid-cols-2 gap-3" items={list.map((p) => ({ id: p.market.id, p }))} render={({ p }) => <Row p={p} now={now} busy={busy === p.market.slug} onCollect={() => collect(p.market.slug)} />} />
+        <Stack className={clsx("gap-3", list.length > 1 && "lg:grid-cols-2")} items={list.map((p) => ({ id: p.market.id, p }))} render={({ p }) => <Row p={p} now={now} busy={busy === p.market.slug} onCollect={() => collect(p.market.slug)} />} />
       )}
     </NeedSignIn>
   );

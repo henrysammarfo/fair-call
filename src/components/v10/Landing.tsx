@@ -326,7 +326,7 @@ export function BuiltLibraries({ start }: { start: string }) {
 
 /* ================= 7. FAQ — Dionis Selami "ThinkUI" ================= */
 const FAQ = [
-  { q: 'Is this real money?', a: 'No. You stake test USDC on Solana devnet, a test network. Nothing here can cost you real money. The code is not audited.', k: 'TEST_USDC_ONLY', I: I.Wallet },
+  { q: 'Is this real money?', a: 'No. You stake Circle devnet USDC (mint 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU) on a test network. Nothing here can cost you real money. The code is not audited.', k: 'TEST_USDC_ONLY', I: I.Wallet },
   { q: 'Who decides the result?', a: 'The rule does. SOL tickets are settled by our program reading Pyth on chain. Fed, CPI, FX and CS2 tickets are settled from the official page the rule names, with a fingerprint of that page on chain.', k: 'NAMED_SOURCE', I: I.Gavel },
   { q: 'What if there is no result?', a: 'Nobody wins on a guess. If no result lands in time, the ticket is voided and everyone gets back what they staked.', k: 'REFUND_RULE', I: I.Undo2 },
   { q: 'Can the rules change?', a: 'No. The rule and a fingerprint of its text go on Solana before the first stake, and our program refuses to change them after.', k: 'RULE_LOCK', I: I.Lock },
@@ -440,7 +440,7 @@ export function FooterGrainient() {
           <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="min-w-0 truncate font-mono text-[12px] text-[#a1a1aa] hover:text-white sm:ml-auto">{SITE.program}</a>
           <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="inline-flex h-9 shrink-0 items-center gap-1 self-start rounded-full bg-[#1c1c1c] px-3 text-[13px]">Explorer<I.ArrowUpRight className="size-3.5" /></a>
         </div>
-        <div className="mt-6 flex flex-col gap-3 px-2 font-mono text-[11.5px] text-[#a1a1aa] sm:flex-row sm:items-center sm:justify-between"><p>Test USDC on Solana devnet only, not real funds. Not audited.</p><nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1"><Link href="/terms" className="hover:text-white">Terms</Link><Link href="/privacy" className="hover:text-white">Privacy</Link><Link href="/disclaimer" className="hover:text-white">Risk notice</Link><a href={`${SITE.github}/blob/main/LICENSE`} target="_blank" rel="noreferrer" className="hover:text-white">MIT License</a></nav><p>© 2026 Ticket · Built in Accra</p></div>
+        <div className="mt-6 flex flex-col gap-3 px-2 font-mono text-[11.5px] text-[#a1a1aa] sm:flex-row sm:items-center sm:justify-between"><p>Runs on Solana devnet, no real money. Not audited.</p><nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1"><Link href="/terms" className="hover:text-white">Terms</Link><Link href="/privacy" className="hover:text-white">Privacy</Link><Link href="/disclaimer" className="hover:text-white">Risk notice</Link><a href={`${SITE.github}/blob/main/LICENSE`} target="_blank" rel="noreferrer" className="hover:text-white">MIT License</a></nav><p>© 2026 Ticket · Built in Accra</p></div>
       </div>
     </footer>
   );

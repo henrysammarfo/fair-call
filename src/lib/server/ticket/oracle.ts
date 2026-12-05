@@ -3,10 +3,14 @@ import 'server-only';
 // Mirrors programs/ticket_oracle/tests/lib.cjs, which the on-chain test suite exercises against the real pm-AMM binary.
 import { createHash } from 'node:crypto';
 import { PublicKey, SystemProgram, TransactionInstruction, type AccountMeta } from '@solana/web3.js';
+import { USDC_MINT as USDC_MINT_STR, MUSDC_MINT as MUSDC_MINT_STR } from '@/lib/tokens';
 
 export const TICKET_PROGRAM_ID = new PublicKey(process.env.TICKET_PROGRAM_ID || '4hLmjUjqi3izKTsWrgh4zML5KdRcrWQRpnxNn8YXuBDS');
 export const PM_AMM_ID = new PublicKey('GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y');
-export const MUSDC_MINT = new PublicKey('3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ');
+/** Circle's official Solana-devnet USDC. Default collateral for new tickets. */
+export const USDC_MINT = new PublicKey(USDC_MINT_STR);
+/** pm-AMM mock USDC. Only for tickets already opened with this mint. */
+export const MUSDC_MINT = new PublicKey(MUSDC_MINT_STR);
 export const PYTH_PUSH_ORACLE = new PublicKey('pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT');
 export const FEEDS = { SOL: 'ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d' } as const;
 

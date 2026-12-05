@@ -1,4 +1,5 @@
 'use client';
+import { USDC_MINT, mintExplorer, shortMint } from '@/lib/tokens';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
@@ -104,7 +105,7 @@ export function NewView() {
           <Cell k="If unclear">If either leg has no result by its refund time, everyone gets their stake back.</Cell>
           <Cell k="Staking closes">{closes ? clock(closes) : '—'}</Cell>
           <Cell k="Result after">{result ? clock(result) : '—'}</Cell>
-          <Cell k="Stake with"><span className="inline-flex items-center gap-2"><img src="/tokens/usdc.svg" alt="" className="size-5" />Test USDC on Solana devnet</span></Cell>
+          <Cell k="Stake with"><span className="inline-flex items-center gap-2"><img src="/tokens/usdc.svg" alt="" className="size-5" />USDC <a href={mintExplorer(USDC_MINT)} target="_blank" rel="noreferrer" className="font-mono text-[11.5px] text-muted hover:text-ink">{shortMint(USDC_MINT)}</a></span></Cell>
           <div className="mk-cell p-3">
             {state === 'locked' ? (
               <div className="flex flex-wrap items-center gap-3 px-1">
@@ -125,7 +126,7 @@ export function NewView() {
             )}
           </div>
         </motion.section>
-        <p className="mt-3 px-1 text-[12.5px] leading-relaxed text-muted">Up to 3 combos a day. Ticket adds a $1 house seed to each side so the pool can open. Test USDC on Solana devnet only, no cash value. Not audited.</p>
+        <p className="mt-3 px-1 text-[12.5px] leading-relaxed text-muted">Up to 3 combos a day. Ticket adds a $1 house seed to each side so the pool can open.</p>
       </div>
     </NeedSignIn>
   );

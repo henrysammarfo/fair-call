@@ -2,10 +2,15 @@
 
 Everything here is checked against the pm-AMM source (rev d5b407b, `anchor/programs/pm_amm/src`) and the ticket_oracle program in `programs/ticket_oracle/src/lib.rs`. Unit tests live in `tests/unit/math.test.mjs` and the program's Rust tests. The localnet suite runs the real pm-AMM binary dumped from devnet.
 
+## Collateral
+
+New tickets are pm-AMM bet vaults collateralised with Circle's official Solana-devnet USDC (`4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`, 6 decimals). The program is collateral-agnostic: `initialize_bet_vault` takes any SPL mint and stores it on the vault (`collateral_mint`), and later commits must use that same mint. Tickets already opened with pm-AMM's mock USDC (`3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`) keep that mint through launch, settlement and payout. Ticket never mixes the two on one vault.
+
+
 ## 1. Stakes and odds
 A ticket is a pm-AMM **bet vault**. Before launch, people call `bet_commit` on Yes or No (minimum 1 USDC in our app, at most 250 per stake). Staking itself has **no fee**.
 
-Launch odds are the stake ratio: `p_yes = yes_total / (yes_total + no_total)` (pm-AMM `state.rs`, BetVault notes). The app shows this in basis points: `floor(yes × 10000 / total)`. pm-AMM only launches a vault when both sides have stakes and `p_yes` is between 1% and 99%. That is why Ticket adds a **house seed of 1 mUSDC on each side** when it lists a ticket. The seed is disclosed on every ticket and left out of /numbers.
+Launch odds are the stake ratio: `p_yes = yes_total / (yes_total + no_total)` (pm-AMM `state.rs`, BetVault notes). The app shows this in basis points: `floor(yes × 10000 / total)`. pm-AMM only launches a vault when both sides have stakes and `p_yes` is between 1% and 99%. That is why Ticket adds a **house seed of 1 USDC on each side** when it lists a ticket. The seed is disclosed on every ticket and left out of /numbers.
 
 ## 2. What a winner gets
 At settlement pm-AMM freezes `payout_pool` = everything the vault holds (kept USDC + the vault's LP position redeemed on the winning side + the creator half of swap fees). `claim_bet` pays:
