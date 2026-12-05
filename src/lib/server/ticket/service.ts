@@ -234,7 +234,7 @@ export async function runKeeper(source: string): Promise<KeeperAction[]> {
   const nowS = await chainNow();
   for (const r of rows) {
     const bv = new PublicKey(r.bet_vault!);
-    const act = (step: string, ok: boolean, detail?: string) => actions.push({ slug: r.slug, step, ok, detail: detail?.slice(0, 300) });
+    const act = (step: string, ok: boolean, detail?: string) => actions.push({ slug: r.slug, step, ok, detail: detail && detail.length > 900 ? detail.slice(0, 200) + ' … ' + detail.slice(-700) : detail });
     try {
       const v = await readVault(bv); if (!v) { act('read', false, 'vault missing'); continue; }
       if (r.status === 'open' && nowS >= v.commitEndTs) {
@@ -242,7 +242,7 @@ export async function runKeeper(source: string): Promise<KeeperAction[]> {
         if (!v.launched && launchable) {
           const marketId = newId();
           const ix = await pm.ix.launchBetVault({ payer: t.publicKey, betVault: bv, marketId, collateralMint: MUSDC_MINT });
-          const sig = await send([cu(400_000), ix], [t]);
+          const sig = await send([cu(1_400_000), ix], [t]); // pm-AMM SDK uses CU.HEAVY (1.4M) for launch; skewed odds need more than 400k
           await q(`update tickets set status = 'live', market_pda = $2, launch_sig = $3, updated_at = now() where id = $1`, [r.id, pm.marketPda(marketId).toBase58(), sig]);
           act('launch', true, sig);
         } else if (!v.launched) {
@@ -283,7 +283,7 @@ export async function runKeeper(source: string): Promise<KeeperAction[]> {
         // Nobody resolved in time: pm-AMM lets anyone void, then everyone is refunded.
         if (!rule?.resolved && nowS >= v.marketEndTs + r.void_grace_secs && !v.voided) {
           const ix = await pm.ix.voidBetVault({ signer: t.publicKey, betVault: bv, market, collateralMint: MUSDC_MINT });
-          const sig = await send([cu(300_000), ix], [t]);
+          const sig = await send([cu(400_000), ix], [t]); // pm-AMM SDK CU.DEFAULT
           await q(`update tickets set status = 'voided', void_sig = $2, updated_at = now() where id = $1`, [r.id, sig]); act('void', true, sig);
           await paySeats({ ...r, status: 'voided' }, actions);
         }
@@ -292,7 +292,7 @@ export async function runKeeper(source: string): Promise<KeeperAction[]> {
       if (r.status === 'resolved' && v.market) {
         if (!v.settled) {
           const ix = await pm.ix.settleBetVault({ signer: t.publicKey, betVault: bv, market: new PublicKey(v.market), collateralMint: MUSDC_MINT });
-          const sig = await send([cu(300_000), ix], [t]);
+          const sig = await send([cu(400_000), ix], [t]); // pm-AMM SDK CU.DEFAULT
           await q(`update tickets set settle_sig = $2, updated_at = now() where id = $1`, [r.id, sig]); act('settle', true, sig);
         }
         await q(`update tickets set status = 'settled', updated_at = now() where id = $1`, [r.id]);
