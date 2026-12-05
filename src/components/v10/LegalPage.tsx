@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { TideNav } from './TideNav';
-import { SiteFooter } from '@/components/home/Footer';
+import { FooterGrainient, useLenis } from './Landing';
 
 /* Terms, Privacy and the USDC (Circle devnet) notice share one plain reading page: dark ref palette,
    one column, short numbered sections. Plain words on purpose: this is a hackathon build on devnet. */
@@ -10,8 +10,9 @@ export type LegalDoc = { slug: 'terms' | 'privacy' | 'disclaimer'; title: string
 const TABS: [LegalDoc['slug'], string][] = [['terms', 'Terms'], ['privacy', 'Privacy'], ['disclaimer', 'Test money']];
 
 export function LegalPage({ doc }: { doc: LegalDoc }) {
+  useLenis();
   return (
-    <div className="min-h-dvh bg-[#050507] text-white" data-theme="dark">
+    <div className="ref ref-dark min-h-dvh bg-[#050507] text-white">
       <TideNav />
       <main className="mx-auto max-w-[760px] px-5 pb-24 pt-28 [overflow-wrap:anywhere] sm:pt-36">
         <p className="font-mono text-[11.5px] uppercase tracking-[.14em] text-[#a1a1aa]">Legal · updated {doc.updated}</p>
@@ -32,7 +33,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         </ol>
         <p className="mt-14 rounded-[16px] bg-[#111113] p-5 text-[14.5px] leading-[1.65] text-[#d4d4d8] ring-1 ring-white/10">Questions about any of this? Open an issue on <a className="font-medium text-white underline underline-offset-4" href="https://github.com/henrysammarfo/fair-call/issues" target="_blank" rel="noreferrer">GitHub</a> or message <a className="font-medium text-white underline underline-offset-4" href="https://x.com/henrysammarfo" target="_blank" rel="noreferrer">@henrysammarfo on X</a>.</p>
       </main>
-      <SiteFooter />
+      <FooterGrainient />
     </div>
   );
 }

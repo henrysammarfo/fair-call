@@ -1,2 +1,2 @@
-import { Home } from '@/components/home/Home';
-export default function Page() { return <Home />; }
+import { LandingV10 } from '@/components/v10/Landing';
+export default function Page() { return <LandingV10 />; }

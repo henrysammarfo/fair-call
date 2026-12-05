@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 import { motion } from 'motion/react';
-import { Bolt, PlusCircle, Ticket, UserRound } from '@/components/icons';
+import { LayoutGrid, PlusCircle, Ticket, UserRound } from '@/components/icons';
 import type { ReactNode } from 'react';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
@@ -14,7 +14,7 @@ import { SideDrawer, MenuButton } from './v10/SideDrawer';
 import { Face } from '@/components/Face';
 
 export const TABS = [
-  { href: '/now', label: 'Now', icon: Bolt },
+  { href: '/now', label: 'Now', icon: LayoutGrid },
   { href: '/tickets', label: 'Tickets', icon: Ticket },
   { href: '/new', label: 'New', icon: PlusCircle },
   { href: '/account', label: 'Account', icon: UserRound },
@@ -34,10 +34,20 @@ function Account() {
   );
 }
 
+/* Each app page copies one reference (docs/design/LANDING-MAP.md); the shell takes that page's palette. */
+export function refFor(path: string) {
+  if (path.startsWith('/now/')) return 'ref ref-dark r-beui';
+  if (path.startsWith('/now')) return 'ref ref-dark r-jiro';
+  if (path.startsWith('/tickets')) return 'ref ref-light r-60';
+  if (path.startsWith('/numbers')) return 'ref ref-light r-gh';
+  if (path.startsWith('/new')) return 'ref ref-dark r-film';
+  if (path.startsWith('/account')) return 'ref ref-dark r-anuar';
+  return '';
+}
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname(); const [menu, setMenu] = useState(false);
   return (
-    <div className="min-h-dvh bg-page">
+    <div className={clsx('min-h-dvh bg-page', refFor(path))}>
       <SideDrawer open={menu} onClose={() => setMenu(false)} />
       <header className="glass sticky top-0 z-40 border-b border-line">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-6 px-4 sm:px-6 lg:px-8">
@@ -56,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-2"><ThemeToggle className="hidden sm:grid" /><Account /><MenuButton onClick={() => setMenu(true)} open={menu} className="app-menu" /></div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">{children}</main>
+            <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">{children}</main>
 
       <nav aria-label="Main" className="glass-solid safe-bottom fixed inset-x-0 bottom-0 z-50 h-[calc(max(env(safe-area-inset-bottom),10px)+59px)] border-t border-line lg:hidden">
         <ul className="mx-auto grid max-w-lg grid-cols-4 px-2 pt-1.5">

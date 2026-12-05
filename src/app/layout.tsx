@@ -16,7 +16,7 @@ const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', displa
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap', axes: ['opsz', 'wdth'] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://ticket.fun'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3410')),
   title: { default: 'Ticket: pick a side on what happens next', template: '%s · Ticket' },
   description: 'Yes or no tickets on real numbers: SOL price, Fed and CPI prints, central bank exchange rates, combos. Every rule is locked on Solana before anyone stakes. Devnet test money, not audited.',
   openGraph: { title: 'Ticket', description: 'Pick a side on what happens next. Rules locked on Solana first.', type: 'website' },

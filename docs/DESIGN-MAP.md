@@ -1,18 +1,24 @@
 # Ticket design map
 
-Ticket keeps the Fair Call shell (same type, spacing, motion, glass bars and dark default) and adds a ticket-stub language. Every page below names the reference it follows. Reference captures live in `design/refs/` (Kalshi, Polymarket, Myriad, Limitless, Arc, Mercury, Phantom, Family). Henry's X designer references (Anuar, csaba_kissi, beUI and the rest) are listed in the team design standard.
+**Rule (Henry, 5 Dec 2026): Ticket uses Fair Call's UI and UX exactly.** Only the name, the logo (Punch T), the copy, the data and the page mapping change. Fair Call's look comes from commit `25b6ddb` of `henrysammarfo/fair-call`, and its own sections name the designer reference each one follows. Ticket keeps all of it:
 
-| Page | Reference | What we took | What we left out |
-|---|---|---|---|
-| Brand mark | Henry's pick, **Option B "Punch T"** (5 Dec 2026) | A T whose bar is an admit-one ticket with notches and whose stem drops a lit stub; glass tile, custom drawn | Stock icons, check-mark AI logos |
-| Home (`/`) | Arc and csaba_kissi hero layouts; Anuar "ticket issued" cards | One sentence hero, two pills, real live tickets fanned as solid stubs under the hero | Fake numbers: the stubs are read from the database |
-| Now (`/now`) | Polymarket and Kalshi card grids; Fair Call "Jiro" cards | Question first, big "% on Yes", a split bar, two soft Yes/No buttons, a perforation with side notches | Order books, tickers, red/green noise |
-| Ticket detail (`/now/[slug]`) | beUI detail layouts; Kalshi rules section | Two columns on desktop, the locked rule as a card with the source link, the vault and rule on Solana explorer | Jargon (shares, liquidity) in the main view |
-| Stake sheet | iOS sheets; Anuar "ticket issued" | Pick side, amount chips, one confirm; a solid printed stub as the success state | More than four taps |
-| Tickets (`/tickets`) | Anuar wallet passes | Each stake as a stub with its status (open, won, lost, refunded) and the payout or refund receipt link; collecting happens on the ticket page | Lists of transaction hashes |
-| New (`/new`) | Filmagic step builder | Two legs picked from open tickets, each with a side, then one button makes the combo | Free-text questions (cut on purpose) |
-| Account (`/account`) | Anuar bento grids; Phantom wallet home | Profile, one big balance, theme, sign out and sign out everywhere | Seed phrases, token lists |
-| Sign in (`/login`) | Arc / csaba_kissi sign-in cards | Two choices: email (no wallet needed) or Solflare | Wallet-picker walls |
-| Tab bar | Kalshi mobile and iOS | Four tabs: Now, Tickets, New, Account; glass bar, active pill | More than five tabs |
+- the same fonts, colours, per-page palettes (`refFor`), components, motion (Lenis, motion/react) and the TideShader hero;
+- the same custom icon set (`src/components/icons`, which is identical to Fair Call's file);
+- the same cards, sheets, toasts, loaders, empty states, footer and legal pages.
 
-Checked at 390×844 (iPhone 14), 375, 768, 1440 and 200% zoom, dark and light. Screenshots: `/workspace/shots/ticket-v2/` on the build machine.
+Nothing on this list was redesigned.
+
+| Ticket page | Fair Call template it reuses (unchanged layout) | What changed |
+|---|---|---|
+| Home `/` | `LandingV10`: TideHero, MarketsViktor, HowKinetics, ProofBoard, FairMotion, BuiltLibraries, FaqThink, CtaWatermelon, FooterGrainient | Copy. Live ticket data in place of Fair Call's example market. Step names: Pick, Lock, Stake, Read, Settle, Receipt. Built-on logos: Solana, Pollar, Neon, Vercel, Solflare (official marks in one colour) |
+| Now `/now` | Markets list (`r-jiro`): hero card with three feature tiles, Open/Deciding/Settled tabs, search, category chips, MarketTicket cards | Tabs read Open/Waiting/Settled. Chips are Crypto, Prints, Rates, Esports and Combo, mapped onto Fair Call's painted category art. The third tile reads "Named source" (globe) in place of "3 referees" |
+| Ticket `/now/[slug]` | Market page (`r-beui`): art hero, aside TradePanel, RuleCardView, phone Yes/No bar opening the Sheet | The chart card shows the pot on Yes with a split bar (there is no price history). Adds a legs card for combos and an "On Solana" receipts card |
+| Stake | Fair Call `TradePanel` in the Sheet and the aside | Logic calls Ticket's stake API, or a Solflare signature. Chips +$1, +$5, +$10, +$25 and Max. Adds a risk line |
+| Tickets `/tickets` | My bets page (`r-60`) | Rows come from Ticket stakes. Collect works for managed wallets and Solflare |
+| New `/new` | Make page (`r-film`): film-aura intro, `mk-card` approval card with labelled cells, Cancel and Approve-and-lock buttons, lock progress | The chat is replaced by two leg pickers built in the same `mk-card`/`mk-cell` style |
+| Numbers `/numbers` | Proof page (`r-gh`, GitHub repository layout) | Lists finished tickets and their receipts. The README card shows live counts |
+| Account `/account` | Me page (`r-anuar` bento) | Balance tile shows test USDC only. Wallet tile shows the Ticket wallet or Solflare. Practice money sheet. Sign out everywhere |
+| Sign in, How it works, About, Legal | Fair Call's pages | Copy. Official Solflare app icon on the Solflare button |
+| Tab bar | Fair Call glass tab bar | Four tabs (Now, Tickets, New, Account). Numbers moved to the side drawer |
+
+Comparisons against Fair Call are in `/workspace/shots/ticket-v3/compare/` on the build machine.

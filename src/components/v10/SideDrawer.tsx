@@ -13,9 +13,10 @@ import { money } from '@/lib/client/api';
 import { SITE, SolanaMark } from '@/components/site/brands';
 
 const APP = [
-  { href: '/now', label: 'Now', sub: 'Open tickets, rules locked', I: I.Bolt },
-  { href: '/tickets', label: 'My tickets', sub: 'What you staked, what it paid', I: I.Ticket },
+  { href: '/now', label: 'Now', sub: 'Open tickets, rules locked', I: I.LayoutGrid },
   { href: '/new', label: 'New combo', sub: 'Two tickets, both must hit', I: I.PlusCircle },
+  { href: '/tickets', label: 'My tickets', sub: 'What you staked, what it pays', I: I.Ticket },
+  { href: '/numbers', label: 'Numbers', sub: 'Every result and its receipt', I: I.ShieldCheck },
   { href: '/account', label: 'Account', sub: 'Balance, wallet, sign out', I: I.UserRound },
 ];
 const SITE_LINKS = [
@@ -50,7 +51,7 @@ export function SideDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           <motion.aside className="drawer absolute inset-y-2 right-2 flex w-[min(372px,calc(100vw-44px))] flex-col overflow-hidden rounded-[28px]"
             initial={{ x: '108%' }} animate={{ x: 0 }} exit={{ x: '108%' }} transition={{ type: 'spring', bounce: 0.12, visualDuration: 0.42 }}>
             <div className="flex items-center justify-between px-5 pb-2 pt-5">
-              <Link href="/" aria-label="Ticket home" className="dr-ink"><Logo className="dr-ink" /></Link>
+              <Link href="/" aria-label="Ticket home" className="dr-ink"><Logo className="dr-ink" word="h-[18px]" /></Link>
               <button ref={close} onClick={onClose} className="dr-btn grid size-11 place-items-center rounded-full" aria-label="Close menu"><I.X className="size-5" /></button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">

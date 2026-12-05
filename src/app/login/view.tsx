@@ -61,7 +61,7 @@ export function LoginView() {
     /* Arc (csaba_kissi / uiarc): white page, pill nav group, a huge rounded card with pastel corner mists, centred two-line title, dark + outline buttons, small social proof line. */
     <div className="ref ref-light r-arc min-h-dvh bg-white text-[#18181b]">
       <header className="flex h-16 items-center gap-3 border-b border-black/[.06] px-4 sm:px-6">
-        <Link href="/" aria-label="Ticket home"><Logo /></Link>
+        <Link href="/" aria-label="Ticket home"><Logo word="h-[17px]" /></Link>
         <nav className="mx-auto hidden h-10 items-center gap-1 rounded-[12px] bg-[#f4f4f5] px-1 text-[13.5px] text-[#52525b] md:flex" aria-label="Site">
           {[['/now', 'Now'], ['/how-it-works', 'How it works'], ['/numbers', 'Numbers'], ['/about', 'About']].map(([h, l]) => <Link key={h} href={h} className="rounded-[9px] px-3 py-1.5 hover:bg-white hover:text-black">{l}</Link>)}
         </nav>
@@ -107,7 +107,7 @@ export function LoginView() {
   );
 }
 
-/** Solflare's sun mark, drawn simply in their brand yellow (used only to name the wallet). */
-const SolflareMark = () => (<svg viewBox="0 0 24 24" className="size-5" aria-hidden><circle cx="12" cy="12" r="11" fill="#FFEF46" /><path d="M7 14.5c3-1 4.4-3 5-6.5.6 3.5 2 5.5 5 6.5-3 .6-4.4 1.7-5 3.5-.6-1.8-2-2.9-5-3.5Z" fill="#02050A" /></svg>);
+/** Solflare's official app icon (from the Solana wallet adapter, anza-xyz/wallet-adapter), used only to name the wallet. */
+const SolflareMark = () => <img src="/brands/solflare.svg" alt="" className="size-5 rounded-[5px]" />;
 
 const ArrowRightI = () => <ArrowRight className="size-4" glow={false} aria-hidden />;
