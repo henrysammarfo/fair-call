@@ -35,7 +35,7 @@ export function RuleCardView({ r, lockLink }: { r: R; lockLink?: string | null }
         <div className="mt-5 flex items-start gap-3 rounded-2xl border border-dashed border-line-2 p-3.5">
           <Fingerprint className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden />
           <div className="min-w-0 text-[13px] leading-relaxed text-muted">
-            This rule was written to Solana before the first stake. Their fingerprint is <span className="break-anywhere font-mono text-ink-2">{r.rule_hash.slice(0, 16)}</span>.
+            This rule was written to Solana before the first stake. Its proof code is <span className="break-anywhere font-mono text-ink-2">{r.rule_hash.slice(0, 16)}</span>.
             {lockLink ? <> <a className="font-semibold text-accent underline-offset-2 hover:underline" href={lockLink} target="_blank" rel="noreferrer noopener">See the lock on Solana</a></> : null}
           </div>
         </div>

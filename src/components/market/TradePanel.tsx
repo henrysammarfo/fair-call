@@ -6,7 +6,7 @@ import { motion } from 'motion/react';
 import { Wallet } from '@/components/icons';
 import { useToast } from '@/components/Toast';
 import { MorphButton, RollingNumber, springSnappy, type MorphState } from '@/components/motion';
-import { api, money, pct } from '@/lib/client/api';
+import { api, money, pct, zoneTime } from '@/lib/client/api';
 import { useSession } from '@/lib/client/session';
 import { explorer, type Market } from '@/lib/client/types';
 import { estimatePayout } from '@/lib/ticket-math';
@@ -33,7 +33,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; onDo
   const T = 'USDC';
   const bal = me ? Number(me.balance) / 1e6 : 0;
   const closesAt = new Date(t.closesAt).getTime(); const closed = Date.now() >= closesAt || t.status !== 'open';
-  const closeTxt = new Date(closesAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
+  const closeTxt = zoneTime(new Date(closesAt).toISOString());
   const reason = closed ? 'Staking has closed' : n <= 0 ? 'Enter an amount' : n < MIN_BET ? `The smallest stake is ${MIN_BET} ${T}` : n > bal ? `Not enough ${T}` : n > MAX_BET ? `The largest stake is ${MAX_BET} ${T}` : '';
   const sideWord = side === 'yes' ? 'Yes' : 'No';
 

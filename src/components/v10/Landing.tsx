@@ -46,7 +46,7 @@ function HeroWide() {
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[.1em] text-[#9a9aa6]">{m.category} · {settled ? 'settled' : 'open'}</p>
             <p className="mt-2 text-[19px] font-semibold leading-snug sm:text-[22px]">{m.question}</p>
-            <p className="mt-3 flex items-center gap-2 font-mono text-[12px] text-[#9a9aa6]"><I.Lock className="size-3.5" />Rule locked · fingerprint {t.ruleHash.slice(0, 8)}…</p>
+            <p className="mt-3 flex items-center gap-2 font-mono text-[12px] text-[#9a9aa6]"><I.Lock className="size-3.5" />Rule locked · proof {t.ruleHash.slice(0, 8)}…</p>
           </div>
           <div className="flex items-center gap-3">
             {([['Source', t.source.name], ['Pot', `$${money(t.pot)}`]] as const).map(([a, b]) => <div key={a} className="gp min-w-0 flex-1 !rounded-[18px] p-3 text-center"><p className="font-mono text-[11px] text-[#9a9aa6]">{a}</p><p className="mt-1 truncate text-[13px] font-semibold text-[#4ade80]">{b}</p></div>)}
@@ -154,7 +154,7 @@ export function HowKinetics({ start }: { start: string }) {
               <p className="font-mono text-[12px] uppercase tracking-[.12em] text-[var(--kin)]">{"// 3 steps · 4 taps · 0 fees"}</p>
               <h2 id="kin-h" className="kin-h mt-5 text-[clamp(38px,5.6vw,72px)] text-[#f4f1ea]">Pick. Stake.<br />Keep the <span className="text-[var(--kin)]">ticket.</span></h2>
               <p className="mt-5 font-mono text-[12.5px] text-[var(--kin)]">Rules that hold their weight.</p>
-              <p className="mt-5 max-w-[460px] text-[17px] leading-[1.6] text-[#c9c9cf]">Open a ticket on a real number: SOL&apos;s price, a Fed decision, a CPI print, the peso. Its rule and source are locked on Solana before anyone stakes. Pick Yes or No with test USDC. When the number is out, the result goes on chain and winners share the pot.</p>
+              <p className="mt-5 max-w-[460px] text-[17px] leading-[1.6] text-[#c9c9cf]">Open a ticket on a real number: SOL&apos;s price, a Fed decision, a CPI print, the peso. Its rule and source are locked on Solana before anyone stakes. Pick Yes or No with practice USDC. When the number is out, the result goes on chain and winners share the pot.</p>
               <Link href={start} className="mt-8 inline-flex h-12 items-center rounded-full bg-[var(--kin)] px-6 text-[15px] font-bold text-black shadow-[0_8px_30px_-6px_var(--kin)]">Start with $5 of USDC</Link>
             </div>
             <div>
@@ -193,7 +193,7 @@ export function ProofBoard() {
         <h2 id="bd-h" className="mt-6 text-[clamp(40px,6.4vw,80px)] font-medium leading-[1.04] tracking-[-0.035em]">Proof you can open<br />for every <span className="underline decoration-[#c4c4cc] decoration-dotted decoration-[3px] underline-offset-[10px]">ticket</span></h2>
         <p className="mx-auto mt-6 max-w-[560px] text-[17px] leading-[1.55] text-[#52525b]">Each ticket keeps its locked rule, the source it names, the value read at the end, and a receipt on Solana for every step.</p>
         <div className="mt-8 flex justify-center gap-2"><Link href="/numbers" className="inline-flex h-10 items-center rounded-[10px] bg-[#2557e0] px-4 text-[14px] font-medium text-white">See the numbers</Link><Link href="/how-it-works" className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-white px-4 text-[14px] font-medium shadow-[0_0_0_1px_rgb(0_0_0/.1)]"><I.Scale className="size-4" />How it is checked</Link></div>
-        <p className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-[#52525b]">{[['Solana', 'devnet'], ['Pyth', 'SOL price'], ['pm-AMM', 'odds and payouts'], ['sha256', 'rule lock']].map(([a, b]) => <span key={a} className="inline-flex items-center gap-1.5"><b className="font-medium text-[#27272a]">{a}</b><span className="text-[#6b6b73]">{b}</span></span>)}</p>
+        <p className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-[#52525b]">{[['Solana', 'devnet'], ['Pyth', 'SOL price'], ['pm-AMM', 'odds and payouts'], ['Locked rules', 'proof on chain']].map(([a, b]) => <span key={a} className="inline-flex items-center gap-1.5"><b className="font-medium text-[#27272a]">{a}</b><span className="text-[#6b6b73]">{b}</span></span>)}</p>
       </div>
       <div className="relative mx-auto mt-12 flex max-w-[1320px] gap-4 overflow-x-auto px-5 pb-4 text-left lg:grid lg:grid-cols-4 lg:overflow-visible">
         <div className="bd-w w-[300px] shrink-0 lg:w-auto">
@@ -253,7 +253,7 @@ function ParticleGlobe() {
   return <canvas ref={ref} className="absolute inset-0 size-full" aria-hidden />;
 }
 const PROMISES = [
-  { k: 'RULES LOCKED', t: 'The strike, the source and a fingerprint of the exact rule go on Solana before the first stake. Our program refuses to change them after.', I: I.Lock },
+  { k: 'RULES LOCKED', t: 'The strike, the source and a proof code of the exact rule go on Solana before the first stake. Our program refuses to change them after.', I: I.Lock },
   { k: 'SOURCES NAMED', t: 'Every ticket names one official source: the Fed, BLS, BCRA, TCMB, PGL, or Pyth on Solana. SOL prices are checked by the program itself.', I: I.ShieldCheck },
   { k: 'NO RESULT = REFUND', t: 'If no result lands in time, anyone can void the ticket on pm-AMM and everyone gets their stake back.', I: I.Undo2 },
 ];
@@ -265,7 +265,7 @@ export function FairMotion() {
         <div className="relative mx-auto aspect-square w-full max-w-[560px]"><ParticleGlobe /></div>
         <div className="relative -mt-24 grid grid-cols-1 gap-8 sm:-mt-32 lg:grid-cols-[1.2fr_1fr] lg:items-end [&>*]:min-w-0">
           <div>
-            <p className="inline-flex h-7 items-center gap-2 bg-[var(--mo-g)] px-2.5 font-mono text-[11px] font-semibold uppercase tracking-[.06em] text-black">Why it is fair <span className="opacity-60">sha256 → Solana</span> ›</p>
+            <p className="inline-flex h-7 items-center gap-2 bg-[var(--mo-g)] px-2.5 font-mono text-[11px] font-semibold uppercase tracking-[.06em] text-black">Why it is fair <span className="opacity-60">page proof → Solana</span> ›</p>
             <h2 id="mo-h" className="mt-4 text-[clamp(30px,4vw,42px)] font-semibold leading-[1.1] tracking-[-0.025em]">A result you can check,<br />by people and code alike.</h2>
             <p className="mt-4 max-w-[440px] text-[16px] leading-[1.6] text-[#a1a1aa]">The hard part of a prediction is who decides. Ticket decides by a public rule, locked before the money.</p>
           </div>
@@ -326,16 +326,16 @@ export function BuiltLibraries({ start }: { start: string }) {
 
 /* ================= 7. FAQ — Dionis Selami "ThinkUI" ================= */
 const FAQ = [
-  { q: 'Is this real money?', a: 'No. You stake Circle devnet USDC (mint 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU) on a test network. Nothing here can cost you real money. The code is not audited.', k: 'TEST_USDC_ONLY', I: I.Wallet },
-  { q: 'Who decides the result?', a: 'The rule does. SOL tickets are settled by our program reading Pyth on chain. Fed, CPI, FX and CS2 tickets are settled from the official page the rule names, with a fingerprint of that page on chain.', k: 'NAMED_SOURCE', I: I.Gavel },
-  { q: 'What if there is no result?', a: 'Nobody wins on a guess. If no result lands in time, the ticket is voided and everyone gets back what they staked.', k: 'REFUND_RULE', I: I.Undo2 },
-  { q: 'Can the rules change?', a: 'No. The rule and a fingerprint of its text go on Solana before the first stake, and our program refuses to change them after.', k: 'RULE_LOCK', I: I.Lock },
-  { q: 'Do I need a wallet?', a: 'No. Sign in with Google or email through Pollar and we pay every network fee. Or sign in with Solflare and use your own wallet.', k: 'NO_SEED_WORDS', I: I.KeyRound },
-  { q: 'Are there fees?', a: 'Ticket takes nothing. Odds and payouts come from pm-AMM: the losing side pays the winners. Only outside traders on pm-AMM pay its 2% swap fee, and half of that goes back into the pot.', k: 'ZERO_TICKET_FEES', I: I.Receipt },
+  { q: 'Is this real money?', a: 'No. You stake Circle devnet USDC (mint 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU) on a practice network. Nothing here can cost you real money. The code is not audited.', k: 'PRACTICE MONEY ONLY', I: I.Wallet },
+  { q: 'Who decides the result?', a: 'The rule does. SOL tickets are settled by our program reading Pyth on chain. Fed, CPI, FX and CS2 tickets are settled from the official page the rule names, with a proof code of that page saved on Solana.', k: 'OFFICIAL SOURCES', I: I.Gavel },
+  { q: 'What if there is no result?', a: 'Nobody wins on a guess. If no result lands in time, the ticket is voided and everyone gets back what they staked.', k: 'NO RESULT, NO LOSS', I: I.Undo2 },
+  { q: 'Can the rules change?', a: 'No. The rule and a proof code of its exact text go on Solana before the first stake, and our program refuses to change them after.', k: 'RULES CANNOT CHANGE', I: I.Lock },
+  { q: 'Do I need a wallet?', a: 'No. Sign in with Google or email through Pollar and we pay every network fee. Or sign in with Solflare and use your own wallet.', k: 'NO WALLET NEEDED', I: I.KeyRound },
+  { q: 'Are there fees?', a: 'Ticket takes nothing. The losing side pays the winners. Odds and payouts come from pm-AMM, the market program we build on. Only outside traders who buy and sell on pm-AMM pay its 2% fee, and half of that goes back into the pot.', k: 'NO TICKET FEES', I: I.Receipt },
 ];
 export function FaqThink() {
   const { tickets } = useMarkets('settled');
-  const stats = [[tickets ? String(tickets.length) : '·', 'TICKETS LISTED'], [tickets ? String(tickets.filter((t) => t.status === 'settled' || t.status === 'resolved').length) : '·', 'RESULTS GIVEN'], [tickets ? String(tickets.filter((t) => t.sigs.create).length) : '·', 'RULE LOCKS'], ['4', 'TAPS TO STAKE'], ['$25', 'TEST USDC'], ['0', 'TICKET FEES']];
+  const stats = [[tickets ? String(tickets.length) : '·', 'TICKETS LISTED'], [tickets ? String(tickets.filter((t) => t.status === 'settled' || t.status === 'resolved').length) : '·', 'RESULTS GIVEN'], [tickets ? String(tickets.filter((t) => t.sigs.create).length) : '·', 'RULE LOCKS'], ['4', 'TAPS TO STAKE'], ['$5', 'PRACTICE USDC'], ['0', 'TICKET FEES']];
   return (
     <section id="faq" aria-labelledby="tk-h" className="ref ref-dark r-think bg-[#161314] py-16 text-[#f4efe9] sm:py-24">
       <div className="mx-auto max-w-[1100px] px-5">

@@ -82,7 +82,7 @@ export function AccountView() {
                     <p className="mt-1.5 font-mono text-[11.5px] text-[#a1a1aa]"><a href={mintExplorer(USDC_MINT)} target="_blank" rel="noreferrer" className="hover:text-white">{shortMint(USDC_MINT)}</a> · Circle devnet</p>
                   </div><button onClick={() => setSheet('usdc')} className="h-8 shrink-0 rounded-full bg-white/10 px-3 text-[12.5px] font-semibold text-white">Add</button></div>
                 </div>
-                {me.musdcBalance && me.musdcBalance !== '0' ? <p className="mt-3 text-[12.5px] text-[#a1a1aa]">Older tickets still pay out in pm-AMM mUSDC ({shortMint(MUSDC_MINT)}): ${money(me.musdcBalance)}</p> : null}
+                {me.musdcBalance && me.musdcBalance !== '0' ? <p className="mt-3 text-[12.5px] text-[#a1a1aa]">Older tickets still pay out in pm-AMM practice USDC ({shortMint(MUSDC_MINT)}): ${money(me.musdcBalance)}</p> : null}
               </div>
               <div className="an-tile relative min-h-[190px] overflow-hidden p-6">
                 <div className="me-map absolute inset-0 opacity-50 [background-image:linear-gradient(115deg,transparent_48%,#2a2a30_49%,#2a2a30_51%,transparent_52%),linear-gradient(25deg,transparent_48%,#232328_49%,#232328_51%,transparent_52%)] [background-size:90px_70px,60px_80px]" aria-hidden />
@@ -95,7 +95,7 @@ export function AccountView() {
                 <p className="relative mt-4 text-[13px] leading-relaxed text-[#a1a1aa]">{me.signsWith === 'solflare' ? 'Your own wallet. You sign every stake in Solflare.' : 'Held for you and encrypted on our server. We pay every fee.'}</p>
               </div>
               <div id="add" className="an-tile p-6">
-                <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">TEST MONEY</p>
+                <p className="text-[11px] tracking-[.12em] text-[#8a8a94]">PRACTICE MONEY</p>
                 <p className="mt-6 text-[14.5px] leading-relaxed text-[#c4c4cc]">Stakes use Circle devnet USDC. Every account can get $5 of practice money once from Ticket&apos;s treasury.</p>
                 <div className="mt-4 grid grid-cols-5 gap-2">
                   {[[ArrowDownLeft, 'Get practice money', () => setSheet('usdc'), false], [Ticket, 'My tickets', () => { window.location.href = '/tickets'; }, false], [Receipt, 'Activity', () => document.getElementById('act')?.scrollIntoView({ behavior: 'smooth' }), false], [Wallet, 'Wallet on Solana', () => window.open(addrLink(me.user.wallet ?? me.user.seat), '_blank', 'noopener'), false], [ExternalLink, 'Open Now', () => { window.location.href = '/now'; }, false]].map(([Ic, l, fn, dis], i) => { const C = Ic as typeof Gift; return <button key={i} title={l as string} aria-label={l as string} disabled={dis as boolean} onClick={fn as () => void} className="fci-tile !size-auto aspect-square !rounded-[12px] disabled:opacity-40"><C className="size-5" /></button>; })}
@@ -133,9 +133,9 @@ export function AccountView() {
             <h2 className="mb-2 flex items-center gap-2 text-[17px] font-semibold"><KeyRound className="size-5 text-accent" aria-hidden />How your account is kept safe</h2>
             <ul className="space-y-2 text-[14px] leading-relaxed text-muted">
               <li>You sign in with Pollar or Solflare. We never see your password.</li>
-              <li>{me.signsWith === 'solflare' ? 'Your Solflare wallet is yours. You sign every stake yourself and we never hold its key.' : 'Your Ticket wallet is a Solana account we hold for you, encrypted on our server, so it follows you to any device. Test money only.'}</li>
+              <li>{me.signsWith === 'solflare' ? 'Your Solflare wallet is yours. You sign every stake yourself and we never hold its key.' : 'Your Ticket wallet is a Solana account we hold for you, encrypted on our server, so it follows you to any device. Practice money only.'}</li>
               <li>Your session lives in a secure cookie, and sign out everywhere ends it on every device.</li>
-              <li>Ticket is not audited. Use test money only.</li>
+              <li>Ticket is not audited. Use practice money only.</li>
             </ul>
             <a href={addrLink(me.user.wallet ?? me.user.seat)} target="_blank" rel="noreferrer noopener" className="mt-3 inline-flex h-10 items-center gap-1.5 text-[14px] font-semibold text-accent hover:underline">See your wallet on Solana<ExternalLink className="size-4" aria-hidden /></a>
           </Card>

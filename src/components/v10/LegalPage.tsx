@@ -7,7 +7,7 @@ import { FooterGrainient, useLenis } from './Landing';
    one column, short numbered sections. Plain words on purpose: this is a hackathon build on devnet. */
 export type LegalDoc = { slug: 'terms' | 'privacy' | 'disclaimer'; title: string; lede: string; updated: string; sections: [string, string[]][] };
 
-const TABS: [LegalDoc['slug'], string][] = [['terms', 'Terms'], ['privacy', 'Privacy'], ['disclaimer', 'Test money']];
+const TABS: [LegalDoc['slug'], string][] = [['terms', 'Terms'], ['privacy', 'Privacy'], ['disclaimer', 'Practice money']];
 
 export function LegalPage({ doc }: { doc: LegalDoc }) {
   useLenis();

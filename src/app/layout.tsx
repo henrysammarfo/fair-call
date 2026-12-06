@@ -18,7 +18,7 @@ const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-br
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3410')),
   title: { default: 'Ticket: pick a side on what happens next', template: '%s · Ticket' },
-  description: 'Yes or no tickets on real numbers: SOL price, Fed and CPI prints, central bank exchange rates, combos. Every rule is locked on Solana before anyone stakes. Devnet test money, not audited.',
+  description: 'Yes or no tickets on real numbers: SOL price, Fed and CPI prints, central bank exchange rates, combos. Every rule is locked on Solana before anyone stakes. Practice money on Solana devnet, not audited.',
   openGraph: { title: 'Ticket', description: 'Pick a side on what happens next. Rules locked on Solana first.', type: 'website' },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#050507' }, { media: '(prefers-color-scheme: light)', color: '#050507' }] };

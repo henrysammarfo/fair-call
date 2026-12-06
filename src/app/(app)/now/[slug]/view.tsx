@@ -9,13 +9,13 @@ import { TradePanel } from '@/components/market/TradePanel';
 import { Button, ErrorBox, Skeleton, useNow, Empty, LinkButton, Pill } from '@/components/ui';
 import { useToast } from '@/components/Toast';
 import { Sheet } from '@/components/Sheet';
-import { api, money, pct, useApi } from '@/lib/client/api';
+import { api, money, pct, useApi, zoneTime } from '@/lib/client/api';
 import { useSession } from '@/lib/client/session';
 import { explorer, toMarket, type TicketDetail } from '@/lib/client/types';
 import { FaceStack } from '@/components/Face';
 import { waitForSolflare, connect, signAndSend } from '@/lib/client/wallet';
 
-const utc = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
+const utc = zoneTime;
 const LANE: Record<string, string> = { price: 'Pyth price on Solana, checked by our program', official: 'The official page the rule names', combo: 'Both leg tickets, read on chain' };
 
 export function TicketView({ slug }: { slug: string }) {
@@ -147,7 +147,7 @@ export function TicketView({ slug }: { slug: string }) {
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 id="res-h" className="text-[18px] font-semibold">The result</h2><StatusPill m={m} now={now} /></div>
               {t.observed ? <p className="text-[15px]">Value read: <span className="num font-semibold">{t.observed}</span></p> : null}
               {t.evidenceUrl ? <a href={t.evidenceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-accent underline-offset-2 hover:underline">The page we read<ExternalLink className="size-3.5" /></a> : null}
-              {t.evidenceHash ? <p className="mt-2 break-all font-mono text-[11.5px] text-muted">sha256 of that page, stored on chain: {t.evidenceHash}</p> : null}
+              {t.evidenceHash ? <p className="mt-2 break-all font-mono text-[11.5px] text-muted">Proof code of the page we read, saved on Solana: {t.evidenceHash}</p> : null}
               {m.status === 'review' ? <p className="text-[15px] text-muted">No result landed in time, so everyone gets back what they staked.</p> : null}
             </section>
           ) : null}
@@ -175,10 +175,10 @@ export function TicketView({ slug }: { slug: string }) {
               </li>))}
             </ol>
             <div className="mt-4 flex flex-wrap gap-2">
-              {t.rulePda ? <a href={explorer('address', t.rulePda)} target="_blank" rel="noreferrer" className="press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-well px-3 text-[12.5px] font-medium">Rule account<ExternalLink className="size-3.5" /></a> : null}
-              {t.betVault ? <a href={explorer('address', t.betVault)} target="_blank" rel="noreferrer" className="press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-well px-3 text-[12.5px] font-medium">pm-AMM vault<ExternalLink className="size-3.5" /></a> : null}
+              {t.rulePda ? <a href={explorer('address', t.rulePda)} target="_blank" rel="noreferrer" className="press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-well px-3 text-[12.5px] font-medium">Locked rule<ExternalLink className="size-3.5" /></a> : null}
+              {t.betVault ? <a href={explorer('address', t.betVault)} target="_blank" rel="noreferrer" className="press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-well px-3 text-[12.5px] font-medium">Money pool<ExternalLink className="size-3.5" /></a> : null}
             </div>
-            <p className="mt-4 text-[12.5px] leading-relaxed text-muted">Devnet test money only. Not audited. Official results trust one attester key; the rule and the page fingerprint are public so a wrong call is visible. <Link href="/disclaimer" className="underline">Risks</Link></p>
+            <p className="mt-4 text-[12.5px] leading-relaxed text-muted">Practice money only. Not audited. For official results (Fed, CPI, rates, CS2) Ticket&apos;s operator enters the result from the official page, so you are trusting that person. The rule and the page we read are public, so a wrong call is visible. <Link href="/disclaimer" className="underline">Risks</Link></p>
           </section>
         </div>
 

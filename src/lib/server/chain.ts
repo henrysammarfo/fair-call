@@ -20,7 +20,7 @@ export class ChainError extends Error {
 
 /** Plain words for the errors people can actually hit. Everything else is "network busy". */
 function friendly(detail: string): string {
-  if (/InsufficientFunds|insufficient funds|0x1\b/.test(detail)) return 'You do not have enough test USDC for that. Get practice money on Account.';
+  if (/InsufficientFunds|insufficient funds|0x1\b/.test(detail)) return 'You do not have enough practice USDC for that. Get practice money on Account.';
   if (/CommitPhaseClosed|AlreadyLaunched|closed/i.test(detail)) return 'This ticket has closed.';
   if (/blockhash|Blockhash|timed out|429|fetch failed|ECONN/i.test(detail)) return 'The network is busy. Try again in a moment.';
   return 'That did not go through. Nothing was taken. Try again.';

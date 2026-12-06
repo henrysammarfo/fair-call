@@ -9,13 +9,13 @@ import { LogoMark } from '@/components/Logo';
 import { NeedSignIn } from '@/components/NeedSignIn';
 import { useToast } from '@/components/Toast';
 import { useNow, ErrorBox, Skeleton } from '@/components/ui';
-import { api, useApi } from '@/lib/client/api';
+import { api, useApi, zoneTime } from '@/lib/client/api';
 import type { Ticket } from '@/lib/client/types';
 
 /* /new is Fair Call's /make page (film aura intro, mk-card approval card with labelled cells, Cancel · Approve and lock)
    with the chat swapped for a two-leg picker: Ticket combos join two open tickets and pay only if both hit. */
 
-const clock = (iso: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(new Date(iso)) + ' UTC';
+const clock = zoneTime;
 const LOCK_STEPS = ['Checking both legs', 'Writing the combo rule to Solana', 'Opening the combo'];
 type Leg = { t: Ticket; side: 1 | 2 } | null;
 

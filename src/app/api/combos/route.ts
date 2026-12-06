@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     const a = String(b?.legA ?? ''), c = String(b?.legB ?? '');
     const sa = b?.sideA === 2 ? 2 : b?.sideA === 1 ? 1 : null, sb = b?.sideB === 2 ? 2 : b?.sideB === 1 ? 1 : null;
     if (!/^[0-9a-f-]{36}$/.test(a) || !/^[0-9a-f-]{36}$/.test(c) || a === c || !sa || !sb) return fail('Pick two different tickets and a side for each.');
-    const legs = await q<TicketRow>(`select * from tickets where id = any($1::uuid[]) and status = 'open' and lane <> 'combo'`, [[a, c]]);
+    const legs = await q<TicketRow>(`select * from tickets where id = any($1::uuid[]) and status = 'open' and hidden = false and lane <> 'combo'`, [[a, c]]);
     if (legs.length !== 2) return fail('Both tickets must still be open.');
     const la = legs.find((l) => l.id === a)!, lb = legs.find((l) => l.id === c)!;
     const same = await q<{ slug: string }>(`select slug from tickets where lane = 'combo' and status = 'open' and ((leg_a = $1 and leg_b = $2 and side_a = $3 and side_b = $4) or (leg_a = $2 and leg_b = $1 and side_a = $4 and side_b = $3))`, [a, c, sa, sb]);

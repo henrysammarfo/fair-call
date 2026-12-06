@@ -7,7 +7,7 @@ import { LogoMark } from '@/components/Logo';
 import { SITE } from '@/components/site/brands';
 import { Button, Empty, ErrorBox } from '@/components/ui';
 import { MorphButton, type MorphState } from '@/components/motion';
-import { money, useApi } from '@/lib/client/api';
+import { money, useApi, zoneTime } from '@/lib/client/api';
 import { explorer, type Ticket } from '@/lib/client/types';
 
 /* Fair Call's /proof page (GitHub repository layout from woodxbt's capture: breadcrumb + Public badge, tab bar with counters,
@@ -36,9 +36,9 @@ function Row({ t }: { t: Ticket }) {
         <p className="col-start-2 row-start-2 line-clamp-2 min-w-0 text-[13.5px] leading-snug text-[#59636e] lg:truncate lg:col-start-auto lg:row-start-auto"><b className={clsx('mr-1.5 font-semibold', tone)}>{word}</b>{t.observed ?? t.category}</p>
         <div className="col-start-2 row-start-3 flex min-w-0 items-center gap-1.5 lg:col-start-auto lg:row-start-auto">
           {sig ? <><span className="truncate font-mono text-[12px] text-[#59636e]" title={sig}>{mid(sig)}</span><Copy text={sig} /><a href={explorer('tx', sig)} target="_blank" rel="noreferrer noopener" aria-label="Open on Solana explorer" className="grid size-7 shrink-0 place-items-center rounded-md text-[#59636e] hover:bg-black/5 hover:text-[#0969da]"><ArrowUpRight className="size-4" glow={false} /></a></> : <span className="font-mono text-[12px] text-[#8c959f]">no tx yet</span>}
-          {t.sigs.create ? <a href={explorer('tx', t.sigs.create)} target="_blank" rel="noreferrer noopener" className="hidden items-center gap-1 font-mono text-[11.5px] text-[#59636e] hover:text-[#0969da] xl:inline-flex" title={`Rule fingerprint ${t.ruleHash}`}><Lock className="size-3" glow={false} />{mid(t.ruleHash, 4)}</a> : null}
+          {t.sigs.create ? <a href={explorer('tx', t.sigs.create)} target="_blank" rel="noreferrer noopener" className="hidden items-center gap-1 font-mono text-[11.5px] text-[#59636e] hover:text-[#0969da] xl:inline-flex" title={`Rule proof code ${t.ruleHash}`}><Lock className="size-3" glow={false} />{mid(t.ruleHash, 4)}</a> : null}
         </div>
-        <span className="col-start-3 row-span-3 row-start-1 hidden text-right text-[13px] text-[#59636e] sm:inline lg:col-start-auto lg:row-span-1 lg:row-start-auto">{new Date(t.resolvesAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}</span>
+        <span className="col-start-3 row-span-3 row-start-1 hidden text-right text-[13px] text-[#59636e] sm:inline lg:col-start-auto lg:row-span-1 lg:row-start-auto">{new Date(t.resolvesAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
       </div>
     </li>
   );
@@ -84,7 +84,7 @@ export default function Numbers() {
           <div className="overflow-hidden rounded-md border border-[var(--gh-line)]">
             <div className="flex items-center gap-2 border-b border-[var(--gh-line)] bg-[var(--gh-bg)] px-4 py-2.5 text-[13px]">
               <LogoMark className="size-5" />
-              <b className="shrink-0">keeper</b>
+              <b className="shrink-0">Latest result</b>
               <span className="min-w-0 flex-1 truncate text-[#59636e]">{last ? `settled “${last.title}”` : 'waiting for the first result'}</span>
               <span className="ml-auto shrink-0 font-mono text-[12px] text-[#59636e]">{last?.sigs.settle ? last.sigs.settle.slice(0, 7) : ''}</span>
             </div>
@@ -101,14 +101,14 @@ export default function Numbers() {
                 <div key={i} className="border-b border-r border-[var(--gh-line)] p-4"><p className="text-[12.5px] text-[#59636e]">{k}</p><p className="num mt-1 text-[24px] font-semibold leading-none">{v}</p></div>
               ))}
             </div>
-            <p className="px-4 py-3 text-[12.5px] text-[#59636e]">Live from our database and Solana devnet. Our own test accounts and the house seeds ({n ? `${n.houseSeeds} stakes, $${money(n.houseSeedMicro)}` : '…'}) are left out of every number.{n ? ` Updated ${new Date(n.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC.` : ''}</p>
+            <p className="px-4 py-3 text-[12.5px] text-[#59636e]">Live from our database and Solana devnet. Our own test accounts and the house seeds ({n ? `${n.houseSeeds} stakes, $${money(n.houseSeedMicro)}` : '…'}) are left out of every number.{n ? ` Updated ${zoneTime(n.at)}.` : ''}</p>
           </div>
         </div>
         <aside className="min-w-0">
           <h2 className="text-[16px] font-semibold">About</h2>
-          <p className="mt-3 text-[15px] leading-[1.5]">Every finished Ticket, with its result, its Solana receipt and the locked rule fingerprint. Check them yourself.</p>
+          <p className="mt-3 text-[15px] leading-[1.5]">Every finished Ticket, with its result, its Solana receipt and the locked rule. Check them yourself.</p>
           <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-1.5 text-[14px] font-semibold text-[#0969da] hover:underline"><Lock className="size-4" glow={false} />{mid(SITE.program, 6)}</a>
-          <div className="mt-4 flex flex-wrap gap-1.5">{['solana', 'devnet', 'pm-amm', 'pyth', 'fingerprints', 'refund-if-no-result', 'receipts'].map((t) => <span key={t} className="rounded-full bg-[#ddf4ff] px-2.5 py-0.5 text-[12px] font-medium text-[#0969da]">{t}</span>)}</div>
+          <div className="mt-4 flex flex-wrap gap-1.5">{['solana', 'devnet', 'pools', 'pyth', 'locked rules', 'refund-if-no-result', 'receipts'].map((t) => <span key={t} className="rounded-full bg-[#ddf4ff] px-2.5 py-0.5 text-[12px] font-medium text-[#0969da]">{t}</span>)}</div>
           <ul className="mt-5 space-y-2.5 text-[14px] text-[#59636e]">
             {[[ScrollText, 'Readme'], [Lock, `${n ? Object.values(tk).reduce((a, b) => a + b, 0) : "·"} rule locks`], [ShieldCheck, `${n ? tk.settled ?? 0 : '·'} settled`], [TicketIcon, `${n ? n.stakers : '·'} people staked`]].map(([Ic, t]) => { const C = Ic as typeof Lock; return <li key={t as string} className="flex items-center gap-2"><C className="size-4" glow={false} />{t as string}</li>; })}
           </ul>

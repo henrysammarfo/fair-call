@@ -17,7 +17,7 @@ Nothing on this list was redesigned.
 | Tickets `/tickets` | My bets page (`r-60`) | Rows come from Ticket stakes. Collect works for managed wallets and Solflare |
 | New `/new` | Make page (`r-film`): film-aura intro, `mk-card` approval card with labelled cells, Cancel and Approve-and-lock buttons, lock progress | The chat is replaced by two leg pickers built in the same `mk-card`/`mk-cell` style |
 | Numbers `/numbers` | Proof page (`r-gh`, GitHub repository layout) | Lists finished tickets and their receipts. The README card shows live counts |
-| Account `/account` | Me page (`r-anuar` bento) | Balance tile shows test USDC only. Wallet tile shows the Ticket wallet or Solflare. Practice money sheet. Sign out everywhere |
+| Account `/account` | Me page (`r-anuar` bento) | Balance tile shows practice USDC only. Wallet tile shows the Ticket wallet or Solflare. Practice money sheet. Sign out everywhere |
 | Sign in, How it works, About, Legal | Fair Call's pages | Copy. Official Solflare app icon on the Solflare button |
 | Tab bar | Fair Call glass tab bar | Four tabs (Now, Tickets, New, Account). Numbers moved to the side drawer |
 

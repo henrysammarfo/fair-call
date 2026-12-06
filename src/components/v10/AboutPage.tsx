@@ -13,9 +13,9 @@ import { ease } from './shared';
 /* /about copies Marcelo's "MDX" studio site: pale grey stage, a glowing orange particle orb, two-line title
    (heavy line + light line) bottom-left, dark pill CTA with an orange arrow, right-hand blurb with outline tags. */
 const FACTS = [
-  ['Where it runs', 'Solana devnet, with test USDC. No real money moves. Not audited.'],
+  ['Where it runs', 'Solana devnet, with practice USDC. No real money moves. Not audited.'],
   ['Who decides', 'The source the rule names: the Pyth SOL/USD price on Solana, or the official page for Fed, CPI, FX and CS2 results.'],
-  ['What you can check', 'The locked rule, the fingerprint of the page that decided it, the pool maths and every Solana receipt.'],
+  ['What you can check', 'The locked rule, the proof code of the page that decided it, the pool maths and every Solana receipt.'],
   ['Who builds it', 'Henry Sam Marfo, in Accra, Ghana.'],
 ];
 function Orb() {

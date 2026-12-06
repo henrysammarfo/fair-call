@@ -71,6 +71,14 @@ test('stake input validation (signed in)', { skip: !ADMIN && 'needs ADMIN_TOKEN 
   const combo = await post('/api/combos', { legA: t.id, legB: t.id, sideA: 1, sideB: 1 }, { cookie: c }); assert.equal(combo.status, 400);
   await post('/api/auth/logout', {}, { cookie: c });
 });
+test('open tickets all use Circle devnet USDC; replaced tickets are hidden; people counts are real people only', async () => {
+  const { tickets } = await j(await fetch(BASE + '/api/tickets'));
+  const circle = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
+  for (const t of tickets.filter((x) => x.status === 'open')) assert.equal(t.collateralMint, circle, t.slug);
+  assert.ok(!tickets.some((t) => t.slug === 'fed-cuts-dec-9'), 'the replaced mUSDC Fed ticket must not be listed');
+  for (const t of tickets) { assert.ok(Number.isInteger(t.bettors) && t.bettors >= 0); assert.match(t.realStaked, /^[0-9]+$/); }
+  const old = await fetch(BASE + '/api/tickets/fed-cuts-dec-9'); assert.equal(old.status, 200, 'hidden tickets keep their page');
+});
 test('numbers are live and leave out house seeds and test accounts', async () => {
   const n = await j(await fetch(BASE + '/api/numbers')); assert.equal(typeof n.accounts, 'number'); assert.ok(n.houseSeeds >= 1); assert.match(n.houseSeedMicro, /^[0-9]+$/);
 });

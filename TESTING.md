@@ -1,6 +1,6 @@
 # Testing Ticket
 
-**Ticket has not been audited.** Nobody outside this project has reviewed `ticket_oracle`. pm-AMM, the market program it plugs into, says in its own docs that it has had **no third-party audit**. Ticket runs on Solana **devnet only**, with test USDC that has no cash value. Do not put real money near it.
+**Ticket has not been audited.** Nobody outside this project has reviewed `ticket_oracle`. pm-AMM, the market program it plugs into, says in its own docs that it has had **no third-party audit**. Ticket runs on Solana **devnet only**, with practice USDC that has no cash value. Do not put real money near it.
 
 Last full run: 5 December 2026 (Accra, UTC+0).
 
@@ -77,7 +77,7 @@ These run the real pm-AMM Bet Vault v2 program (`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3
 
 ## 3. Live on devnet
 * Seven tickets listed on devnet, each a real pm-AMM bet vault with a rule locked by `ticket_oracle` before the first stake.
-* A real stake from the UI: $10 test USDC on Yes for "Fed cuts rates on 9 Dec", in 3 taps after opening the ticket, 7.1 s from tap to confirmed (Playwright script kept outside the repo with the screenshots).
+* A real stake from the UI: $10 of practice USDC on Yes for "Fed cuts rates on 9 Dec", in 3 taps after opening the ticket, 7.1 s from tap to confirmed (Playwright script kept outside the repo with the screenshots).
 * A real stake through the API on a SOL price ticket.
 * A keeper on our machine calls `/api/keeper` every 15 s to list the next SOL ticket, launch vaults when staking closes, and crank price results. Vercel's free cron only runs once a day, so it is a backstop.
 

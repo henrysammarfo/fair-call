@@ -3,7 +3,7 @@ import { ok, fail, handle } from '@/lib/server/api';
 import { currentUser } from '@/lib/server/session';
 import { q } from '@/lib/server/db';
 import { ticketBySlug, publicTicket, readPosition, type TicketRow } from '@/lib/server/ticket/service';
-import { vaultCached } from '@/lib/server/ticket/read';
+import { vaultCached, realCounts } from '@/lib/server/ticket/read';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -33,6 +33,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
         }
       }
     }
-    return ok({ ticket: publicTicket(t, v), legs: legs.map((l) => ({ slug: l.slug, title: l.title, id: l.id, status: l.status, outcome: l.outcome, side: l.id === t.leg_a ? t.side_a : t.side_b })), mine, myStakes, vault: v ? { launched: v.launched, settled: v.settled, voided: v.voided, refunding: v.refunding, winningSide: v.winningSide, payoutPool: v.payoutPool.toString(), commitEndTs: v.commitEndTs, marketEndTs: v.marketEndTs } : null });
+    return ok({ ticket: publicTicket(t, v, (await realCounts([t.id])).get(t.id)), legs: legs.map((l) => ({ slug: l.slug, title: l.title, id: l.id, status: l.status, outcome: l.outcome, side: l.id === t.leg_a ? t.side_a : t.side_b })), mine, myStakes, vault: v ? { launched: v.launched, settled: v.settled, voided: v.voided, refunding: v.refunding, winningSide: v.winningSide, payoutPool: v.payoutPool.toString(), commitEndTs: v.commitEndTs, marketEndTs: v.marketEndTs } : null });
   });
 }

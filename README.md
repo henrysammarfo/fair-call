@@ -15,15 +15,28 @@ Built for the Solana Perps & Prediction Markets hackathon (December 2026) by Hen
 ## The problem and who has it
 Prediction apps are great at taking a bet and bad at ending one. A market says "Will X happen?", and when the day comes people argue about what counted, which source wins, and who gets to decide. Polymarket's own dispute fights (UMA votes on wording) are the famous cases; in friend groups it is worse, because nobody even wrote the rule down.
 
-The people who feel this most are casual fans of real numbers: someone who follows the Fed, a CPI print, the peso, SOL's price, or a CS2 final, and wants a small, quick, fair ticket on it without learning order books.
+The people who feel this most are casual fans of real numbers: someone who follows the Fed, a CPI print, the peso, SOL's price, or a CS2 final, and wants a small, quick, fair ticket on it without learning how trading markets work.
 
 ## What Ticket does
-* **Only questions with a public answer.** Each ticket names one official source: the Federal Reserve, the US Bureau of Labor Statistics, Argentina's central bank (BCRA), Turkey's central bank (TCMB), PGL for the CS2 Major, or Pyth's SOL/USD price on Solana.
-* **The rule is locked before money moves.** Our program writes the rule (strike, source, feed, time window and a hash of the full text) to Solana, and refuses to do it once anyone has staked.
+* **Only questions with a public answer.** Every ticket names one official source: the Federal Reserve, the US Bureau of Labor Statistics, Argentina's central bank, Turkey's central bank, the PGL Major for CS2, or the Pyth SOL/USD price on Solana.
+* **The rule is written down and locked before anyone stakes.** The strike, the source, the time window and a proof code of the full text go on Solana. Our program refuses to write a rule once anyone has staked, so nobody can change it later, including us.
 * **Four taps or fewer.** Open a ticket, pick Yes or No, pick an amount, confirm.
-* **Odds come from the people in it.** Each ticket is a pm-AMM bet vault: stakes set the starting odds, the losing side's stakes pay the winners, and Ticket takes **no fee**. Outside traders on pm-AMM pay pm-AMM's 2% swap fee; half of it goes back into the pot.
-* **If nobody can settle it, everyone is refunded**, by pm-AMM's permissionless void.
-* **Sign in with email (no wallet needed) or Solflare.** Email accounts get a managed devnet wallet and $5 of Circle devnet USDC from Ticket's treasury; we pay the fees. You can also get USDC from [Circle's faucet](https://faucet.circle.com).
+* **The losing side pays the winners.** Each ticket is a shared money pool on pm-AMM, the market program we build on. The more people back one side, the lower its odds. Ticket takes no fee. People who later buy and sell on pm-AMM itself pay pm-AMM's 2% fee, and half of it goes back into the pool.
+* **If nobody can settle it, everyone gets their money back.** After a waiting period anyone can void the ticket on chain.
+* **No wallet needed.** Sign in with email or Google and Ticket makes you a practice wallet with $5 of Circle devnet USDC from its treasury, and pays the network fees. Or sign in with Solflare and use your own wallet. You can also get Circle devnet USDC from [Circle's faucet](https://faucet.circle.com).
+
+## Built on Fair Call: what is new since 25b6ddb
+Ticket is my second app in this repo. **Fair Call** (Dev3pack, finished at commit `25b6ddb`, branch `master`) let friends bet on questions that three AI referees settled. Everything below was built for this hackathon after that commit (11 commits, 5 to 6 December 2026).
+
+| Kept from Fair Call | New for this hackathon |
+|---|---|
+| The look and feel of the app (layouts, components, icons), email and Google sign-in, session handling, the database setup | `ticket_oracle`, our own Solana program: locks rules, reads Pyth prices, records official results |
+| | Tickets on the pm-AMM bet vault instead of Fair Call's own market program |
+| | The ticket slate: Fed, CPI, ARS, TRY, CS2, combos, and a new SOL ticket every half hour listed and settled by a keeper |
+| | Solflare sign-in, a practice wallet per account, $5 practice money from a treasury, Circle devnet USDC |
+| | A public numbers page that counts real people only |
+
+Removed on purpose: the AI referees, Fair Call's own token, and the "write your own question" flow. Ticket does not ask an AI who won.
 
 ## How a result is decided
 | Kind | Who can settle | How |
@@ -35,8 +48,10 @@ The people who feel this most are casual fans of real numbers: someone who follo
 Full maths with source references: [`docs/TICKET-MATHS.md`](docs/TICKET-MATHS.md). What is listed and why: [`docs/INVENTORY.md`](docs/INVENTORY.md).
 
 ## What is live on devnet now
-* Fed rate decision 9 Dec, US CPI 10 Dec, USD/ARS 10 Dec, USD/TRY 11 Dec, two combos, and a new SOL price ticket every half hour (listed, launched and settled by a keeper).
-* The CS2 Major final ticket is written and becomes listable on 6 Dec (pm-AMM allows at most 7 days of staking).
+* Fed rate decision 9 Dec, US CPI 10 Dec, USD/ARS 10 Dec, USD/TRY 11 Dec, two combos, and a new SOL price ticket every half hour (listed, launched and settled by a keeper). All use Circle devnet USDC.
+* Official tickets (Fed, CPI, rates, CS2) close for staking before 8 Dec 21:00 Accra but are settled after it (9 to 13 Dec), still inside the judging window.
+* The CS2 Major final ticket is written and becomes listable after 06:05 UTC on 6 Dec (pm-AMM allows at most 7 days of staking). **Not live until then.**
+* Older tickets opened on pm-AMM's practice USDC stay readable and still pay their stakers, but are no longer offered to new people.
 * Real stakes made through the app and the API, with receipts on Solana Explorer.
 
 ## Proof it works

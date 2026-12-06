@@ -108,7 +108,7 @@ function JiroHero({ total }: { total?: number }) {
         <p className="mt-4 text-[15px] text-[#d4d4d8]">{me ? 'Your balance' : 'Starting balance'}</p>
         <p className="num mt-1 text-[48px] font-semibold leading-none tracking-[-0.03em] text-white">${me ? money(me.balance) : '5'}</p>
                 <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[14px] text-[#d4d4d8]">{['Rules locked before any stake', 'One named source per ticket', 'No result means refund', 'Receipt on Solana'].map((t) => <li key={t} className="flex items-center gap-2.5"><Check className="size-4 text-[#a78bfa]" />{t}</li>)}</ul>
-        <Link href={me ? '/tickets' : '/login'} className="mt-6 flex h-12 items-center justify-between rounded-full bg-gradient-to-b from-white to-[#dcd8f0] pl-5 pr-1.5 text-[15px] font-semibold text-black">{me ? 'See my tickets' : 'Get $25 to start'}<span className="grid size-9 place-items-center rounded-full bg-black text-white"><ArrowRight className="size-4" glow={false} /></span></Link>
+        <Link href={me ? '/tickets' : '/login'} className="mt-6 flex h-12 items-center justify-between rounded-full bg-gradient-to-b from-white to-[#dcd8f0] pl-5 pr-1.5 text-[15px] font-semibold text-black">{me ? 'See my tickets' : 'Get $5 to start'}<span className="grid size-9 place-items-center rounded-full bg-black text-white"><ArrowRight className="size-4" glow={false} /></span></Link>
       </div>
     </section>
   );

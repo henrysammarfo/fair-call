@@ -16,7 +16,7 @@ import { USDC_MINT as USDC_MINT_STR, MUSDC_MINT as MUSDC_MINT_STR, CIRCLE_FAUCET
 export const MICRO = 1_000_000n;
 export const MIN_STAKE = 1_000_000n;           // pm-AMM MIN_COMMIT_USDC
 export const MAX_STAKE = 250_000_000n;         // practice cap per stake
-export const HOUSE_SEED = 1_000_000n;          // 1 USDC on each side so every ticket can launch
+export const HOUSE_SEED = 1_000_000n;          // 1 USDC on each side: pm-AMM's smallest stake is 1 USDC, and both sides must be staked to launch
 export const PRACTICE_USDC = 5_000_000n;       // practice money per new account
 export const PRACTICE_SOL = 0.01;              // network fees and position rent for the account's ticket wallet
 export const LP_BPS = 5000;                    // pm-AMM default: half the pot trades, capped on chain at the favourite's share
@@ -30,7 +30,7 @@ export type TicketRow = {
   rule_text: string; rule_hash: string; source_name: string; source_url: string; note: string | null; vault_id: string | null; bet_vault: string | null;
   rule_pda: string | null; market_pda: string | null; commit_end: string; market_end: string; void_grace_secs: number; feed_id: string | null;
   price_account: string | null; strike_raw: string | null; expo: number | null; above: boolean | null; leg_a: string | null; leg_b: string | null;
-  side_a: number | null; side_b: number | null; house_seed_micro: string; collateral_mint: string; status: string; outcome: string | null; evidence_url: string | null;
+  side_a: number | null; side_b: number | null; house_seed_micro: string; collateral_mint: string; hidden?: boolean; status: string; outcome: string | null; evidence_url: string | null;
   evidence_hash: string | null; observed: string | null; featured: boolean; created_at: string;
   create_sig: string | null; rule_sig: string | null; seed_sig: string | null; launch_sig: string | null; resolve_sig: string | null; settle_sig: string | null; void_sig: string | null;
 };
@@ -39,6 +39,9 @@ export type TicketRow = {
 export const ticketMint = (t: { collateral_mint?: string | null }) => new PublicKey(t.collateral_mint || MUSDC_MINT_STR);
 
 const TREASURY_RESERVE = HOUSE_SEED * 2n * 2n; // keep 2 house seeds in the treasury
+export const TREASURY_WARN = 10_000_000n;       // warn below 10 Circle USDC
+/** Circle devnet USDC the Ticket treasury holds right now (house seeds and $5 grants come from it). */
+export async function treasuryUsdc() { return getAccount(conn(), ataOf(USDC_MINT, treasury().publicKey)).then((a) => a.amount).catch(() => 0n); }
 const LOW_TREASURY = `Ticket's USDC treasury is low. Get Circle devnet USDC from ${CIRCLE_FAUCET} (mint ${USDC_MINT_STR}) and try again, or wait until the treasury is topped up.`;
 
 export async function chainNow(): Promise<number> {
@@ -63,6 +66,7 @@ export async function listTicket(spec: ListingSpec): Promise<TicketRow> {
   const marketSecs = Math.floor((spec.market_end.getTime() - spec.commit_end.getTime()) / 1000);
   if (commitSecs < 60 || commitSecs > 7 * 86400) throw new Error('That ticket must close between 1 minute and 7 days from now.');
   if (marketSecs < 330) throw new Error('That ticket must resolve at least 5.5 minutes after it closes.');
+  if ((await treasuryUsdc()) < HOUSE_SEED * 2n) throw new Error(LOW_TREASURY);
   const ruleHash = sha256Hex(spec.rule_text);
   const t = treasury();
   const pm = pmFor(t, USDC_MINT);
@@ -340,13 +344,13 @@ async function paySeats(r: TicketRow, actions: KeeperAction[]) {
 const refundSeats = paySeats;
 
 export type TicketPublic = ReturnType<typeof publicTicket>;
-export function publicTicket(t: TicketRow, v: VaultView | null) {
+export function publicTicket(t: TicketRow, v: VaultView | null, real: { people: number; staked: string } = { people: 0, staked: '0' }) {
   const yes = v?.yesTotal ?? 0n, no = v?.noTotal ?? 0n;
   return {
     id: t.id, slug: t.slug, lane: t.lane, category: t.category, title: t.title, yesMeans: t.yes_means, noMeans: t.no_means, rule: t.rule_text, ruleHash: t.rule_hash,
     source: { name: t.source_name, url: t.source_url }, note: t.note, closesAt: t.commit_end, resolvesAt: t.market_end, voidGraceSecs: t.void_grace_secs,
     status: t.status, outcome: t.outcome, evidenceUrl: t.evidence_url, evidenceHash: t.evidence_hash, observed: t.observed, featured: t.featured,
-    yesBps: oddsBps(yes, no), pot: (yes + no).toString(), yesTotal: yes.toString(), noTotal: no.toString(), bettors: v?.commitCount ?? 0, houseSeed: t.house_seed_micro,
+    yesBps: oddsBps(yes, no), pot: (yes + no).toString(), yesTotal: yes.toString(), noTotal: no.toString(), bettors: real.people, realStaked: real.staked, houseSeed: t.house_seed_micro,
     betVault: t.bet_vault, rulePda: t.rule_pda, market: v?.market ?? t.market_pda, priceBps: v?.priceBps ?? null,
     strike: t.strike_raw && t.expo !== null ? Number(t.strike_raw) * 10 ** t.expo : null, above: t.above,
     legs: t.leg_a ? { a: t.leg_a, b: t.leg_b, sideA: t.side_a, sideB: t.side_b } : null,

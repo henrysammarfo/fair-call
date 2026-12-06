@@ -13,7 +13,16 @@ export async function api<T = unknown>(url: string, init?: RequestInit & { json?
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(body?.error || 'Something went wrong. Try again.', res.status);
-  return body as T;
+  return localize(body) as T;
+}
+/** Chain text names SOL tickets in UTC ("... at 01:30 UTC"). Show that time in the viewer's own zone, with the zone named. */
+function localize(b: unknown): unknown {
+  if (!b || typeof b !== 'object') return b;
+  const o = b as { tickets?: { title?: string; resolvesAt?: string }[]; ticket?: { title?: string; resolvesAt?: string } };
+  const fix = <X extends { title?: string; resolvesAt?: string }>(t: X): X => (t && t.title && t.resolvesAt ? { ...t, title: localTitle(t.title, t.resolvesAt) } : t);
+  if (Array.isArray(o.tickets)) return { ...o, tickets: o.tickets.map(fix) };
+  if (o.ticket && typeof o.ticket === 'object' && 'resolvesAt' in o.ticket) return { ...o, ticket: fix(o.ticket) };
+  return b;
 }
 
 const cache = new Map<string, unknown>();
@@ -64,4 +73,8 @@ export function timeLeft(iso: string, now = Date.now()) {
   if (h < 48) return `${h} h ${m % 60} min`;
   return `${Math.floor(h / 24)} days`;
 }
-export const dateTime = (iso: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+export const dateTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(new Date(iso));
+/** Short date and time in the viewer's own time zone, with the zone named (for example "Sun 6 Dec, 01:30 GMT"). */
+export const zoneTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(new Date(iso));
+/** "SOL above $56.75 at 01:30 UTC" is chain text; show its time in the viewer's zone. */
+export const localTitle = (title: string, endIso: string) => title.replace(/ at \d\d:\d\d UTC$/, ' at ' + new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(new Date(endIso)));

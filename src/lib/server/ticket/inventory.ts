@@ -4,29 +4,29 @@ import 'server-only';
 import { PublicKey } from '@solana/web3.js';
 import { q, one } from '../db';
 import { conn } from '../chain';
-import { listTicket, type ListingSpec, type TicketRow } from './service';
-import { FEEDS, pushFeedPda, decodePriceUpdate } from './oracle';
+import { listTicket, treasuryUsdc, HOUSE_SEED, PRACTICE_USDC, type ListingSpec, type TicketRow } from './service';
+import { FEEDS, pushFeedPda, decodePriceUpdate, USDC_MINT } from './oracle';
 
 const D = (iso: string) => new Date(iso);
 const DAY = 86400;
 
 export const SLATE: Omit<ListingSpec, 'createdBy'>[] = [
   {
-    slug: 'fed-cuts-dec-9', lane: 'official', category: 'Prints', featured: true,
+    slug: 'fed-cuts-dec-9-usdc', lane: 'official', category: 'Prints', featured: true,
     title: 'Fed cuts rates on 9 Dec', yes_means: 'The Fed lowers its target range', no_means: 'The Fed holds or raises',
     rule_text: 'Yes if the FOMC statement released on 9 December 2026 (scheduled 19:00 UTC) lowers the target range for the federal funds rate. No if the statement keeps the range unchanged or raises it. Source: the statement on federalreserve.gov. If no statement is published by 11 December 2026 19:00 UTC, the ticket is not resolved and every stake is refunded.',
     source_name: 'Federal Reserve FOMC statement', source_url: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',
     commit_end: D('2026-12-09T18:00:00Z'), market_end: D('2026-12-09T19:00:00Z'), void_grace_secs: 2 * DAY,
   },
   {
-    slug: 'us-cpi-nov-above-0-2', lane: 'official', category: 'Prints', featured: true,
+    slug: 'us-cpi-nov-above-0-2-usdc', lane: 'official', category: 'Prints', featured: true,
     title: 'US CPI (Nov) above 0.2% m/m', yes_means: 'CPI rose more than 0.2%', no_means: 'CPI rose 0.2% or less',
     rule_text: 'Yes if the BLS Consumer Price Index release scheduled for 10 December 2026 08:30 ET (13:30 UTC) reports a November 2026 CPI-U all items, seasonally adjusted, one-month percent change greater than 0.2 (so 0.3 or higher as published to one decimal). No if it is 0.2 or lower. Source: bls.gov CPI news release. If the release is not published by 12 December 2026 13:30 UTC, every stake is refunded.',
     source_name: 'US Bureau of Labor Statistics CPI release', source_url: 'https://www.bls.gov/cpi/',
     commit_end: D('2026-12-10T12:30:00Z'), market_end: D('2026-12-10T13:30:00Z'), void_grace_secs: 2 * DAY,
   },
   {
-    slug: 'usd-ars-above-1630-dec-10', lane: 'official', category: 'Rates', featured: true,
+    slug: 'usd-ars-above-1630-dec-10-usdc', lane: 'official', category: 'Rates', featured: true,
     title: 'Argentine peso: USD/ARS above 1,630 on 10 Dec', yes_means: 'Official rate above 1,630', no_means: '1,630 or below',
     rule_text: 'Yes if the Banco Central de la República Argentina official USD exchange rate (Comunicación A 3500, "tipoCotizacion" in the BCRA Estadísticas Cambiarias API) for 10 December 2026 is above 1,630.00 pesos per dollar. No if it is 1,630.00 or below. This is the official rate, not the blue, MEP or CCL dollar. If BCRA publishes no rate for 10 December by 12 December 2026 21:00 UTC, every stake is refunded.',
     source_name: 'BCRA official rate (Com. A 3500)', source_url: 'https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD',
@@ -34,7 +34,7 @@ export const SLATE: Omit<ListingSpec, 'createdBy'>[] = [
     commit_end: D('2026-12-09T21:00:00Z'), market_end: D('2026-12-10T21:00:00Z'), void_grace_secs: 2 * DAY,
   },
   {
-    slug: 'usd-try-above-51-dec-11', lane: 'official', category: 'Rates', featured: false,
+    slug: 'usd-try-above-51-dec-11-usdc', lane: 'official', category: 'Rates', featured: false,
     title: 'Turkish lira: USD/TRY above 51.00 on 11 Dec', yes_means: 'TCMB rate above 51.00', no_means: '51.00 or below',
     rule_text: 'Yes if the Central Bank of the Republic of Türkiye indicative exchange rate for US dollar, "ForexSelling", in the rates file published for 11 December 2026 (tcmb.gov.tr/kurlar) is above 51.0000 lira. No if it is 51.0000 or below. If TCMB publishes no rates for 11 December by 13 December 2026 13:00 UTC, every stake is refunded.',
     source_name: 'TCMB indicative rates', source_url: 'https://www.tcmb.gov.tr/kurlar/today.xml',
@@ -42,7 +42,7 @@ export const SLATE: Omit<ListingSpec, 'createdBy'>[] = [
     commit_end: D('2026-12-10T12:00:00Z'), market_end: D('2026-12-11T13:00:00Z'), void_grace_secs: 2 * DAY,
   },
   {
-    slug: 'pgl-major-final-goes-five', lane: 'official', category: 'Esports', featured: true,
+    slug: 'pgl-major-final-goes-five-usdc', lane: 'official', category: 'Esports', featured: true,
     title: 'CS2 Major final goes the full 5 maps', yes_means: 'The Grand Final ends 3–2', no_means: 'It ends 3–0 or 3–1',
     rule_text: 'Yes if the PGL CS2 Major Singapore 2026 Grand Final (best of five, scheduled 13 December 2026) is decided 3–2 according to the official result on pglesports.com. No if it ends 3–0 or 3–1. If the Grand Final is not played or no official result is posted by 15 December 2026 10:00 UTC, every stake is refunded.',
     source_name: 'PGL official results', source_url: 'https://www.pglesports.com/cs2/pgl-major-singapore-2026/',
@@ -51,8 +51,8 @@ export const SLATE: Omit<ListingSpec, 'createdBy'>[] = [
 ];
 
 export const COMBOS: { slug: string; a: string; sa: 1 | 2; b: string; sb: 1 | 2; title: string }[] = [
-  { slug: 'combo-cpi-hot-and-peso-weaker', a: 'us-cpi-nov-above-0-2', sa: 1, b: 'usd-ars-above-1630-dec-10', sb: 1, title: 'CPI above 0.2% + peso above 1,630' },
-  { slug: 'combo-fed-cut-and-cpi-cool', a: 'fed-cuts-dec-9', sa: 1, b: 'us-cpi-nov-above-0-2', sb: 2, title: 'Fed cuts + CPI 0.2% or less' },
+  { slug: 'combo-cpi-hot-and-peso-weaker-usdc', a: 'us-cpi-nov-above-0-2-usdc', sa: 1, b: 'usd-ars-above-1630-dec-10-usdc', sb: 1, title: 'CPI above 0.2% + peso above 1,630' },
+  { slug: 'combo-fed-cut-and-cpi-cool-usdc', a: 'fed-cuts-dec-9-usdc', sa: 1, b: 'us-cpi-nov-above-0-2-usdc', sb: 2, title: 'Fed cuts + CPI 0.2% or less' },
 ];
 
 export async function listInventory(only: string[] | null) {
@@ -89,8 +89,9 @@ export async function listInventory(only: string[] | null) {
 
 /** Rolling SOL window: keeps one open "SOL above $X at HH:MM UTC" ticket, strike = live Pyth price rounded to $0.25 (about 50/50). */
 export async function autoListSol() {
-  const open = await one<{ n: string }>(`select count(*)::text n from tickets where lane = 'price' and status = 'open' and commit_end > now() + interval '15 minutes'`);
+  const open = await one<{ n: string }>(`select count(*)::text n from tickets where lane = 'price' and status = 'open' and hidden = false and collateral_mint = $1 and commit_end > now() + interval '15 minutes'`, [USDC_MINT.toBase58()]);
   if (Number(open?.n ?? 0) > 0) return { skipped: 'one is open' };
+  if ((await treasuryUsdc()) < HOUSE_SEED * 2n + PRACTICE_USDC) return { skipped: 'treasury low: needs Circle devnet USDC from faucet.circle.com' };
   const info = await conn().getAccountInfo(pushFeedPda(FEEDS.SOL));
   const p = info ? decodePriceUpdate(info.data as Buffer) : null;
   if (!p || !p.full || Date.now() / 1000 - p.publishTime > 300) return { skipped: 'no fresh Pyth price' };
