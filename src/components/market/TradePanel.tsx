@@ -12,7 +12,7 @@ import { explorer, type Market } from '@/lib/client/types';
 import { estimatePayout } from '@/lib/ticket-math';
 import { waitForSolflare, connect, signAndSend, isPhone, openInSolflare } from '@/lib/client/wallet';
 
-const ADD = [1, 5, 10, 25];
+const CHIPS = [1, 2, 5];
 const MIN_BET = 1, MAX_BET = 250;
 
 /** The bet ticket: pick a side, set an amount, see what you could win, place it. Every state says what is happening.
@@ -22,7 +22,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; onDo
   const toast = useToast();
   const t = m.ticket;
   const [side, setSide] = useState<'yes' | 'no'>(initialSide);
-  const [amount, setAmount] = useState('5');
+  const [amount, setAmount] = useState('1');
   const [state, setState] = useState<MorphState>('idle');
   const [err, setErr] = useState('');
   const yesPct = pct(m.price_yes_bps);
@@ -67,7 +67,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; onDo
     <div>
       <div className="squircle mb-4 grid size-12 place-items-center bg-accent-soft text-accent [--r-lg:14px]"><Wallet className="size-6" aria-hidden /></div>
       <h2 className="text-[18px] font-semibold">Sign in to stake</h2>
-      <p className="mb-5 mt-1 text-[14.5px] text-muted">You get $25 of practice money to start. No wallet needed, or sign in with Solflare.</p>
+      <p className="mb-5 mt-1 text-[14.5px] text-muted">You get $5 of practice money to start. No wallet needed, or sign in with Solflare.</p>
       <Link href={`/login?next=/now/${m.slug}`} className="press inline-flex h-12 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-page">Sign in to stake</Link>
     </div>
   );
@@ -101,7 +101,7 @@ export function TradePanel({ m, onDone, initialSide = 'yes' }: { m: Market; onDo
             className="num w-full min-w-0 bg-transparent pl-1 text-[40px] font-semibold leading-none tracking-[-0.03em] outline-none" />
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {ADD.map((q) => <button key={q} onClick={() => setAmount(String(Math.round(((Number(amount) || 0) + q) * 100) / 100))} className="press num h-9 rounded-full bg-raised px-3.5 text-[13px] font-semibold text-ink-2 shadow-[var(--shadow-soft)] hover:text-ink">+${q}</button>)}
+          {CHIPS.map((q) => <button key={q} type="button" aria-pressed={n === q} onClick={() => setAmount(String(q))} className={clsx('press num h-9 rounded-full px-3.5 text-[13px] font-semibold shadow-[var(--shadow-soft)]', n === q ? 'bg-ink text-page' : 'bg-raised text-ink-2 hover:text-ink')}>${q}</button>)}
           <button onClick={() => setAmount(String(Math.floor(Math.min(bal, MAX_BET))))} className="press h-9 rounded-full bg-raised px-3.5 text-[13px] font-semibold text-ink-2 shadow-[var(--shadow-soft)] hover:text-ink">Max</button>
         </div>
       </div>

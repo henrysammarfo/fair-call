@@ -106,7 +106,7 @@ function JiroHero({ total }: { total?: number }) {
         <p className="inline-flex items-center gap-2 rounded-full bg-white/[.06] px-3 py-1 text-[12px] text-[#e4e4e7] ring-1 ring-white/10"><i className="size-1.5 rounded-full bg-[#ef4444]" />Practice balance</p>
         <div className="mt-4 flex items-center gap-3"><p className="rotate-[-3deg] rounded-[10px] bg-[#ef4444] px-3 py-1 font-[family-name:var(--font-archivo)] text-[30px] font-extrabold italic text-white shadow-[0_0_30px_-6px_#ef4444]">0 FEES</p><Gift className="size-8 text-white" style={{ ['--icon-accent' as string]: '#ef4444' }} /></div>
         <p className="mt-4 text-[15px] text-[#d4d4d8]">{me ? 'Your balance' : 'Starting balance'}</p>
-        <p className="num mt-1 text-[48px] font-semibold leading-none tracking-[-0.03em] text-white">${me ? money(me.balance) : '25'}</p>
+        <p className="num mt-1 text-[48px] font-semibold leading-none tracking-[-0.03em] text-white">${me ? money(me.balance) : '5'}</p>
                 <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[14px] text-[#d4d4d8]">{['Rules locked before any stake', 'One named source per ticket', 'No result means refund', 'Receipt on Solana'].map((t) => <li key={t} className="flex items-center gap-2.5"><Check className="size-4 text-[#a78bfa]" />{t}</li>)}</ul>
         <Link href={me ? '/tickets' : '/login'} className="mt-6 flex h-12 items-center justify-between rounded-full bg-gradient-to-b from-white to-[#dcd8f0] pl-5 pr-1.5 text-[15px] font-semibold text-black">{me ? 'See my tickets' : 'Get $25 to start'}<span className="grid size-9 place-items-center rounded-full bg-black text-white"><ArrowRight className="size-4" glow={false} /></span></Link>
       </div>
@@ -122,7 +122,7 @@ function PhoneHero({ total, status }: { total?: number; status: string }) {
       <span className="tk-shade pointer-events-none absolute inset-0" aria-hidden />
       <div className="relative flex items-center gap-2">
         <span className="inline-flex h-8 items-center gap-2 rounded-full bg-black/25 pl-1 pr-3 text-[12.5px] ring-1 ring-white/15 backdrop-blur"><span className="rounded-full bg-white/15 px-2 py-0.5 num">{total ?? '·'}</span>{status === 'settled' ? 'settled' : status === 'closing' ? 'waiting' : 'open'} · rules locked</span>
-        <Link href={me ? '/account' : '/login'} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-black/25 px-3 text-[12.5px] ring-1 ring-white/15 backdrop-blur"><span className="num font-semibold">${me ? money(me.balance) : '25'}</span><span className="text-white/70">{me ? 'test USDC' : 'to start'}</span></Link>
+        <Link href={me ? '/account' : '/login'} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-black/25 px-3 text-[12.5px] ring-1 ring-white/15 backdrop-blur"><span className="num font-semibold">${me ? money(me.balance) : '5'}</span><span className="text-white/70">{me ? 'USDC' : 'to start'}</span></Link>
       </div>
       <h1 className="relative mt-5 text-[34px] font-medium leading-[1.04] tracking-[-0.035em]">What happens next?<br /><span className="text-white/60">Rules locked first.</span></h1>
       <p className="relative mt-2.5 text-[14.5px] text-white/80">Pick a ticket, stake Yes or No, keep the receipt.</p>

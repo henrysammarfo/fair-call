@@ -23,7 +23,7 @@ The people who feel this most are casual fans of real numbers: someone who follo
 * **Four taps or fewer.** Open a ticket, pick Yes or No, pick an amount, confirm.
 * **Odds come from the people in it.** Each ticket is a pm-AMM bet vault: stakes set the starting odds, the losing side's stakes pay the winners, and Ticket takes **no fee**. Outside traders on pm-AMM pay pm-AMM's 2% swap fee; half of it goes back into the pot.
 * **If nobody can settle it, everyone is refunded**, by pm-AMM's permissionless void.
-* **Sign in with email (no wallet needed) or Solflare.** Email accounts get a managed devnet wallet and $25 of Circle devnet USDC from Ticket's treasury; we pay the fees. You can also get USDC from [Circle's faucet](https://faucet.circle.com).
+* **Sign in with email (no wallet needed) or Solflare.** Email accounts get a managed devnet wallet and $5 of Circle devnet USDC from Ticket's treasury; we pay the fees. You can also get USDC from [Circle's faucet](https://faucet.circle.com).
 
 ## How a result is decided
 | Kind | Who can settle | How |

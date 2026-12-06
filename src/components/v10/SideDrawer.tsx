@@ -91,7 +91,7 @@ export function SideDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               </div>
             </div>
             <div className="dr-foot space-y-3 p-4">
-              <Link href={me ? '/now' : '/login'} className="dr-cta flex h-[52px] items-center justify-between rounded-full pl-5 pr-1.5 text-[15.5px] font-semibold">{me ? 'Open the app' : 'Start with $25 practice money'}<span className="grid size-10 place-items-center rounded-full bg-black text-white"><I.ArrowRight className="size-4" glow={false} /></span></Link>
+              <Link href={me ? '/now' : '/login'} className="dr-cta flex h-[52px] items-center justify-between rounded-full pl-5 pr-1.5 text-[15.5px] font-semibold">{me ? 'Open the app' : 'Start with $5 practice money'}<span className="grid size-10 place-items-center rounded-full bg-black text-white"><I.ArrowRight className="size-4" glow={false} /></span></Link>
               <a href={SITE.programUrl} target="_blank" rel="noreferrer" className="dr-mute flex items-center justify-center gap-2 text-[12px]"><SolanaMark className="size-3.5" />Program on Solana devnet<I.ArrowUpRight className="size-3.5" glow={false} /></a>
             </div>
           </motion.aside>

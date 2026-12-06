@@ -17,7 +17,7 @@ export const MICRO = 1_000_000n;
 export const MIN_STAKE = 1_000_000n;           // pm-AMM MIN_COMMIT_USDC
 export const MAX_STAKE = 250_000_000n;         // practice cap per stake
 export const HOUSE_SEED = 1_000_000n;          // 1 USDC on each side so every ticket can launch
-export const PRACTICE_USDC = 25_000_000n;      // practice money per new account
+export const PRACTICE_USDC = 5_000_000n;       // practice money per new account
 export const PRACTICE_SOL = 0.01;              // network fees and position rent for the account's ticket wallet
 export const LP_BPS = 5000;                    // pm-AMM default: half the pot trades, capped on chain at the favourite's share
 
@@ -117,7 +117,7 @@ async function houseSeed(betVault: PublicKey, mint: PublicKey) {
   return sig;
 }
 
-/** Once per account: send $25 of Circle devnet USDC from the Ticket treasury. New accounts and accounts that only received legacy mUSDC are eligible (welcome_usdc_at). */
+/** Once per account: send $5 of Circle devnet USDC from the Ticket treasury. New accounts and accounts that only received legacy mUSDC are eligible (welcome_usdc_at). Users who already received practice money keep it. */
 export async function fundPractice(userId: string) {
   const claimed = await one<{ seat_pubkey: string; wallet_login: string | null }>(
     `update users set welcome_usdc_at = now() where id = $1 and welcome_usdc_at is null returning seat_pubkey, wallet_login`,

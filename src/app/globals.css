@@ -190,3 +190,13 @@ body {
 .fci-tile-solid { background: linear-gradient(180deg, #24242a, #0c0c0f); color: #f4f4f5; }
 .fci-tile-lit { box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 1px color-mix(in oklab, var(--lit) 45%, transparent), 0 0 28px -6px color-mix(in oklab, var(--lit) 60%, transparent); }
 [data-theme=light] .fci-tile:not(.fci-tile-solid), .ref-light .fci-tile:not(.fci-tile-solid) { background: linear-gradient(180deg, #fff, #f3f3f5); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .07), 0 6px 16px -8px rgb(0 0 0 / .25); }
+/* Empty-state icon plate: solid dark tile in dark mode (not a glaring white square), paper in light. Icon is 32px, centred in the 64px tile. */
+.fci-tile-empty { width: 64px; height: 64px; border-radius: 20px; }
+.fci-tile-empty svg { width: 32px !important; height: 32px !important; display: block; margin: 0; }
+.fci-tile-empty .fci-glow .fci-a { filter: none; }
+[data-theme=light] .fci-tile-empty {
+  background: linear-gradient(180deg, #fff, #f3f3f5);
+  color: var(--c-ink);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .07), 0 6px 16px -8px rgb(0 0 0 / .25);
+}
+

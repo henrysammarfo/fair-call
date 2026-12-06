@@ -50,10 +50,10 @@ export const LockedSeal = () => <Pill tone="yes"><ShieldCheck className="size-3.
 
 export function Skeleton({ className }: { className?: string }) { return <div className={clsx('skeleton', className)} aria-hidden />; }
 
-export function Empty({ icon, title, text, action }: { icon: ReactNode; title: string; text: string; action?: ReactNode }) {
+export function Empty({ icon, title, text, action, bare }: { icon: ReactNode; title: string; text: string; action?: ReactNode; bare?: boolean }) {
   return (
-    <div className="card flex flex-col items-center px-6 py-12 text-center">
-      <span className="fci-tile fci-tile-lit mb-5 !size-16 !rounded-[20px] [&>svg]:!size-7">{icon}</span>
+    <div className={clsx(!bare && 'card', 'flex flex-col items-center px-6 py-12 text-center')}>
+      <span className="fci-tile fci-tile-solid fci-tile-empty mb-5 !size-16 !rounded-[20px]">{icon}</span>
       <h2 className="text-[19px] font-semibold">{title}</h2>
       <p className="mt-1.5 max-w-sm text-[15px] leading-relaxed text-muted">{text}</p>
       {action ? <div className="mt-6">{action}</div> : null}
