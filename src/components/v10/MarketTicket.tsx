@@ -7,10 +7,11 @@ import { money, pct, timeLeft } from '@/lib/client/api';
 import type { Market } from '@/lib/client/types';
 import { art } from './shared';
 import { Face, FaceStack } from '@/components/Face';
+import { twoTone } from '@/lib/client/titleDisplay';
+export { twoTone };
 
 /* Phone market card in the style Henry picked on the market page: a painted (copper-glass) stage,
    a glass pill kicker, a two-tone question, and a frosted ticket with the live chance and Yes / No. */
-export function twoTone(q: string) { const w = q.split(' '); const h = Math.ceil(w.length / 2); return <>{w.slice(0, h).join(' ')} <span className="opacity-60">{w.slice(h).join(' ')}</span></>; }
 
 export function MarketTicket({ m, now, className, big = false }: { m: Market & { spark?: number[] }; now: number; className?: string; big?: boolean }) {
   const yes = pct(m.price_yes_bps); const final = m.status === 'settled' || m.status === 'review';

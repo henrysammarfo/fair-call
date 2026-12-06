@@ -16,6 +16,7 @@ import { SolanaMark, PollarMark, NeonMark, VercelMark, SolflareMark, GithubMark,
 import { Logo, LogoMark } from '@/components/Logo';
 import { art, chance, ease, word } from './shared';
 import { MarketTicket, MarketTicketSkeleton } from './MarketTicket';
+import { TitleText } from '@/lib/client/titleDisplay';
 const Shader = dynamic(() => import('./TideShader'), { ssr: false, loading: () => <div className="t-still" aria-hidden /> });
 
 /* ================= 1. HERO — Himanshu "Scrolltide" (Henry's pick C, unchanged) ================= */
@@ -45,7 +46,7 @@ function HeroWide() {
         <div className="grid gap-6 sm:grid-cols-[1.1fr_1fr] sm:items-center">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[.1em] text-[#9a9aa6]">{m.category} · {settled ? 'settled' : 'open'}</p>
-            <p className="mt-2 text-[19px] font-semibold leading-snug sm:text-[22px]">{m.question}</p>
+            <p className="mt-2 text-[19px] font-semibold leading-snug sm:text-[22px]"><TitleText text={m.question} /></p>
             <p className="mt-3 flex items-center gap-2 font-mono text-[12px] text-[#9a9aa6]"><I.Lock className="size-3.5" />Rule locked · proof {t.ruleHash.slice(0, 8)}…</p>
           </div>
           <div className="flex items-center gap-3">
@@ -113,7 +114,7 @@ export function MarketsViktor() {
                 <p className="absolute bottom-3 left-4 font-[family-name:var(--font-archivo)] text-[56px] font-extrabold leading-none text-white" style={{ fontVariationSettings: "'wdth' 110" }}>{m.status === 'settled' ? word(m.outcome) : `${chance(m)}%`}</p>
                 <p className="absolute bottom-4 right-4 text-right font-mono text-[11px] uppercase text-white/75">{m.status === 'settled' ? 'result' : 'on yes'}</p>
               </div>
-              <div className="mt-3 flex items-start gap-3"><p className="line-clamp-2 min-w-0 flex-1 text-[15.5px] font-semibold leading-snug text-white group-hover:underline">{m.question}</p><span className="mt-0.5 shrink-0 text-[13px] text-[#a1a1aa]">{m.category}</span></div>
+              <div className="mt-3 flex items-start gap-3"><p className="line-clamp-2 min-w-0 flex-1 text-[15.5px] font-semibold leading-snug text-white group-hover:underline"><TitleText text={m.question} /></p><span className="mt-0.5 shrink-0 text-[13px] text-[#a1a1aa]">{m.category}</span></div>
             </Link>
           )) : Array.from({ length: 4 }, (_, i) => <div key={i} className="w-[78%] shrink-0 sm:w-auto"><div className="skeleton aspect-[16/10] !rounded-[14px]" /><div className="skeleton mt-3 h-5 w-4/5" /></div>)}
           {rows && rows.length === 0 ? <p className="col-span-full py-10 text-center text-[#a1a1aa]">Nothing here right now. <Link href="/new" className="text-white underline">Make a combo</Link>, or check back: a new SOL ticket opens every half hour.</p> : null}
@@ -377,7 +378,7 @@ function MiniShot({ m, className }: { m?: Market; className?: string }) {
   return (
     <div className={clsx('w-[230px] overflow-hidden rounded-[10px] bg-[#0d0d0d] p-2 shadow-[0_30px_60px_-20px_#000] ring-1 ring-white/15', className)}>
       <div className="on-art relative h-[120px] rounded-[6px]" style={{ background: art(m?.category ?? 'Tech') }}><p className="absolute bottom-2 left-3 font-[family-name:var(--font-archivo)] text-[34px] font-extrabold text-white">{m ? `${chance(m)}%` : '·'}</p></div>
-      {m ? <p className="mt-2 line-clamp-2 px-1 text-[12px] font-semibold text-white">{m.question}</p> : <div className="skeleton mx-1 mt-2 h-8" />}
+      {m ? <p className="mt-2 line-clamp-2 px-1 text-[12px] font-semibold text-white"><TitleText text={m.question} /></p> : <div className="skeleton mx-1 mt-2 h-8" />}
       <div className="mt-2 flex gap-1 px-1 pb-1"><span className="flex-1 rounded bg-[#4ade80] py-1 text-center text-[10px] font-bold text-black">Yes</span><span className="flex-1 rounded bg-white/10 py-1 text-center text-[10px] text-white">No</span></div>
     </div>
   );

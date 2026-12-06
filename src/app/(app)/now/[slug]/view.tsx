@@ -13,6 +13,7 @@ import { api, money, pct, useApi, zoneTime } from '@/lib/client/api';
 import { useSession } from '@/lib/client/session';
 import { explorer, toMarket, type TicketDetail } from '@/lib/client/types';
 import { FaceStack } from '@/components/Face';
+import { twoTone, TitleText } from '@/lib/client/titleDisplay';
 import { waitForSolflare, connect, signAndSend } from '@/lib/client/wallet';
 
 const utc = zoneTime;
@@ -112,7 +113,7 @@ export function TicketView({ slug }: { slug: string }) {
         <div className={final ? 'grid grid-cols-1 gap-8 [&>*]:min-w-0' : 'grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_400px] [&>*]:min-w-0'}>
           <div>
             <p className="inline-flex h-8 items-center gap-2 rounded-full bg-black/25 pl-1.5 pr-3 text-[12.5px] ring-1 ring-white/15 backdrop-blur"><span className="rounded-full bg-white/15 px-2 py-0.5">{m.category}</span>{closed ? 'Staking closed' : 'Staking closes'} {utc(t.closesAt)}</p>
-            <h1 className="break-anywhere mt-5 text-[clamp(30px,4vw,50px)] font-medium leading-[1.05] tracking-[-0.035em]">{(() => { const w = t.title.split(' '); const h = Math.ceil(w.length / 2); return <>{w.slice(0, h).join(' ')} <span className="text-white/60">{w.slice(h).join(' ')}</span></>; })()}</h1>
+            <h1 className="break-anywhere mt-5 text-[clamp(30px,4vw,50px)] font-medium leading-[1.05] tracking-[-0.035em]">{twoTone(t.title, 'text-white/60')}</h1>
             <div className="mt-5 flex flex-wrap items-center gap-2"><StatusPill m={m} now={now} /></div>
             <div className="mt-6 flex items-center gap-3 text-[13.5px] text-white/85"><FaceStack faces={m.faces} total={m.traders} size={28} ring="ring-black/30" /><span className="num">{m.traders} {m.traders === 1 ? 'person' : 'people'} · ${money(t.pot)} pot · rule locked on Solana</span></div>
           </div>
@@ -157,7 +158,7 @@ export function TicketView({ slug }: { slug: string }) {
               <h2 id="legs-h" className="text-[18px] font-semibold">The two legs</h2>
               <ul className="mt-3 space-y-2">{legs.map((l) => (
                 <li key={l.id}><Link href={`/now/${l.slug}`} className="press flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-well px-3.5 py-2.5">
-                  <span className="min-w-0 text-[15px]"><b className={l.side === 1 ? 'mr-1.5 font-semibold text-yes' : 'mr-1.5 font-semibold text-no'}>{l.side === 1 ? 'Yes' : 'No'}</b>{l.title}</span>
+                  <span className="min-w-0 text-[15px]"><b className={l.side === 1 ? 'mr-1.5 font-semibold text-yes' : 'mr-1.5 font-semibold text-no'}>{l.side === 1 ? 'Yes' : 'No'}</b><TitleText text={l.title} /></span>
                   <Pill tone={l.outcome === 'yes' ? 'yes' : l.outcome === 'no' ? 'no' : 'neutral'}>{l.outcome ? `Answer: ${l.outcome === 'yes' ? 'Yes' : 'No'}` : l.status === 'voided' ? 'Refunded' : 'Waiting'}</Pill></Link></li>))}
               </ul>
             </section>

@@ -6,6 +6,7 @@ import { Clock, CheckCircle2, XCircle, Scale, Sparkles } from '@/components/icon
 import { Pill, Roll, Sparkline } from './ui';
 import type { Market } from '@/lib/client/types';
 import { money, pct, timeLeft } from '@/lib/client/api';
+import { TitleText } from '@/lib/client/titleDisplay';
 import { art } from './v10/shared';
 import { Face, FaceStack } from '@/components/Face';
 
@@ -31,7 +32,7 @@ export function MarketCard({ m, now, i = 0 }: { m: Market & { spark?: number[] }
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: Math.min(i, 8) * 0.04, ease: [0.23, 1, 0.32, 1] }} className="h-full">
       <Link href={`/now/${m.slug}`} className="press group flex h-full flex-col overflow-hidden rounded-[14px] bg-[#141418] ring-1 ring-white/[.08] transition-shadow hover:ring-[#8b5cf6]/60 hover:shadow-[0_0_40px_-12px_#8b5cf6]">
         <div className="px-3.5 pb-3 pt-3">
-          <h3 className="break-anywhere line-clamp-2 min-h-[2.6em] text-[15px] font-semibold leading-snug text-white">{m.question}</h3>
+          <h3 className="break-anywhere line-clamp-2 min-h-[2.6em] text-[15px] font-semibold leading-snug text-white"><TitleText text={m.question} /></h3>
           <p className="mt-1 flex items-center gap-2 text-[12.5px] text-[#9a9aa6]">{m.category} · {meta}{m.is_example ? <span className="ml-auto font-mono text-[10px] uppercase tracking-[.08em] text-[#c4b5fd]">Example</span> : null}</p>
         </div>
         <div className="on-art relative mx-1.5 mb-1.5 mt-auto aspect-[16/9] overflow-hidden rounded-[10px]" style={{ background: art(m.category) }}>

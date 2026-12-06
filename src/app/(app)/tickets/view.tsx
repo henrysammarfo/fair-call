@@ -14,6 +14,7 @@ import { useMarkets } from '@/lib/client/markets';
 import { toMarket, explorer, type Market, type MyTicket, type Ticket as TicketT } from '@/lib/client/types';
 import { betPayout } from '@/lib/ticket-math';
 import { waitForSolflare, connect, signAndSend } from '@/lib/client/wallet';
+import { TitleText } from '@/lib/client/titleDisplay';
 
 /* Fair Call's position row, fed by Ticket's stakes (one row per ticket and side) joined to the live ticket list. */
 type Position = { market: Market; yes: string; no: string; paid: string; claimed: { amount: string; sig: string } | null; stakes: { side: 'yes' | 'no'; sig: string }[] };
@@ -60,7 +61,7 @@ function Row({ p, now, onCollect, busy }: { p: Position; now: number; onCollect:
             <span className={clsx('rounded-full px-2 py-0.5 text-[12px] font-semibold', side === 'yes' ? 'bg-yes-soft text-yes' : side === 'no' ? 'bg-no-soft text-no' : 'bg-raised text-ink-2')}>{side === 'both' ? 'Both sides' : side === 'yes' ? 'Yes' : 'No'}</span>
             <span className="rounded-full bg-well px-2 py-0.5 font-mono text-[11px] uppercase tracking-[.06em] text-muted">{chip}</span>
           </div>
-          <h3 className="break-anywhere line-clamp-2 text-[16px] font-semibold leading-snug group-hover:text-ink-2">{m.question}</h3>
+          <h3 className="break-anywhere line-clamp-2 text-[16px] font-semibold leading-snug group-hover:text-ink-2"><TitleText text={m.question} /></h3>
         </div>
         <ChevronRight className="mt-1 size-5 shrink-0 text-faint" aria-hidden />
       </Link>

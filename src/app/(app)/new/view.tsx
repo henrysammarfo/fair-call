@@ -11,6 +11,7 @@ import { useToast } from '@/components/Toast';
 import { useNow, ErrorBox, Skeleton } from '@/components/ui';
 import { api, useApi, zoneTime } from '@/lib/client/api';
 import type { Ticket } from '@/lib/client/types';
+import { TitleText } from '@/lib/client/titleDisplay';
 
 /* /new is Fair Call's /make page (film aura intro, mk-card approval card with labelled cells, Cancel · Approve and lock)
    with the chat swapped for a two-leg picker: Ticket combos join two open tickets and pay only if both hit. */
@@ -36,7 +37,7 @@ function LegCard({ n, legs, value, other, onChange }: { n: 1 | 2; legs: Ticket[]
         return (
           <div key={t.id} className="mk-cell px-4 py-3">
             <button type="button" onClick={() => onChange(on ? null : { t, side: 1 })} aria-pressed={on} className="press flex w-full items-start gap-3 text-left">
-              <span className="min-w-0 flex-1"><span className="block font-mono text-[10.5px] uppercase tracking-[.1em] text-muted">{t.category} · closes {clock(t.closesAt)}</span><span className={clsx('mt-1 block text-[14.5px] leading-snug [overflow-wrap:anywhere]', on ? 'font-semibold text-ink' : 'text-ink-2')}>{t.title}</span></span>
+              <span className="min-w-0 flex-1"><span className="block font-mono text-[10.5px] uppercase tracking-[.1em] text-muted">{t.category} · closes {clock(t.closesAt)}</span><span className={clsx('mt-1 block text-[14.5px] leading-snug [overflow-wrap:anywhere]', on ? 'font-semibold text-ink' : 'text-ink-2')}><TitleText text={t.title} /></span></span>
             </button>
             <AnimatePresence initial={false}>{on ? (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
@@ -73,7 +74,7 @@ export function NewView() {
       clearInterval(iv); setSlug(r.slug); setState('locked'); toast('Locked. Your combo is live.');
     } catch (e) { clearInterval(iv); setState('pending'); toast((e as Error).message || 'Try again.', 'bad'); }
   }
-  const side = (l: NonNullable<Leg>) => <><i className={clsx('mr-2 inline-block size-2 rounded-full align-middle', l.side === 1 ? 'bg-yes' : 'bg-no')} /><b className="font-semibold">{l.side === 1 ? 'Yes' : 'No'}</b> · {l.t.title}</>;
+  const side = (l: NonNullable<Leg>) => <><i className={clsx('mr-2 inline-block size-2 rounded-full align-middle', l.side === 1 ? 'bg-yes' : 'bg-no')} /><b className="font-semibold">{l.side === 1 ? 'Yes' : 'No'}</b> · <TitleText text={l.t.title} /></>;
 
   return (
     <NeedSignIn next="/new" why="Sign in to make a combo. It takes a few seconds with Google, email or Solflare.">

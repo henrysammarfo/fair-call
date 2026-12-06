@@ -9,6 +9,7 @@ import { Button, Empty, ErrorBox } from '@/components/ui';
 import { MorphButton, type MorphState } from '@/components/motion';
 import { money, useApi, zoneTime } from '@/lib/client/api';
 import { explorer, type Ticket } from '@/lib/client/types';
+import { TitleText } from '@/lib/client/titleDisplay';
 
 /* Fair Call's /proof page (GitHub repository layout from woodxbt's capture: breadcrumb + Public badge, tab bar with counters,
    toolbar, latest-commit bar, file list, README card, About sidebar), fed by Ticket's live numbers and finished tickets. */
@@ -32,7 +33,7 @@ function Row({ t }: { t: Ticket }) {
     <li className="border-t border-[var(--gh-line)] first:border-t-0">
       <div className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 px-4 py-3 lg:items-center lg:py-2.5 hover:bg-[var(--gh-bg)] lg:grid-cols-[20px_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,.9fr)_90px]">
         <svg viewBox="0 0 16 16" className="mt-0.5 size-4 text-[#54aeff] lg:mt-0" aria-hidden><path fill="currentColor" d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z" /></svg>
-        <Link href={`/now/${t.slug}`} className="line-clamp-2 min-w-0 text-[14.5px] font-medium leading-snug text-[#1f2328] hover:text-[#0969da] hover:underline lg:truncate lg:font-normal" title={t.title}>{t.title}</Link>
+        <Link href={`/now/${t.slug}`} className="line-clamp-2 min-w-0 text-[14.5px] font-medium leading-snug text-[#1f2328] hover:text-[#0969da] hover:underline lg:truncate lg:font-normal" title={t.title}><TitleText text={t.title} /></Link>
         <p className="col-start-2 row-start-2 line-clamp-2 min-w-0 text-[13.5px] leading-snug text-[#59636e] lg:truncate lg:col-start-auto lg:row-start-auto"><b className={clsx('mr-1.5 font-semibold', tone)}>{word}</b>{t.observed ?? t.category}</p>
         <div className="col-start-2 row-start-3 flex min-w-0 items-center gap-1.5 lg:col-start-auto lg:row-start-auto">
           {sig ? <><span className="truncate font-mono text-[12px] text-[#59636e]" title={sig}>{mid(sig)}</span><Copy text={sig} /><a href={explorer('tx', sig)} target="_blank" rel="noreferrer noopener" aria-label="Open on Solana explorer" className="grid size-7 shrink-0 place-items-center rounded-md text-[#59636e] hover:bg-black/5 hover:text-[#0969da]"><ArrowUpRight className="size-4" glow={false} /></a></> : <span className="font-mono text-[12px] text-[#8c959f]">no tx yet</span>}
@@ -85,7 +86,7 @@ export default function Numbers() {
             <div className="flex items-center gap-2 border-b border-[var(--gh-line)] bg-[var(--gh-bg)] px-4 py-2.5 text-[13px]">
               <LogoMark className="size-5" />
               <b className="shrink-0">Latest result</b>
-              <span className="min-w-0 flex-1 truncate text-[#59636e]">{last ? `settled “${last.title}”` : 'waiting for the first result'}</span>
+              <span className="min-w-0 flex-1 truncate text-[#59636e]">{last ? <>settled “<TitleText text={last.title} />”</> : 'waiting for the first result'}</span>
               <span className="ml-auto shrink-0 font-mono text-[12px] text-[#59636e]">{last?.sigs.settle ? last.sigs.settle.slice(0, 7) : ''}</span>
             </div>
             {error && !data ? <div className="p-4"><ErrorBox message={error.message} onRetry={reload} /></div> : loading && !data ? (
