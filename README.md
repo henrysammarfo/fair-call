@@ -57,6 +57,9 @@ Full maths with source references: [`docs/TICKET-MATHS.md`](docs/TICKET-MATHS.md
 ## Proof it works
 Rust unit tests 6/6, local-validator tests against the real pm-AMM binary 37/37, app and API tests 17/17, load tests with 0 errors, and checks on phone and desktop sizes. The deployed program matches the local build byte for byte. Everything, including what is *not* tested, is in [`TESTING.md`](TESTING.md).
 
+## What is on chain
+Money, stakes, rules and results are on Solana; the database is an index. The full list, what we can and cannot change, and a script that checks our records against the chain are in [`docs/ON-CHAIN-AUDIT.md`](docs/ON-CHAIN-AUDIT.md).
+
 ## Risks you should know
 * Devnet only, test money only. **Not audited**, and pm-AMM says it has no third-party audit either.
 * Official tickets trust one attester key.

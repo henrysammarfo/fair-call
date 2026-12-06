@@ -123,6 +123,8 @@ async function houseSeed(betVault: PublicKey, mint: PublicKey) {
 
 /** Once per account: send $5 of Circle devnet USDC from the Ticket treasury. New accounts and accounts that only received legacy mUSDC are eligible (welcome_usdc_at). Users who already received practice money keep it. */
 export async function fundPractice(userId: string) {
+  // Our own test accounts never draw from the treasury unless an operator turns that on (each test run used to cost $5).
+  if (process.env.TICKET_TEST_GRANTS !== '1' && (await one<{ is_test: boolean }>('select is_test from users where id = $1', [userId]))?.is_test) return null;
   const claimed = await one<{ seat_pubkey: string; wallet_login: string | null }>(
     `update users set welcome_usdc_at = now() where id = $1 and welcome_usdc_at is null returning seat_pubkey, wallet_login`,
     [userId],
@@ -344,13 +346,13 @@ async function paySeats(r: TicketRow, actions: KeeperAction[]) {
 const refundSeats = paySeats;
 
 export type TicketPublic = ReturnType<typeof publicTicket>;
-export function publicTicket(t: TicketRow, v: VaultView | null, real: { people: number; staked: string } = { people: 0, staked: '0' }) {
+export function publicTicket(t: TicketRow, v: VaultView | null, real: { people: number; staked: string; faces: { a: string; n: string }[] } = { people: 0, staked: '0', faces: [] }) {
   const yes = v?.yesTotal ?? 0n, no = v?.noTotal ?? 0n;
   return {
     id: t.id, slug: t.slug, lane: t.lane, category: t.category, title: t.title, yesMeans: t.yes_means, noMeans: t.no_means, rule: t.rule_text, ruleHash: t.rule_hash,
     source: { name: t.source_name, url: t.source_url }, note: t.note, closesAt: t.commit_end, resolvesAt: t.market_end, voidGraceSecs: t.void_grace_secs,
     status: t.status, outcome: t.outcome, evidenceUrl: t.evidence_url, evidenceHash: t.evidence_hash, observed: t.observed, featured: t.featured,
-    yesBps: oddsBps(yes, no), pot: (yes + no).toString(), yesTotal: yes.toString(), noTotal: no.toString(), bettors: real.people, realStaked: real.staked, houseSeed: t.house_seed_micro,
+    yesBps: oddsBps(yes, no), pot: (yes + no).toString(), yesTotal: yes.toString(), noTotal: no.toString(), bettors: real.people, realStaked: real.staked, faces: real.faces, houseSeed: t.house_seed_micro,
     betVault: t.bet_vault, rulePda: t.rule_pda, market: v?.market ?? t.market_pda, priceBps: v?.priceBps ?? null,
     strike: t.strike_raw && t.expo !== null ? Number(t.strike_raw) * 10 ** t.expo : null, above: t.above,
     legs: t.leg_a ? { a: t.leg_a, b: t.leg_b, sideA: t.side_a, sideB: t.side_b } : null,

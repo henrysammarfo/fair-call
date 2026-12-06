@@ -4,7 +4,7 @@ export type Ticket = {
   source: { name: string; url: string }; note: string | null; closesAt: string; resolvesAt: string; voidGraceSecs: number;
   status: 'listing' | 'open' | 'live' | 'refunding' | 'resolved' | 'settled' | 'voided' | 'failed'; outcome: 'yes' | 'no' | null;
   evidenceUrl: string | null; evidenceHash: string | null; observed: string | null; featured: boolean;
-  yesBps: number; pot: string; yesTotal: string; noTotal: string; bettors: number; realStaked: string; houseSeed: string | null;
+  yesBps: number; pot: string; yesTotal: string; noTotal: string; bettors: number; realStaked: string; faces: { a: string; n: string }[]; houseSeed: string | null;
   betVault: string | null; rulePda: string | null; market: string | null; priceBps: number | null; strike: number | null; above: boolean | null;
   legs: { a: string; b: string; sideA: number; sideB: number } | null;
   collateralMint: string;
@@ -45,7 +45,7 @@ export function toMarket(t: Ticket): Market {
     sources: [t.source], unclear_rule: t.rule, deadline: t.closesAt, rule_hash: t.ruleHash,
     lock_sig: t.sigs.create, market_pda: t.betVault, create_sig: t.sigs.create,
     status: mapStatus(t.status), outcome: t.outcome, price_yes_bps: t.yesBps, pool_yes: t.yesTotal, pool_no: t.noTotal,
-    volume_micro: (vol > 0n ? vol : 0n).toString(), traders: people(t), is_example: false, created_at: t.closesAt, faces: [], token: 'USDC', ticket: t,
+    volume_micro: (vol > 0n ? vol : 0n).toString(), traders: people(t), is_example: false, created_at: t.closesAt, faces: t.faces ?? [], token: 'USDC', ticket: t,
   };
 }
 /** Fair Call's list filters, done on the live ticket list: open = staking now, closing = waiting for the result, settled = done. */
