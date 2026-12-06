@@ -10,7 +10,7 @@ Built for the Solana Perps & Prediction Markets hackathon (December 2026) by Hen
 | **Our Solana program (devnet)** | `ticket_oracle` [`4hLmjUjqi3izKTsWrgh4zML5KdRcrWQRpnxNn8YXuBDS`](https://explorer.solana.com/address/4hLmjUjqi3izKTsWrgh4zML5KdRcrWQRpnxNn8YXuBDS?cluster=devnet) |
 | **Market program we build on** | pm-AMM Bet Vault v2 [`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet) |
 | **USDC mint (Circle, Solana devnet)** | [`4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`](https://explorer.solana.com/address/4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU?cluster=devnet) |
-| **Source** | this repo, branch `ticket` (MIT) |
+| **Source** | this repo, [henrysammarfo/ticket-fun](https://github.com/henrysammarfo/ticket-fun) (MIT). Built on [Fair Call](https://github.com/henrysammarfo/fair-call) at commit `25b6ddb`. |
 
 ## The problem and who has it
 Prediction apps are great at taking a bet and bad at ending one. A market says "Will X happen?", and when the day comes people argue about what counted, which source wins, and who gets to decide. Polymarket's own dispute fights (UMA votes on wording) are the famous cases; in friend groups it is worse, because nobody even wrote the rule down.
@@ -20,13 +20,14 @@ The people who feel this most are casual fans of real numbers: someone who follo
 ## What Ticket does
 * **Only questions with a public answer.** Every ticket names one official source: the Federal Reserve, the US Bureau of Labor Statistics, Argentina's central bank, Turkey's central bank, the PGL Major for CS2, or the Pyth SOL/USD price on Solana.
 * **The rule is written down and locked before anyone stakes.** The strike, the source, the time window and a proof code of the full text go on Solana. Our program refuses to write a rule once anyone has staked, so nobody can change it later, including us.
+* **You can only lose what you stake. No liquidation.** A ticket is a fixed stake, not a leveraged trade. If your side loses, you lose that amount and nothing more. If the ticket cannot be settled, everyone is refunded.
 * **Four taps or fewer.** Open a ticket, pick Yes or No, pick an amount, confirm.
 * **The losing side pays the winners.** Each ticket is a shared money pool on pm-AMM, the market program we build on. The more people back one side, the lower its odds. Ticket takes no fee. People who later buy and sell on pm-AMM itself pay pm-AMM's 2% fee, and half of it goes back into the pool.
 * **If nobody can settle it, everyone gets their money back.** After a waiting period anyone can void the ticket on chain.
 * **No wallet needed.** Sign in with email or Google and Ticket makes you a practice wallet with $5 of Circle devnet USDC from its treasury, and pays the network fees. Or sign in with Solflare and use your own wallet. You can also get Circle devnet USDC from [Circle's faucet](https://faucet.circle.com).
 
 ## Built on Fair Call: what is new since 25b6ddb
-Ticket is my second app in this repo. **Fair Call** (Dev3pack, finished at commit `25b6ddb`, branch `master`) let friends bet on questions that three AI referees settled. Everything below was built for this hackathon after that commit (11 commits, 5 to 6 December 2026).
+This repository is Ticket's public source (branch `main`), with the full git history from Fair Call. **Fair Call** itself stays in its own repo, [henrysammarfo/fair-call](https://github.com/henrysammarfo/fair-call), default branch `master`, commit `25b6ddb` — that repo and its root README are left untouched, because they are the Dev3pack submission. Fair Call let friends bet on questions that three AI referees settled. Everything below was built for this hackathon after that commit (5 to 6 December 2026).
 
 | Kept from Fair Call | New for this hackathon |
 |---|---|

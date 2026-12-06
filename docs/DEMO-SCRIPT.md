@@ -17,7 +17,7 @@ Phone (iPhone 14), live app https://ticket-fun.vercel.app, private window, scree
 
 | Time | On screen | Say |
 |---|---|---|
-| 0:00 | Ticket app already open on the Fed ticket, rule card visible, "Rule locked on Solana" badge | **Hook:** "Two people bet on the Fed. The Fed decides, and they still argue about who won. Ticket makes that impossible." |
+| 0:00 | Ticket app already open on the Fed ticket, rule card visible, "Rule locked on Solana" badge | **Hook (first 10s):** "Two people bet on the Fed, then argue about who won. Ticket makes that impossible. You can only lose what you stake. No liquidation." |
 | 0:08 | Landing page, then the three promises | "I'm Henry, a student in Accra. Prediction apps take your bet easily and end it badly: what counted, which source, who decides. People who follow the Fed, inflation, the peso or SOL feel this most. I built Ticket for them." |
 | 0:25 | Tap Get started, enter an email | "Here is the whole thing live. I sign in with an email. No wallet and no seed words." |
 | 0:35 | Account: balance $5 | "Ticket makes me a Solana wallet and sends me five dollars of practice money. It is Circle's devnet USDC, so it is free and cannot cost real money." |
@@ -40,3 +40,35 @@ Phone (iPhone 14), live app https://ticket-fun.vercel.app, private window, scree
 
 ## Optional second video (2 to 3 minutes, technical, for the pm-AMM bounty)
 Show: the rule locked on chain by `ticket_oracle` (explorer), the pm-AMM bet vault holding the stakes, a Pyth price ticket being settled by anyone, `node scripts/verify-onchain.mjs` printing that every recorded stake exists on Solana and the pool totals match, and the 37 on-chain program tests. Do not repeat the pitch.
+
+## Spoken script (read this aloud, ~2:50)
+
+Use this to record the audio now. Pause where a new shot starts. Stay at or under 2:55.
+
+**0:00.** Two people bet on the Fed, then argue about who won. Ticket makes that impossible. You can only lose what you stake. No liquidation.
+
+**0:10.** I'm Henry, a student in Accra. Prediction apps take your bet easily and end it badly: what counted, which source, who decides. People who follow the Fed, inflation, the peso or SOL feel this most. I built Ticket for them.
+
+**0:25.** Here is the whole thing live. I sign in with an email. No wallet and no seed words.
+
+**0:35.** Ticket makes me a Solana wallet and sends me five dollars of practice money. It is Circle's devnet USDC, so it is free and cannot cost real money.
+
+**0:48.** This ticket asks: will the Fed cut rates on the ninth of December? Staking closes before the decision.
+
+**0:58.** This is the rule: what counts as Yes, what counts as No, the source, and when everyone is refunded. It was written on Solana before the first stake. Nobody can change it, including me.
+
+**1:20.** Four taps. Yes, one dollar, confirm.
+
+**1:30.** That is a real transaction on Solana. Here is my receipt, and my ticket.
+
+**1:42.** SOL tickets settle themselves. Anyone can read the Pyth price on Solana and settle it, with no key from me. Here is one that settled, with its receipt.
+
+**1:58.** For the Fed, CPI and exchange rates, I read the official page and save a proof code of that page on Solana with the result. That is the one thing you have to trust, so the app says so.
+
+**2:10.** Stakes sit in a shared pool on pm-AMM. The losing side pays the winners. I take no fee. If nobody can settle, anyone can void the ticket and everyone gets their money back.
+
+**2:25.** Here are the real numbers: real people, real stakes. Test accounts and house money are left out. It is early, and this is what it honestly shows.
+
+**2:38.** Why Solana: the rule, the money and the result are all public on one chain, and a stake costs a fraction of a cent. Why pm-AMM: the pool and the refund rule come from a market program built for outcomes, not from me.
+
+**2:48.** Ticket. Pick a side on what happens next. You can only lose what you stake. Try it at ticket-fun dot vercel dot app. Devnet, practice money, not audited.

@@ -31,7 +31,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
             </li>
           ))}
         </ol>
-        <p className="mt-14 rounded-[16px] bg-[#111113] p-5 text-[14.5px] leading-[1.65] text-[#d4d4d8] ring-1 ring-white/10">Questions about any of this? Open an issue on <a className="font-medium text-white underline underline-offset-4" href="https://github.com/henrysammarfo/fair-call/issues" target="_blank" rel="noreferrer">GitHub</a> or message <a className="font-medium text-white underline underline-offset-4" href="https://x.com/henrysammarfo" target="_blank" rel="noreferrer">@henrysammarfo on X</a>.</p>
+        <p className="mt-14 rounded-[16px] bg-[#111113] p-5 text-[14.5px] leading-[1.65] text-[#d4d4d8] ring-1 ring-white/10">Questions about any of this? Open an issue on <a className="font-medium text-white underline underline-offset-4" href="https://github.com/henrysammarfo/ticket-fun/issues" target="_blank" rel="noreferrer">GitHub</a> or message <a className="font-medium text-white underline underline-offset-4" href="https://x.com/henrysammarfo" target="_blank" rel="noreferrer">@henrysammarfo on X</a>.</p>
       </main>
       <FooterGrainient />
     </div>

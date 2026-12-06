@@ -27,7 +27,7 @@ export const SITE = {
   program: '4hLmjUjqi3izKTsWrgh4zML5KdRcrWQRpnxNn8YXuBDS',
   programUrl: 'https://explorer.solana.com/address/4hLmjUjqi3izKTsWrgh4zML5KdRcrWQRpnxNn8YXuBDS?cluster=devnet',
   pmAmm: 'GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y',
-  github: 'https://github.com/henrysammarfo/fair-call/tree/ticket',
-  docs: 'https://github.com/henrysammarfo/fair-call/blob/ticket/README.md',
+  github: 'https://github.com/henrysammarfo/ticket-fun',
+  docs: 'https://github.com/henrysammarfo/ticket-fun/blob/main/README.md',
   x: 'https://x.com/_henrysammarfo',
 };
